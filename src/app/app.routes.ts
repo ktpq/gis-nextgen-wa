@@ -1,3 +1,26 @@
 import { Routes } from '@angular/router';
+import { MainLayoutComponent } from './layout';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    component: MainLayoutComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'map-viewer',
+        pathMatch: 'full',
+      },
+      {
+        path: 'map-viewer',
+        loadChildren: () =>
+          import('./features/map-viewer/map-viewer.routes').then((m) => m.MAP_VIEWER_ROUTES),
+      },
+      {
+        path: 'station',
+        loadChildren: () =>
+          import('./features/station/station.routes').then((m) => m.STATION_ROUTES),
+      },
+    ],
+  },
+];

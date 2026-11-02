@@ -1,0 +1,26 @@
+<div class="layout-container">
+  <!-- Navbar / Header -->
+  <header class="navbar">
+    <div class="navbar__brand">GIS Training App</div>
+  </header>
+
+  <div class="layout-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="sidebar__nav">
+        <a routerLink="/map-viewer" routerLinkActive="active" class="sidebar__link">
+          🗺️ Map Viewer
+        </a>
+        <a routerLink="/station" routerLinkActive="active" class="sidebar__link">
+          📍 Station
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
