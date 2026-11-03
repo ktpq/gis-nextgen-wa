@@ -21,10 +21,10 @@ export const WORKSHOP_ROUTES: Routes = [
       ),
   },
   {
-    path: 'thaiwater-monitor',
+    path: 'flood-api-checker',
     loadComponent: () =>
-      import('./components/thaiwater-monitor/thaiwater-monitor.component').then(
-        (m) => m.ThaiWaterMonitorComponent
+      import('./components/flood-api-checker/flood-api-checker.component').then(
+        (m) => m.FloodApiCheckerComponent
       ),
   },
 ];
