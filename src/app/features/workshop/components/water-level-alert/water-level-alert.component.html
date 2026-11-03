@@ -1,0 +1,73 @@
+<section class="workshop-section">
+  <!-- ส่วนหัวและรายละเอียดโจทย์ -->
+  <div class="workshop-header">
+    <div>
+      <span class="workshop-tag">🎯 Workshop รอบที่ 2 (เฉลย)</span>
+      <h2>Water Level Alert Effect (Lifecycle &amp; DestroyRef)</h2>
+      <p>
+        ฝึกใช้ <code>effect()</code> เพื่อดักจับการเปลี่ยนแปลงของระดับน้ำ และใช้
+        <code>DestroyRef</code> หรือ <code>onCleanup</code> เพื่อจำลองการเคลียร์ Timer แจ้งเตือน
+      </p>
+    </div>
+  </div>
+
+  <!-- กล่องอธิบายโจทย์สำหรับน้องฝึกงาน -->
+  <div class="instruction-card">
+    <h3>📋 โจทย์:</h3>
+    <ol>
+      <li>
+        มี Signal เก็บระดับน้ำ
+        <code>waterLevel = signal(1.0);</code> และปุ่มจำลองฝนตกหนักเพื่อกดเพิ่มระดับน้ำทีละ
+        <strong>0.5 เมตร</strong>
+      </li>
+      <li>
+        เขียน <code>effect()</code> คอยเช็คว่า ถ้า <code>waterLevel()</code> เกิน
+        <strong>3.0 เมตร</strong> ให้พ่น
+        <code>console.error('🚨 แจ้งเตือนภัยพิบัติระดับวิกฤต!')</code> ออกทาง Console
+      </li>
+      <li>
+        เขียน Timer (<code>setInterval</code>) คอยจำลองการดึงค่าเซ็นเซอร์น้ำทุกๆ
+        <strong>5 วินาที</strong> พร้อมลงทะเบียน
+        <code>destroyRef.onDestroy(() =&gt; clearInterval(timer))</code> เพื่อป้องกัน Memory Leak
+        ตอนเปลี่ยนหน้า
+      </li>
+    </ol>
+    <div class="console-hint">
+      💡 <strong>วิธีทดสอบ:</strong> เปิด
+      <code>DevTools Console (F12)</code> แล้วลองกดปุ่มเพิ่มระดับน้ำให้เกิน 3.0 เมตร และลองคลิกเมนู
+      Sidebar เปลี่ยนไปหน้าอื่นเพื่อเช็คว่า Timer ถูกเคลียร์และหยุดทำงานจริง
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ✅ เฉลย (Solution)                                         -->
+  <!-- ========================================================= -->
+  <div class="workspace-card">
+    <h3>📡 สถานะเซ็นเซอร์วัดระดับน้ำ (Water Sensor Monitor)</h3>
+
+    <!-- การ์ดแสดงระดับน้ำปัจจุบัน -->
+    <div class="sensor-display" [class.sensor-display--critical]="waterLevel() > 3.0">
+      <div class="sensor-label">ระดับน้ำปัจจุบัน</div>
+      <div class="sensor-value">{{ waterLevel().toFixed(1) }} <span>เมตร</span></div>
+
+      @if (waterLevel() > 3.0) {
+        <div class="alert-banner">
+          🚨 ระดับน้ำเกิน 3.0 เมตร! แจ้งเตือนภัยพิบัติระดับวิกฤต (ตรวจสอบ Console)
+        </div>
+      } @else {
+        <div class="normal-banner">✅ ระดับน้ำอยู่ในเกณฑ์ปลอดภัย (เกณฑ์วิกฤต &gt; 3.0 ม.)</div>
+      }
+    </div>
+
+    <!-- ปุ่มควบคุม -->
+    <div class="action-group">
+      <button type="button" class="btn-rain" (click)="addHeavyRain()">
+        🌧️ จำลองฝนตกหนัก (+0.5 เมตร)
+      </button>
+
+      <button type="button" class="btn-reset" (click)="resetWaterLevel()">
+        🔄 รีเซ็ตระดับน้ำ (1.0 ม.)
+      </button>
+    </div>
+  </div>
+</section>
