@@ -18,3 +18,4 @@ export class DailyForecastCardComponent {
    */
   readonly isWarning = computed(() => false);
 }
+

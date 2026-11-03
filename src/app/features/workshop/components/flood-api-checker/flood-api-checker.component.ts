@@ -58,3 +58,4 @@ export class FloodApiCheckerComponent {
     // เขียนโค้ดเรียก API ที่นี่
   }
 }
+
