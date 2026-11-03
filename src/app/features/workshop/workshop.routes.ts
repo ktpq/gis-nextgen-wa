@@ -13,5 +13,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.FloodStatusFilterComponent
       ),
   },
-  // สำหรับ Workshop รอบถัดไป สามารถเพิ่ม Component Route ต่อด้านล่างได้เลย
+  {
+    path: 'water-level-alert',
+    loadComponent: () =>
+      import('./components/water-level-alert/water-level-alert.component').then(
+        (m) => m.WaterLevelAlertComponent
+      ),
+  },
 ];

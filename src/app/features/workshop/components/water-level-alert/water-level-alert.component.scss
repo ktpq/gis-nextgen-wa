@@ -1,0 +1,186 @@
+.workshop-section {
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.workshop-header {
+  h2 {
+    margin: 0.375rem 0 0.25rem;
+    color: #0f172a;
+    font-size: 1.5rem;
+  }
+
+  p {
+    margin: 0;
+    color: #475569;
+    font-size: 0.95rem;
+  }
+}
+
+.workshop-tag {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  background-color: #fef3c7;
+  color: #b45309;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.instruction-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #f59e0b;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  color: #334155;
+  font-size: 0.925rem;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    color: #1e293b;
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    line-height: 1.5;
+  }
+
+  code {
+    background-color: #e2e8f0;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+    color: #0f172a;
+  }
+}
+
+.console-hint {
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.875rem;
+}
+
+.workspace-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+  h3 {
+    margin: 0 0 1rem;
+    color: #0f172a;
+    font-size: 1.125rem;
+  }
+}
+
+/* การ์ดแสดงผลระดับน้ำ */
+.sensor-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 2px solid #bae6fd;
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+  text-align: center;
+  margin-bottom: 1.25rem;
+  transition: all 0.25s ease;
+
+  &--critical {
+    border-color: #fca5a5;
+    background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+
+    .sensor-value {
+      color: #dc2626;
+    }
+  }
+}
+
+.sensor-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sensor-value {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #0284c7;
+  margin: 0.25rem 0 0.75rem;
+  line-height: 1.1;
+
+  span {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.normal-banner {
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  background-color: #d1fae5;
+  color: #065f46;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.alert-banner {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* ปุ่มกดจำลองฝนตก */
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-rain {
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  background-color: #0284c7;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: #0369a1;
+  }
+}
+
+.btn-reset {
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #e2e8f0;
+  }
+}
