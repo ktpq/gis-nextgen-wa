@@ -1,0 +1,174 @@
+<section class="monitor-section">
+  <!-- ส่วนหัวและรายละเอียดโจทย์ -->
+  <div class="workshop-header">
+    <div>
+      <span class="workshop-tag">🌊 Workshop รอบที่ 3 (Final Project - 60 นาที)</span>
+      <h2>ระบบติดตามระดับน้ำทั่วประเทศ (ThaiWater Real-Time Flood Monitor)</h2>
+      <p>
+        ดึงข้อมูลจริงจากคลังข้อมูลน้ำแห่งชาติด้วย <code>HttpClient</code> + <code>Signals</code> +
+        <code>Control Flow (&#64;if, &#64;for, &#64;empty, &#64;switch)</code> +
+        <code>input() / output()</code> + <code>DestroyRef</code>
+      </p>
+    </div>
+    <button type="button" class="btn-refresh" (click)="reload()" [disabled]="isLoading()">
+      🔄 โหลดข้อมูลล่าสุด
+    </button>
+  </div>
+
+  <!-- กล่องสรุปโจทย์สำหรับน้องฝึกงาน -->
+  <div class="instruction-card">
+    <h3>🎯 ภารกิจที่ต้องทำ (Checklist):</h3>
+    <ol>
+      <li>
+        <strong>Service &amp; HttpClient:</strong> เขียน <code>loadWaterStations()</code> ใน
+        <code>ThaiWaterService</code> ดึงข้อมูลจาก API จริง แปลงด้วย
+        <code>mapThaiWaterResponse()</code> และทำ Fallback กรณีออฟไลน์
+      </li>
+      <li>
+        <strong>Signals &amp; Computed:</strong> เขียน <code>filteredStations</code> (ค้นหาชื่อสถานี/จังหวัด
+        + กรอง <code>situationLevel</code> + <code>.slice(0, 50)</code>) และ
+        <code>criticalStationsCount</code> สรุปจำนวนสถานีวิกฤต
+      </li>
+      <li>
+        <strong>Effect &amp; DestroyRef:</strong> เขียน <code>effect()</code> พ่น Log เมื่อเปลี่ยนตัวกรอง
+        และตั้งเวลา Auto-refresh ทุก 60 วินาทีพร้อมเคลียร์ด้วย <code>DestroyRef</code>
+      </li>
+      <li>
+        <strong>Child Component (<code>input</code> / <code>output</code> / <code>&#64;switch</code>):</strong>
+        เติม <code>&#64;switch</code> แสดงสถานะน้ำ 1–5 ใน <code>StationWaterCardComponent</code>
+        และส่งอีเวนต์ <code>openMap</code> เปิด Google Maps
+      </li>
+    </ol>
+  </div>
+
+  <!-- แจ้งเตือนกรณีใช้ข้อมูลจำลองสำรอง (Fallback Mode) -->
+  @if (isUsingFallback()) {
+    <div class="fallback-alert">
+      ℹ️ <strong>โหมดข้อมูลจำลอง (Fallback Mock Data):</strong> ขณะนี้แสดงข้อมูลตัวอย่าง 8 สถานี
+      (เมื่อต่อ ThaiWater API สำเร็จ แถบนี้จะหายไปและแสดงข้อมูลจริงทั่วประเทศ)
+    </div>
+  }
+
+  <!-- แผงสรุปจำนวนสถานีทั่วประเทศ -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span class="summary-label">สถานีที่โหลดทั้งหมด</span>
+      <strong class="summary-value">{{ stations().length }} <span>สถานี</span></strong>
+      <small>อัปเดตล่าสุด: {{ lastUpdated() }}</small>
+    </div>
+
+    <div class="summary-card summary-card--critical">
+      <span class="summary-label">🚨 น้ำล้นตลิ่ง (ระดับ 5)</span>
+      <strong class="summary-value">{{ criticalStationsCount().overflow }} <span>สถานี</span></strong>
+      <small>วิกฤตน้ำท่วมทั่วประเทศ</small>
+    </div>
+
+    <div class="summary-card summary-card--warning">
+      <span class="summary-label">⚠️ เฝ้าระวังใกล้ล้นตลิ่ง (ระดับ 4)</span>
+      <strong class="summary-value">{{ criticalStationsCount().warning }} <span>สถานี</span></strong>
+      <small>ระดับน้ำมากต้องเฝ้าระวัง</small>
+    </div>
+  </div>
+
+  <!-- แผงค้นหาและตัวกรองสถานการณ์น้ำ -->
+  <div class="toolbar-card">
+    <div class="search-box">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="🔍 ค้นหาชื่อสถานี หรือ ชื่อจังหวัด (เช่น เชียงใหม่, เจ้าพระยา, อุบล)..."
+        [value]="searchText()"
+        (input)="onSearchInput($event)"
+      />
+    </div>
+
+    <div class="filter-buttons">
+      <button
+        type="button"
+        class="btn-filter"
+        [class.active]="selectedSituation() === 'ALL'"
+        (click)="setSituationFilter('ALL')"
+      >
+        ทั้งหมด
+      </button>
+      <button
+        type="button"
+        class="btn-filter btn-filter--level-5"
+        [class.active]="selectedSituation() === 5"
+        (click)="setSituationFilter(5)"
+      >
+        🚨 น้ำล้นตลิ่ง (5)
+      </button>
+      <button
+        type="button"
+        class="btn-filter btn-filter--level-4"
+        [class.active]="selectedSituation() === 4"
+        (click)="setSituationFilter(4)"
+      >
+        ⚠️ เฝ้าระวัง (4)
+      </button>
+      <button
+        type="button"
+        class="btn-filter btn-filter--level-3"
+        [class.active]="selectedSituation() === 3"
+        (click)="setSituationFilter(3)"
+      >
+        ✅ น้ำปกติ (3)
+      </button>
+      <button
+        type="button"
+        class="btn-filter"
+        [class.active]="selectedSituation() === 2"
+        (click)="setSituationFilter(2)"
+      >
+        💧 น้ำน้อย (2)
+      </button>
+      <button
+        type="button"
+        class="btn-filter"
+        [class.active]="selectedSituation() === 1"
+        (click)="setSituationFilter(1)"
+      >
+        🏜️ น้ำน้อยวิกฤต (1)
+      </button>
+    </div>
+  </div>
+
+  <!-- แสดงพิกัดที่เพิ่งคลิกเลือกจาก Component ลูก -->
+  @if (selectedMapLocation(); as loc) {
+    <div class="selected-map-banner">
+      <span>
+        🗺️ พิกัดที่เลือกล่าสุด: <strong>{{ loc.name }}</strong> ({{ loc.lat }}, {{ loc.lng }})
+      </span>
+      <a
+        [href]="'https://www.google.com/maps?q=' + loc.lat + ',' + loc.lng"
+        target="_blank"
+        rel="noopener"
+        class="map-external-link"
+      >
+        เปิดใน Google Maps ↗
+      </a>
+    </div>
+  }
+
+  <!-- แสดงรายการสถานีด้วย @if, @for และ @empty -->
+  @if (isLoading()) {
+    <div class="loading-box">
+      ⏳ กำลังดึงข้อมูลระดับน้ำแบบ Real-Time จากคลังข้อมูลน้ำแห่งชาติ (ThaiWater)...
+    </div>
+  } @else {
+    <div class="result-meta">
+      แสดงผล <strong>{{ filteredStations().length }}</strong> รายการ (จำกัดสูงสุด 50 สถานีแรก)
+    </div>
+
+    <div class="stations-grid">
+      @for (st of filteredStations(); track st.id) {
+        <app-station-water-card [station]="st" (openMap)="onOpenMap($event)" />
+      } @empty {
+        <div class="empty-box">
+          🔍 ไม่พบสถานีวัดน้ำที่ตรงกับคำค้นหาหรือเงื่อนไขที่เลือก
+        </div>
+      }
+    </div>
+  }
+</section>

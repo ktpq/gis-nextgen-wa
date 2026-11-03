@@ -20,4 +20,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.WaterLevelAlertComponent
       ),
   },
+  {
+    path: 'thaiwater-monitor',
+    loadComponent: () =>
+      import('./components/thaiwater-monitor/thaiwater-monitor.component').then(
+        (m) => m.ThaiWaterMonitorComponent
+      ),
+  },
 ];
