@@ -1,0 +1,18 @@
+<div class="forecast-card" [class.forecast-card--warning]="isWarning()">
+  <div class="forecast-card__info">
+    <strong class="forecast-date">📅 วันที่: {{ date() }}</strong>
+    <p class="forecast-discharge">
+      ปริมาณน้ำไหลผ่าน: <strong>{{ discharge() }}</strong> ลบ.ม./วินาที
+    </p>
+  </div>
+
+  @if (isWarning()) {
+    <span class="status-badge status-badge--warning">
+      🚨 เฝ้าระวังน้ำสูง!
+    </span>
+  } @else {
+    <span class="status-badge status-badge--normal">
+      ✅ ปกติ
+    </span>
+  }
+</div>

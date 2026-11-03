@@ -1,0 +1,92 @@
+<section class="workshop-section">
+  <!-- ส่วนหัวและรายละเอียดโจทย์ -->
+  <div class="workshop-header">
+    <div>
+      <span class="workshop-tag">🌊 Workshop รอบที่ 3 (เฉลย - Open-Meteo Flood API)</span>
+      <h2>ระบบพยากรณ์ปริมาณน้ำท่าล่วงหน้า 7 วัน (Open-Meteo API)</h2>
+      <p>
+        ดึงข้อมูลปริมาณน้ำไหลผ่านแม่น้ำ (<code>river_discharge</code>) ล่วงหน้า 7 วันตามพิกัดจุดเสี่ยงน้ำท่วมในไทย
+        ด้วย <code>HttpClient</code> + <code>Signals</code> + <code>effect()</code> +
+        <code>input.required()</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- กล่องสรุปขั้นตอนตามใบงาน -->
+  <div class="instruction-card">
+    <h3>📋 ขั้นตอนตามใบงาน (Step-by-Step):</h3>
+    <ol>
+      <li>
+        <strong>Step 1:</strong> เปิดใช้งาน <code>provideHttpClient()</code> ใน
+        <code>app.config.ts</code>
+      </li>
+      <li>
+        <strong>Step 2:</strong> สร้าง <code>FloodApiService</code> เก็บรายการพิกัดจุดเสี่ยง
+        <code>locations</code> และฟังก์ชัน <code>getFloodForecast(lat, lng)</code>
+      </li>
+      <li>
+        <strong>Step 3:</strong> สร้าง Component ลูก <code>DailyForecastCardComponent</code> รับค่า
+        <code>date</code>, <code>discharge</code>, <code>threshold</code> ผ่าน
+        <code>input.required()</code> และคำนวณ <code>isWarning = computed(...)</code>
+      </li>
+      <li>
+        <strong>Step 4:</strong> ในหน้าหลัก ผูก <code>selectedPoint</code> เข้ากับ
+        <code>effect()</code> เพื่อยิง API อัตโนมัติเมื่อเปลี่ยนจังหวัด คำนวณค่าสูงสุด
+        <code>maxDischarge</code> และจัดการสถานะ <code>isLoading()</code> / <code>hasError()</code>
+      </li>
+    </ol>
+  </div>
+
+  <!-- พื้นที่แสดงผลแอปพลิเคชัน -->
+  <div class="workspace-card">
+    <!-- ปุ่มเลือกสถานีตรวจวัด -->
+    <div class="location-buttons">
+      @for (loc of floodApi.locations; track loc.id) {
+        <button
+          type="button"
+          class="btn-location"
+          [class.active]="selectedPoint().id === loc.id"
+          (click)="selectLocation(loc)"
+        >
+          📍 {{ loc.name }}
+        </button>
+      }
+    </div>
+
+    <!-- ข้อมูลสรุปของจุดที่เลือก -->
+    <div class="summary-box">
+      <p>
+        <strong>พื้นที่:</strong> {{ selectedPoint().name }} ({{ selectedPoint().river }}) |
+        <strong>พิกัด:</strong> {{ selectedPoint().lat }}, {{ selectedPoint().lng }}
+      </p>
+      <p>
+        <strong>ปริมาณน้ำสูงสุดในรอบ 7 วัน:</strong>
+        <span class="highlight-value">{{ maxDischarge() }}</span> ลบ.ม./วินาที
+        (เกณฑ์เฝ้าระวัง: <strong>{{ selectedPoint().warningThreshold }}</strong> ลบ.ม./วินาที)
+      </p>
+    </div>
+
+    <!-- แสดงสถานะการโหลด, ข้อผิดพลาด หรือรายการข้อมูล -->
+    @if (isLoading()) {
+      <div class="loading-box">
+        ⏳ กำลังดึงข้อมูลจาก Open-Meteo Flood API...
+      </div>
+    } @else if (hasError()) {
+      <div class="error-box">
+        ❌ ไม่พบข้อมูลพยากรณ์จาก API หรือเกิดข้อผิดพลาดในการดึงข้อมูล
+      </div>
+    } @else {
+      <div class="forecast-list">
+        @for (item of forecastList(); track item.date) {
+          <app-daily-forecast-card
+            [date]="item.date"
+            [discharge]="item.discharge"
+            [threshold]="selectedPoint().warningThreshold"
+          />
+        } @empty {
+          <p class="empty-text">ไม่พบข้อมูลพยากรณ์จาก API</p>
+        }
+      </div>
+    }
+  </div>
+</section>
