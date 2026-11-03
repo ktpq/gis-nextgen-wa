@@ -1,0 +1,60 @@
+<section class="workshop-section">
+  <!-- ส่วนหัวและรายละเอียดโจทย์ -->
+  <div class="workshop-header">
+    <div>
+      <span class="workshop-tag">🎯 Workshop รอบที่ 1</span>
+      <h2>Flood Status Filter (Control Flow &amp; Signals)</h2>
+      <p>
+        ฝึกใช้ Signals (<code>signal</code>, <code>computed</code>) ร่วมกับ
+        <code>&#64;for</code> และ <code>&#64;empty</code> ในการกรองระดับน้ำท่วมจากข้อมูลจำลอง
+      </p>
+    </div>
+  </div>
+
+  <!-- กล่องอธิบายโจทย์สำหรับน้องฝึกงาน -->
+  <div class="instruction-card">
+    <h3>📋 โจทย์:</h3>
+    <ol>
+      <li>
+        สร้าง Signal เก็บรายชื่อสถานีวัดน้ำ 4 แห่ง (มีชื่อสถานี, ระดับน้ำปัจจุบันเป็นเมตร,
+        และสถานะความเสี่ยง <code>'NORMAL' | 'WARNING' | 'CRITICAL'</code>)
+        <em>— เตรียมไว้ให้แล้วในไฟล์ .ts</em>
+      </li>
+      <li>
+        สร้างปุ่มกดกรองข้อมูล 3 ปุ่ม:
+        <code>[ทั้งหมด]</code>, <code>[เฝ้าระวัง (WARNING)]</code>,
+        <code>[เฉพาะวิกฤต (CRITICAL)]</code>
+      </li>
+      <li>
+        แสดงผลในหน้าจอด้วย <code>&#64;for</code> และใส่สีแถว/ป้ายสถานะ (Badge)
+        แตกต่างกันตามระดับความเสี่ยง ถ้าไม่มีสถานีไหนตรงเงื่อนไข ให้แสดงข้อความใน
+        <code>&#64;empty</code> ว่า <strong>“สถานการณ์ปกติทุกพื้นที่”</strong>
+      </li>
+    </ol>
+  </div>
+
+  <div class="workspace-card">
+    <div class="workspace-header">
+      <h3>🌊 ระบบติดตามระดับน้ำ (Flood Monitoring)</h3>
+      <div class="test-actions">
+        <button type="button" class="btn-Action" (click)="simulateNormalSituation()">
+          🌤️ จำลองน้ำปกติทุกพื้นที่ (ทดสอบ &#64;empty)
+        </button>
+        <button type="button" class="btn-Action" (click)="resetStations()">
+          🔄 รีเซ็ตข้อมูลเริ่มต้น
+        </button>
+      </div>
+    </div>
+
+    <!-- TODO 2: ผูก Event (click) และ [class.active] ให้ปุ่มกรองทั้ง 3 ปุ่ม -->
+    <div class="filter-group">
+      <button type="button" class="btn-filter active">ทั้งหมด</button>
+      <button type="button" class="btn-filter">⚠️ เฝ้าระวัง (WARNING)</button>
+      <button type="button" class="btn-filter">🚨 เฉพาะวิกฤต (CRITICAL)</button>
+    </div>
+
+    <!-- TODO 3: ใช้ @for วนลูปแสดงข้อมูลจาก computed signal (แทนตัวอย่างด้านล่าง) -->
+    <!-- และใช้ @empty แสดงข้อความ "สถานการณ์ปกติทุกพื้นที่" เมื่อไม่มีข้อมูล -->
+    <ul class="station-list"></ul>
+  </div>
+</section>

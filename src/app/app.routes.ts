@@ -21,6 +21,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/station/station.routes').then((m) => m.STATION_ROUTES),
       },
+      {
+        path: 'workshop',
+        loadChildren: () =>
+          import('./features/workshop/workshop.routes').then((m) => m.WORKSHOP_ROUTES),
+      },
     ],
   },
 ];
