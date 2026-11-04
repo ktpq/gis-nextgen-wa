@@ -16,6 +16,6 @@ export class DailyForecastCardComponent {
    * TODO 2 (Step 3): คำนวณสถานะความเสี่ยงด้วย computed()
    * คืนค่า true เมื่อ this.discharge() >= this.threshold()
    */
-  readonly isWarning = computed(() => false);
+  readonly isWarning = computed(() => this.discharge() >= this.threshold());
 }
 
