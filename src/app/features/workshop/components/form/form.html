@@ -1,0 +1,30 @@
+
+
+<h2>ฟอร์มค่าใช้จ่าย</h2>
+
+<form [formGroup]="expenseForm">
+    <div class="form">
+        <label>
+            ชื่อรายการ
+            <input type="text" formControlName="name" />
+        </label>
+
+        <label>
+            จำนวนเงิน
+            <input type="number" formControlName="amount" />
+            บาท
+        </label>
+
+        <button type="button" (click)="submitForm()">บันทึก</button>
+    </div>
+</form>
+
+<h3>รายการที่บันทึกแล้ว</h3>
+
+<ul>
+  @for (expense of expenses(); track $index) {
+    <li>{{ expense.name }} {{ expense.amount }} บาท</li>
+  } @empty {
+    <li>ยังไม่มีรายการที่บันทึก</li>
+  }
+</ul>
