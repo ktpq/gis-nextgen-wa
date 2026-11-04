@@ -17,8 +17,15 @@ export class WaterLevelAlertComponent implements OnInit {
     // ให้พ่น console.error('🚨 แจ้งเตือนภัยพิบัติระดับวิกฤต!') ออกทาง Console
     // ตัวอย่าง:
     // effect(() => {
-    //   ...
+    //   if (this.waterLevel() > 3.0) {
+    //     console.error('🚨 แจ้งเตือนภัยพิบัติระดับวิกฤต!');
+    //   }
     // });
+    effect(() => {
+      if (this.waterLevel() > 3.0) {
+        console.error('🚨 แจ้งเตือนภัยพิบัติระดับวิกฤต!');
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -34,11 +41,20 @@ export class WaterLevelAlertComponent implements OnInit {
     //   clearInterval(timer);
     //   console.log('🧹 เคลียร์ Timer เซ็นเซอร์น้ำเรียบร้อย (DestroyRef)');
     // });
+    const timer = setInterval(() => {
+      console.log('📡 ดึงค่าเซ็นเซอร์น้ำล่าสุด:', this.waterLevel(), 'ม.');
+    }, 5000);
+
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      console.log('🧹 เคลียร์ Timer เซ็นเซอร์น้ำเรียบร้อย (DestroyRef)');
+    });
   }
 
   // TODO 1: เขียนฟังก์ชันเพิ่มระดับน้ำทีละ 0.5 เมตร เมื่อกดปุ่ม "จำลองฝนตกหนัก"
   addHeavyRain(): void {
     // ใช้ this.waterLevel.update(...) หรือ this.waterLevel.set(...)
+    this.waterLevel.update((currentLevel) => currentLevel + 0.5);
   }
 
   // 🧪 Helper สำหรับรีเซ็ตระดับน้ำกลับเป็น 1.0 เมตร
