@@ -56,6 +56,7 @@ export class FloodApiCheckerComponent {
    */
   private fetchData(lat: number, lng: number): void {
     // เขียนโค้ดเรียก API ที่นี่
+    this.floodApi.getFloodForecast(lat, lng);
   }
 }
 
