@@ -27,4 +27,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.FloodApiCheckerComponent
       ),
   },
+  {
+    path: 'reactive-form-demo',
+    loadComponent: () =>
+      import('./components/gis-station-form-demo/gis-station-form-demo.component').then(
+        (m) => m.GisStationFormDemoComponent
+      ),
+  },
 ];
