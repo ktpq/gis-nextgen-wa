@@ -1,0 +1,241 @@
+<section class="demo-wrapper">
+  <!-- ส่วนหัวบทเรียน -->
+  <header class="demo-header">
+    <div>
+      <span class="demo-badge">🎓 Teaching Demo • Angular 21</span>
+      <h1>Signals + Reactive Forms: Validation &amp; Real-time Filtering</h1>
+    </div>
+  </header>
+
+  <!-- โครงสร้าง 2 คอลัมน์ (ซ้าย: เพิ่มสถานี / ขวา: ค้นหาและแสดงผล Real-time) -->
+  <div class="demo-grid">
+    <!-- =============================================================== -->
+    <!-- คอลัมน์ซ้าย: ส่วนที่ 1 - ฟอร์มเพิ่มสถานีตรวจวัดน้ำ (FormGroup & Validators) -->
+    <!-- =============================================================== -->
+    <div class="panel-card">
+      <div class="panel-header">
+        <span class="step-pill">ส่วนที่ 1</span>
+        <h2>➕ เพิ่มสถานีตรวจวัดน้ำใหม่</h2>
+        <p>
+          ฝึกใช้ <code>FormGroup</code>, <code>formControlName</code> และ <code>Validators</code>
+        </p>
+      </div>
+
+      <form [formGroup]="stationForm" (ngSubmit)="onAddStation()" class="station-form" novalidate>
+        <!-- 1. ชื่อสถานี (stationName) + Custom Validator -->
+        @let nameCtrl = stationForm.controls.stationName;
+        <div class="form-field">
+          <label for="stationName">
+            ชื่อสถานีตรวจวัด (ต้องขึ้นต้นด้วยคำว่า "สถานี") <span class="req">*</span>
+          </label>
+          <input
+            id="stationName"
+            type="text"
+            formControlName="stationName"
+            placeholder="เช่น สถานีสะพานพุทธ, สถานีบางไทร..."
+            [class.input-invalid]="nameCtrl.invalid && nameCtrl.touched"
+          />
+          @if (nameCtrl.invalid && nameCtrl.touched) {
+            <small class="error-msg">
+              @if (nameCtrl.hasError('required')) {
+                ⚠️ กรุณาระบุชื่อสถานีตรวจวัด
+              } @else if (nameCtrl.hasError('minlength')) {
+                ⚠️ ชื่อสถานีต้องมีความยาวอย่างน้อย 3 ตัวอักษร
+              } @else if (nameCtrl.hasError('mustStartWithStation')) {
+                ⚠️ [Custom Validator] ชื่อต้องขึ้นต้นด้วยคำว่า "สถานี" เช่น สถานีคลองเตย
+              }
+            </small>
+          }
+        </div>
+
+        <!-- 2. ชื่อแม่น้ำ (river) -->
+        @let riverCtrl = stationForm.controls.river;
+        <div class="form-field">
+          <label for="river">แม่น้ำ / ลุ่มน้ำหลัก <span class="req">*</span></label>
+          <input
+            id="river"
+            type="text"
+            formControlName="river"
+            placeholder="เช่น แม่น้ำเจ้าพระยา, แม่น้ำปิง..."
+            [class.input-invalid]="riverCtrl.invalid && riverCtrl.touched"
+          />
+          @if (riverCtrl.invalid && riverCtrl.touched) {
+            <small class="error-msg">⚠️ กรุณาระบุชื่อแม่น้ำหรือลุ่มน้ำ</small>
+          }
+        </div>
+
+        <!-- 3. พิกัด Latitude & Longitude -->
+        <div class="form-row-2">
+          @let latCtrl = stationForm.controls.lat;
+          <div class="form-field">
+            <label for="lat">Latitude (-90 ถึง 90) <span class="req">*</span></label>
+            <input
+              id="lat"
+              type="number"
+              step="0.0001"
+              formControlName="lat"
+              [class.input-invalid]="latCtrl.invalid && latCtrl.touched"
+            />
+            @if (latCtrl.invalid && latCtrl.touched) {
+              <small class="error-msg">
+                @if (latCtrl.hasError('required')) {
+                  ⚠️ กรุณาระบุค่า Latitude
+                } @else if (latCtrl.hasError('min') || latCtrl.hasError('max')) {
+                  ⚠️ ต้องอยู่ระหว่าง -90 ถึง 90
+                }
+              </small>
+            }
+          </div>
+
+          @let lngCtrl = stationForm.controls.lng;
+          <div class="form-field">
+            <label for="lng">Longitude (-180 ถึง 180) <span class="req">*</span></label>
+            <input
+              id="lng"
+              type="number"
+              step="0.0001"
+              formControlName="lng"
+              [class.input-invalid]="lngCtrl.invalid && lngCtrl.touched"
+            />
+            @if (lngCtrl.invalid && lngCtrl.touched) {
+              <small class="error-msg">
+                @if (lngCtrl.hasError('required')) {
+                  ⚠️ กรุณาระบุค่า Longitude
+                } @else if (lngCtrl.hasError('min') || lngCtrl.hasError('max')) {
+                  ⚠️ ต้องอยู่ระหว่าง -180 ถึง 180
+                }
+              </small>
+            }
+          </div>
+        </div>
+
+        <!-- 4. ระดับตลิ่งวิกฤต (criticalLevel) -->
+        @let critCtrl = stationForm.controls.criticalLevel;
+        <div class="form-field">
+          <label for="criticalLevel"
+            >ระดับตลิ่งวิกฤต (เมตร, ขั้นต่ำ 0.5 ม.) <span class="req">*</span></label
+          >
+          <input
+            id="criticalLevel"
+            type="number"
+            step="0.1"
+            formControlName="criticalLevel"
+            [class.input-invalid]="critCtrl.invalid && critCtrl.touched"
+          />
+          @if (critCtrl.invalid && critCtrl.touched) {
+            <small class="error-msg">
+              @if (critCtrl.hasError('required')) {
+                ⚠️ กรุณาระบุระดับตลิ่งวิกฤต
+              } @else if (critCtrl.hasError('min')) {
+                ⚠️ ระดับตลิ่งวิกฤตต้องมีค่าอย่างน้อย 0.5 เมตรขึ้นไป
+              }
+            </small>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-submit" [disabled]="stationForm.invalid">
+            บันทึกสถานีใหม่
+          </button>
+          <button type="button" class="btn-outline" (click)="resetStationForm()">
+            รีเซ็ตค่าเริ่มต้น
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- คอลัมน์ขวา: ส่วนที่ 2 - ค้นหาและกรองสถานีแบบ Real-time (toSignal + computed) -->
+    <!-- =============================================================== -->
+    <div class="panel-card">
+      <div class="panel-header">
+        <span class="step-pill step-pill--navy">ส่วนที่ 2</span>
+        <h2>🔍 ค้นหาและกรองสถานีแบบ Real-time</h2>
+        <p>
+          แปลง <code>filterForm.valueChanges</code> เป็น Signal ด้วย
+          <code>toSignal()</code> แล้วกรองผ่าน <code>computed()</code> ทันทีโดยไม่ต้องกดปุ่ม
+        </p>
+      </div>
+
+      <!-- กล่อง Debug แสดงสถานะสดของ Form & Signal -->
+      <div class="debug-box">
+        <div class="debug-row">
+          <span class="debug-label">📌 stationForm.status:</span>
+          <span
+            class="status-chip"
+            [class.status-chip--valid]="stationForm.status === 'VALID'"
+            [class.status-chip--invalid]="stationForm.status === 'INVALID'"
+          >
+            {{ stationForm.status }}
+          </span>
+          <span class="debug-meta">
+            (dirty: {{ stationForm.dirty }}, touched: {{ stationForm.touched }})
+          </span>
+        </div>
+        <div class="debug-row">
+          <span class="debug-label">📡 filterValues() Signal:</span>
+          <code>{{ filterDebugJson() }}</code>
+        </div>
+      </div>
+
+      <!-- ฟอร์มตัวกรอง (filterForm) -->
+      <form [formGroup]="filterForm" class="filter-form">
+        <div class="form-field">
+          <label for="keyword">ค้นหาชื่อสถานี หรือ แม่น้ำ</label>
+          <input
+            id="keyword"
+            type="search"
+            formControlName="keyword"
+            placeholder="พิมพ์เพื่อกรองทันที เช่น เจ้าพระยา, ปิง, บางไทร..."
+          />
+        </div>
+
+        <div class="form-field">
+          <div class="slider-label-row">
+            <label for="maxCriticalLevel">กรองระดับตลิ่งวิกฤตสูงสุดไม่เกิน:</label>
+            <strong class="slider-val">{{ filterValues().maxCriticalLevel }} เมตร</strong>
+          </div>
+          <input
+            id="maxCriticalLevel"
+            type="range"
+            min="0.5"
+            max="10"
+            step="0.5"
+            formControlName="maxCriticalLevel"
+            class="range-slider"
+          />
+        </div>
+      </form>
+
+      <!-- สรุปจำนวนและรายการสถานีที่ผ่านตัวกรอง -->
+      <div class="list-summary">
+        <span>
+          แสดงผล <strong>{{ filteredStations().length }}</strong> จากทั้งหมด
+          <strong>{{ stations().length }}</strong> สถานี
+        </span>
+      </div>
+
+      <ul class="station-list">
+        @for (st of filteredStations(); track st.id) {
+          <li class="station-item">
+            <div class="station-item__main">
+              <div class="station-item__title">
+                <strong>{{ st.stationName }}</strong>
+                <span class="river-tag">{{ st.river }}</span>
+              </div>
+              <span class="coords-text">
+                🌐 พิกัด: {{ st.lat.toFixed(4) }}, {{ st.lng.toFixed(4) }}
+              </span>
+            </div>
+
+            <div class="station-item__right">
+              <span class="critical-badge"> ตลิ่งวิกฤต {{ st.criticalLevel.toFixed(1) }} ม. </span>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty-state">🔍 ไม่พบสถานีที่ตรงกับเงื่อนไขการค้นหาในขณะนี้</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

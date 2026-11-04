@@ -16,10 +16,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/map-viewer/map-viewer.routes').then((m) => m.MAP_VIEWER_ROUTES),
       },
+
       {
-        path: 'station',
+        path: 'workshop',
         loadChildren: () =>
-          import('./features/station/station.routes').then((m) => m.STATION_ROUTES),
+          import('./features/workshop/workshop.routes').then((m) => m.WORKSHOP_ROUTES),
       },
       {
         path: 'workshop',

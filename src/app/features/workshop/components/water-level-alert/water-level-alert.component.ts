@@ -45,4 +45,3 @@ export class WaterLevelAlertComponent implements OnInit {
     this.waterLevel.set(1.0);
   }
 }
-

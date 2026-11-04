@@ -44,9 +44,7 @@ export class FloodStatusFilterComponent {
     this.selectedFilter.set(filter);
   }
 
-  // =========================================================
-  // 🧪 Helper สำหรับทดสอบกรณี @empty (เตรียมไว้ให้กดทดสอบหน้าเว็บ)
-  // =========================================================
+  // 🧪 Helper สำหรับทดสอบกรณี @empty
   simulateNormalSituation(): void {
     this.stations.set([
       { name: 'สถานีคลองเตย', waterLevel: 1.2, status: 'NORMAL' },
@@ -65,4 +63,3 @@ export class FloodStatusFilterComponent {
     ]);
   }
 }
-

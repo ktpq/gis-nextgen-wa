@@ -1,5 +1,4 @@
 <section class="workshop-section">
-  <!-- ส่วนหัวและรายละเอียดโจทย์ -->
   <div class="workshop-header">
     <div>
       <span class="workshop-tag">🎯 Workshop รอบที่ 2 (เฉลย)</span>
@@ -11,7 +10,6 @@
     </div>
   </div>
 
-  <!-- กล่องอธิบายโจทย์สำหรับน้องฝึกงาน -->
   <div class="instruction-card">
     <h3>📋 โจทย์:</h3>
     <ol>
@@ -39,13 +37,9 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- ✅ เฉลย (Solution)                                         -->
-  <!-- ========================================================= -->
   <div class="workspace-card">
     <h3>📡 สถานะเซ็นเซอร์วัดระดับน้ำ (Water Sensor Monitor)</h3>
 
-    <!-- การ์ดแสดงระดับน้ำปัจจุบัน -->
     <div class="sensor-display" [class.sensor-display--critical]="waterLevel() > 3.0">
       <div class="sensor-label">ระดับน้ำปัจจุบัน</div>
       <div class="sensor-value">{{ waterLevel().toFixed(1) }} <span>เมตร</span></div>
@@ -59,7 +53,6 @@
       }
     </div>
 
-    <!-- ปุ่มควบคุม -->
     <div class="action-group">
       <button type="button" class="btn-rain" (click)="addHeavyRain()">
         🌧️ จำลองฝนตกหนัก (+0.5 เมตร)
