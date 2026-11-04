@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { NgClass } from '../../../../../../node_modules/@angular/common/types/_common_module-chunk';
 
 export type FloodRiskStatus = 'NORMAL' | 'WARNING' | 'CRITICAL';
 export type FloodFilterType = 'ALL' | FloodRiskStatus;
@@ -11,7 +12,7 @@ export interface FloodStation {
 
 @Component({
   selector: 'app-flood-status-filter',
-  imports: [],
+  imports: [NgClass],
   templateUrl: './flood-status-filter.component.html',
   styleUrl: './flood-status-filter.component.scss',
 })
@@ -26,15 +27,26 @@ export class FloodStatusFilterComponent {
 
   // TODO 1: สร้าง Signal สำหรับเก็บสถานะปุ่มกรองที่เลือกอยู่ (เช่น 'ALL' | 'WARNING' | 'CRITICAL')
   // ตัวอย่าง: selectedFilter = signal<FloodFilterType>('ALL');
+  selectedFilter = signal<FloodFilterType>('ALL');
 
   // TODO 2: สร้าง computed() สำหรับกรองข้อมูลสถานีตามปุ่มที่เลือก
   // - ถ้าเลือก 'ALL' ให้คืนค่าสถานีทั้งหมด
   // - ถ้าเลือกสถานะอื่น ให้กรองเฉพาะสถานีที่มี status ตรงกับที่เลือก
   // ตัวอย่าง:
   // filteredStations = computed(() => { ... });
+  filteredStations = computed(() => {
+    const filter = this.selectedFilter();
+    if (filter === 'ALL') {
+      return this.stations();
+    }
+    return this.stations().filter(station => station.status === filter);
+  });
 
   // TODO 3: สร้างฟังก์ชันสำหรับเปลี่ยนค่า Filter เมื่อผู้ใช้กดปุ่ม
   // setFilter(filter: FloodFilterType): void { ... }
+  setFilter(filter: FloodFilterType): void {
+    this.selectedFilter.set(filter);
+  }
 
   // =========================================================
   // 🧪 Helper สำหรับทดสอบกรณี @empty (เตรียมไว้ให้กดทดสอบหน้าเว็บ)
