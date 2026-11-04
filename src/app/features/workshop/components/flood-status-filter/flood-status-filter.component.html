@@ -48,13 +48,30 @@
 
     <!-- TODO 2: ผูก Event (click) และ [class.active] ให้ปุ่มกรองทั้ง 3 ปุ่ม -->
     <div class="filter-group">
-      <button type="button" class="btn-filter active">ทั้งหมด</button>
-      <button type="button" class="btn-filter">⚠️ เฝ้าระวัง (WARNING)</button>
-      <button type="button" class="btn-filter">🚨 เฉพาะวิกฤต (CRITICAL)</button>
+      <button type="button" class="btn-filter" [class.active]='selectedFilter() === "ALL"' (click)="setFilter('ALL')">ทั้งหมด</button>
+      <button type="button" class="btn-filter" [class.active]='selectedFilter() === "WARNING"' (click)="setFilter('WARNING')">⚠️ เฝ้าระวัง (WARNING)</button>
+      <button type="button" class="btn-filter" [class.active]='selectedFilter() === "CRITICAL"' (click)="setFilter('CRITICAL')">🚨 เฉพาะวิกฤต (CRITICAL)</button>
     </div>
 
     <!-- TODO 3: ใช้ @for วนลูปแสดงข้อมูลจาก computed signal (แทนตัวอย่างด้านล่าง) -->
     <!-- และใช้ @empty แสดงข้อความ "สถานการณ์ปกติทุกพื้นที่" เมื่อไม่มีข้อมูล -->
-    <ul class="station-list"></ul>
+    <ul class="station-list">
+      @for (station of filteredStations(); track station.name) {
+        <li class="station-row"
+          [class.row--normal]="station.status === 'NORMAL'"
+          [class.row--warning]="station.status === 'WARNING'"
+          [class.row--critical]="station.status === 'CRITICAL'"
+        >
+          {{ station.name }}
+          <span>
+            ระดับน้ำ : {{ station.waterLevel }} สถานะ : {{ station.status }}
+          </span>
+        </li>
+      } @empty {
+        <li class="empty-state">
+          บ่มีสัก station
+        </li>
+      }
+    </ul>
   </div>
 </section>

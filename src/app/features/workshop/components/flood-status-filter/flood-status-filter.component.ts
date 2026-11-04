@@ -24,18 +24,33 @@ export class FloodStatusFilterComponent {
     { name: 'สถานีบางเขน', waterLevel: 1.5, status: 'NORMAL' },
   ]);
 
+  
+
   // TODO 1: สร้าง Signal สำหรับเก็บสถานะปุ่มกรองที่เลือกอยู่ (เช่น 'ALL' | 'WARNING' | 'CRITICAL')
   // ตัวอย่าง: selectedFilter = signal<FloodFilterType>('ALL');
+
+  selectedFilter = signal<FloodFilterType>('ALL');
 
   // TODO 2: สร้าง computed() สำหรับกรองข้อมูลสถานีตามปุ่มที่เลือก
   // - ถ้าเลือก 'ALL' ให้คืนค่าสถานีทั้งหมด
   // - ถ้าเลือกสถานะอื่น ให้กรองเฉพาะสถานีที่มี status ตรงกับที่เลือก
   // ตัวอย่าง:
   // filteredStations = computed(() => { ... });
+  filteredStations = computed(() => {
+    if (this.selectedFilter() === 'ALL') {
+      return this.stations();
+    } else {
+      return this.stations().filter(
+        (station) => station.status === this.selectedFilter()
+      );
+    }
+  })
 
   // TODO 3: สร้างฟังก์ชันสำหรับเปลี่ยนค่า Filter เมื่อผู้ใช้กดปุ่ม
   // setFilter(filter: FloodFilterType): void { ... }
-
+  setFilter(filter: FloodFilterType): void {
+    this.selectedFilter.set(filter);
+  }
   // =========================================================
   // 🧪 Helper สำหรับทดสอบกรณี @empty (เตรียมไว้ให้กดทดสอบหน้าเว็บ)
   // =========================================================
