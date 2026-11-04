@@ -16,14 +16,13 @@ export interface FloodStation {
   styleUrl: './flood-status-filter.component.scss',
 })
 export class FloodStatusFilterComponent {
-  // 📌 1. โค้ดตั้งต้น (Starter Code): Signal เก็บรายชื่อสถานีวัดน้ำ 4 แห่ง
-  stations = signal<FloodStation[]>([
+  // 1. โค้ดตั้งต้น (Starter Code): Signal เก็บรายชื่อสถานีวัดน้ำ 4 แห่ง
+  private readonly initialStations: FloodStation[] = [
     { name: 'สถานีคลองเตย', waterLevel: 1.2, status: 'NORMAL' },
     { name: 'สถานีบางซื่อ', waterLevel: 2.8, status: 'WARNING' },
     { name: 'สถานีรังสิต', waterLevel: 3.5, status: 'CRITICAL' },
     { name: 'สถานีบางเขน', waterLevel: 1.5, status: 'NORMAL' },
-  ]);
-
+  ];
   // TODO 1: สร้าง Signal สำหรับเก็บสถานะปุ่มกรองที่เลือกอยู่ (เช่น 'ALL' | 'WARNING' | 'CRITICAL')
   // ตัวอย่าง: selectedFilter = signal<FloodFilterType>('ALL');
 
@@ -35,6 +34,18 @@ export class FloodStatusFilterComponent {
 
   // TODO 3: สร้างฟังก์ชันสำหรับเปลี่ยนค่า Filter เมื่อผู้ใช้กดปุ่ม
   // setFilter(filter: FloodFilterType): void { ... }
+
+  stations = signal<FloodStation[]>(this.copyStations(this.initialStations));
+  selectedFilter = signal<FloodFilterType>('ALL');
+  filteredStations = computed(() => {
+    const filter = this.selectedFilter();
+    const stations = this.stations();
+    return filter === 'ALL' ? stations : stations.filter((station) => station.status === filter);
+  });
+
+  setFilter(filter: FloodFilterType): void {
+    this.selectedFilter.set(filter);
+  }
 
   // =========================================================
   // 🧪 Helper สำหรับทดสอบกรณี @empty (เตรียมไว้ให้กดทดสอบหน้าเว็บ)
@@ -49,11 +60,11 @@ export class FloodStatusFilterComponent {
   }
 
   resetStations(): void {
-    this.stations.set([
-      { name: 'สถานีคลองเตย', waterLevel: 1.2, status: 'NORMAL' },
-      { name: 'สถานีบางซื่อ', waterLevel: 2.8, status: 'WARNING' },
-      { name: 'สถานีรังสิต', waterLevel: 3.5, status: 'CRITICAL' },
-      { name: 'สถานีบางเขน', waterLevel: 1.5, status: 'NORMAL' },
-    ]);
+    this.stations.set(this.copyStations(this.initialStations));
+    this.selectedFilter.set('ALL');
+  }
+
+  private copyStations(stations: FloodStation[]): FloodStation[] {
+    return stations.map((station) => ({ ...station }));
   }
 }
