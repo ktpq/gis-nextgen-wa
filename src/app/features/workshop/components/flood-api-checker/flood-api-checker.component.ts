@@ -29,7 +29,13 @@ export class FloodApiCheckerComponent {
    * - ถ้ามีข้อมูลให้คืนค่า Math.max(...list.map(i => i.discharge))
    */
   readonly maxDischarge = computed(() => {
-    return 0;
+    const list = this.forecastList();
+
+    if (list.length === 0) {
+      return 0;
+    }
+
+    return Math.max(...list.map((item) => item.discharge));
   });
 
   constructor() {
@@ -37,10 +43,10 @@ export class FloodApiCheckerComponent {
      * TODO 4 (Step 4): ใช้ effect() ดักจับการเปลี่ยนแปลงของ this.selectedPoint()
      * เมื่อผู้ใช้เลือกจุดตรวจวัดใหม่ ให้เรียก this.fetchData(point.lat, point.lng) อัตโนมัติ
      */
-    // effect(() => {
-    //   const point = this.selectedPoint();
-    //   this.fetchData(point.lat, point.lng);
-    // });
+    effect(() => {
+      const point = this.selectedPoint();
+      this.fetchData(point.lat, point.lng);
+    });
   }
 
   selectLocation(loc: FloodPoint): void {
@@ -56,6 +62,25 @@ export class FloodApiCheckerComponent {
    */
   private fetchData(lat: number, lng: number): void {
     // เขียนโค้ดเรียก API ที่นี่
+    this.isLoading.set(true);
+    this.hasError.set(false);
+    this.forecastList.set([]);
+
+    this.floodApi.getFloodForecast(lat, lng).subscribe({
+      next: (res) => {
+        const items: DailyItem[] = res.daily.time.map((date, index) => ({
+          date,
+          discharge: res.daily.river_discharge[index],
+        }));
+
+        this.forecastList.set(items);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.hasError.set(true);
+        this.isLoading.set(false);
+      },
+    });
   }
 }
 

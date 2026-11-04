@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export interface FloodPoint {
   id: string;
@@ -70,11 +70,8 @@ export class FloodApiService {
    */
   getFloodForecast(lat: number, lng: number): Observable<OpenMeteoFloodResponse> {
     // แก้ไขโค้ดด้านล่างให้เรียก this.http.get<OpenMeteoFloodResponse>(url)
-    return of({
-      latitude: lat,
-      longitude: lng,
-      daily: { time: [], river_discharge: [] },
-    });
+    const url = `${this.API_URL}?latitude=${lat}&longitude=${lng}&daily=river_discharge&forecast_days=7`;
+    return this.http.get<OpenMeteoFloodResponse>(url);
   }
 }
 
