@@ -27,4 +27,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.FloodApiCheckerComponent
       ),
   },
+  {
+    path: 'myform',
+    loadComponent: () =>
+      import('./components/myform/myform').then(
+        (m) => m.Myform
+      ),
+  }
 ];

@@ -1,0 +1,44 @@
+<div class="manager-layout">
+  <!-- ฝั่งซ้าย: ฟอร์ม -->
+  <section class="form-panel">
+    <form [formGroup]="studentForm">
+      <div>
+        <label>รหัสนักศึกษา</label>
+        <input type="text" formControlName="id" />
+      </div>
+
+      <div>
+        <label>ชื่อ - นามสกุล</label>
+        <input type="text" formControlName="name" />
+      </div>
+
+      <div>
+        <label>เพศ</label>
+        <select formControlName="gender">
+          <option value="" disabled>เลือกเพศ</option>
+          <option value="ชาย">ชาย</option>
+          <option value="หญิง">หญิง</option>
+        </select>
+      </div>
+
+      <button type="submit">บันทึก</button>
+    </form>
+  </section>
+
+  <!-- ฝั่งขวา: นำข้อมูลไป Render -->
+  <section class="list-panel">
+    <h3>รายชื่อนักศึกษา ({{ students().length }})</h3>
+
+    <div class="student-list">
+      @for (student of students(); track student.id) {
+        <div class="student-card">
+          <span class="id-tag">#{{ student.id }}</span>
+          <strong>{{ student.name }}</strong>
+          <span>เพศ: {{ student.gender }}</span>
+        </div>
+      } @empty {
+        <p class="empty-text">ยังไม่มีข้อมูลนักศึกษา</p>
+      }
+    </div>
+  </section>
+</div>
