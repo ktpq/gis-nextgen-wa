@@ -1,12 +1,16 @@
 <section class="page-section">
   <div class="div-map">
-    <arcgis-map basemap="topo-vector" center="100, 13" zoom="15" (arcgisViewReadyChange)="onArcgisViewReadyChange($event)">
-        <arcgis-zoom
-          slot="top-right"
-          view="Map"
-          layout="vertical"
-          visual-scale="m"
-      ></arcgis-zoom>
+    <arcgis-map basemap="topo-vector" center="100.58, 13.65" zoom="10" (arcgisViewReadyChange)="onArcgisViewReadyChange($event)">
+      <arcgis-zoom
+        slot="top-right"
+        view="Map"
+        layout="vertical"
+        visual-scale="m">
+      </arcgis-zoom>
+
+      <div slot="bottom-right" class="coordinate-badge">
+        Longitude: {{ currentPoint().longitude }} / Latitude: {{ currentPoint().latitude }}
+      </div>
     </arcgis-map>
   </div>
 </section>
