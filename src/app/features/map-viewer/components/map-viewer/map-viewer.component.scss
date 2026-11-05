@@ -1,4 +1,13 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
 .page-section {
+  width: 100%;
+  height: 100%;
+  
   h2 {
     margin-top: 0;
     color: #1e293b;
@@ -7,5 +16,12 @@
   p {
     color: #64748b;
   }
-}
 
+  .div-map {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    overflow: hidden
+  }
+}
