@@ -48,7 +48,7 @@
 
     <!-- TODO 2: ผูก Event (click) และ [class.active] ให้ปุ่มกรองทั้ง 3 ปุ่ม -->
     <div class="filter-group">
-      <button type="button" class="btn-filter active" [class.active]="selectedFilter() === 'ALL'" (click)="setFilter('ALL')">ทั้งหมด</button>
+      <button type="button" class="btn-filter" [class.active]="selectedFilter() === 'ALL'" (click)="setFilter('ALL')">ทั้งหมด</button>
       <button type="button" class="btn-filter" [class.active]="selectedFilter() === 'WARNING'" (click)="setFilter('WARNING')">⚠️ เฝ้าระวัง (WARNING)</button>
       <button type="button" class="btn-filter" [class.active]="selectedFilter() === 'CRITICAL'" (click)="setFilter('CRITICAL')">🚨 เฉพาะวิกฤต (CRITICAL)</button>
     </div>

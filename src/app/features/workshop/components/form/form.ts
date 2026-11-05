@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -12,10 +12,11 @@ export class Form {
   fb = inject(FormBuilder);
 
   expenseForm = this.fb.group({
-    name: ['', Validators.required],
+    category: ['', Validators.required],
+    name: ['', [Validators.required, Validators.pattern(/\S/)]],
     amount: [0, [
       Validators.required,
-      Validators.min(1),
+      Validators.min(Number.MIN_VALUE),
     ]],
   });
 
@@ -23,21 +24,29 @@ export class Form {
     initialValue: this.expenseForm.value
   });
 
-  readonly expenses = signal<{ name: string; amount: number }[]>([]);
+  readonly expenses = signal<{ name: string; amount: number; category: string }[]>([]);
+
+  readonly totalAmount = computed(() =>
+  this.expenses().reduce((total, expense) => total + expense.amount, 0)
+  );
+
+  readonly submitted = signal(false);
 
   submitForm(): void {
+    this.submitted.set(true);
+
     if (this.expenseForm.invalid) {
       return;
     }
 
-    const values = this.expenseFormValues();
-    const name = values.name;
-    const amount = values.amount;
+    const { name, amount, category } = this.expenseFormValues();
 
-    if (name == null || amount == null) {
+    if (name == null || amount == null || category == null) {
       return;
     }
 
-    this.expenses.update(items => [...items, { name, amount }]);
+    this.expenses.update(items => [...items, { name, amount, category }]);
+    this.submitted.set(false);
+    this.expenseForm.reset({ name: '', amount: 0, category: '' });
   }
 }

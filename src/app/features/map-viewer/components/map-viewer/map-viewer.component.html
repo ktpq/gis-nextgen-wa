@@ -1,4 +1,27 @@
 <section class="page-section">
-  <h2>Map Viewer</h2>
-  <p>ยินดีต้อนรับสู่หน้าแสดงผลแผนที่ (Map Viewer Feature)</p>
+  <div class="div-map">
+    <arcgis-map basemap="topo" center="100.5408628, 13.699922" zoom="15" (arcgisViewReadyChange)="onArcgisViewLayerviewCreate($event)">
+      @if (subdistrictInfo(); as info) {
+        <div class="subdistrict-info">
+            ตำบล: {{ info['T_Name_T'] }}<br />
+            รหัสตำบล: {{ info['T_code'] }}<br />
+            รหัสปกครอง: {{ info['Admin_code'] }}<br />
+            อำเภอ: {{ info['A_Name_T'] }}<br />
+            จังหวัด: {{ info['P_Name_T'] }}
+        </div>
+      }
+        
+        <arcgis-zoom
+          slot="top-right"
+          view="Map"
+          layout="vertical"
+          visual-scale="m"
+      ></arcgis-zoom>
+    </arcgis-map>
+
+    <div class="coordinates">
+        Long: {{pointer()?.longitude ?? 0}}
+        Lat: {{pointer()?.latitude ?? 0}}
+    </div>
+  </div>
 </section>

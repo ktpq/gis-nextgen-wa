@@ -1,4 +1,7 @@
 .page-section {
+  width: 100%;
+  height: 100%;
+
   h2 {
     margin-top: 0;
     color: #1e293b;
@@ -9,3 +12,32 @@
   }
 }
 
+.div-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.coordinates {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  background: white;
+  padding: 6px;
+}
+
+.subdistrict-info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 10px;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  line-height: 1.5;
+}

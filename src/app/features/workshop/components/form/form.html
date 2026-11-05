@@ -1,30 +1,87 @@
-
-
 <h2>ฟอร์มค่าใช้จ่าย</h2>
 
-<form [formGroup]="expenseForm">
-    <div class="form">
+<div class="form-layout">
+    <form class="form form-card" [formGroup]="expenseForm">
         <label>
             ชื่อรายการ
             <input type="text" formControlName="name" />
         </label>
 
+        @if (submitted() && expenseForm.controls.name.invalid) {
+            <small>กรุณากรอกชื่อรายการ</small>
+        }
+
         <label>
-            จำนวนเงิน
-            <input type="number" formControlName="amount" />
-            บาท
+            จำนวนเงิน (บาท)
+            <input type="number" step="any" formControlName="amount" />
         </label>
 
+        @if (submitted() && expenseForm.controls.amount.invalid) {
+            <small>กรุณากรอกจำนวนเงินมากกว่า 0 บาท</small>
+        }
+
+        <label>
+            หมวดหมู่
+            <select formControlName="category">
+                <option value="" disabled>เลือกหมวดหมู่</option>
+                <option value="อาหาร">อาหาร</option>
+                <option value="เดินทาง">เดินทาง</option>
+                <option value="ของใช้">ของใช้</option>
+                <option value="อื่น ๆ">อื่น ๆ</option>
+            </select>
+        </label>
+
+        @if (submitted() && expenseForm.controls.category.invalid) {
+            <small>กรุณาเลือกหมวดหมู่</small>
+        }
+
         <button type="button" (click)="submitForm()">บันทึก</button>
+    </form>
+
+    <div class="form form-card">
+        <div>
+            สถานะฟอร์ม
+            <strong class="form-status" [class.valid]="expenseForm.valid">
+            {{ expenseForm.status }}
+            </strong>
+        </div>
+
+        <div>ชื่อรายการที่กำลังกรอก: {{ expenseFormValues().name || '(ว่าง)' }}</div>
+        <div>จำนวนเงินที่กำลังกรอก: {{ expenseFormValues().amount ?? '(ว่าง)' }}</div>
+
+        <div>หมวดหมู่ที่เลือก: {{ expenseFormValues().category || '(ยังไม่เลือก)' }}</div>
+
+        <section class="saved-expenses">
+            <h3>รายการที่บันทึกแล้ว</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">ชื่อรายการ</th>
+                        <th scope="col">หมวดหมู่</th>
+                        <th scope="col">จำนวนเงิน (บาท)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (expense of expenses(); track $index) {
+                        <tr>
+                            <td>{{ expense.name }}</td>
+                            <td>{{ expense.category }}</td>
+                            <td>{{ expense.amount }}</td>
+                        </tr>
+                    } @empty {
+                        <tr>
+                            <td colspan="3">ยังไม่มีรายการที่บันทึก</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="2">รวมค่าใช้จ่าย</th>
+                        <td>{{ totalAmount() }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </section>
     </div>
-</form>
-
-<h3>รายการที่บันทึกแล้ว</h3>
-
-<ul>
-  @for (expense of expenses(); track $index) {
-    <li>{{ expense.name }} {{ expense.amount }} บาท</li>
-  } @empty {
-    <li>ยังไม่มีรายการที่บันทึก</li>
-  }
-</ul>
+</div>
