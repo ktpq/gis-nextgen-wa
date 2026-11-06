@@ -134,10 +134,6 @@ export class MapViewerComponent {
           
       })
 
-      
-
-  
-      
       // mapElement.map?.add(provFtLayer)
       mapElement.map?.add(graphicLayer)
       mapElement.map?.add(tamFtLayer);

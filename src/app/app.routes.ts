@@ -24,4 +24,9 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'layer-control',
+    loadChildren: () =>
+      import('./features/layer-control/layer-control.routes').then((m) => m.LAYER_CONTROL_ROUTES),
+  }
 ];
