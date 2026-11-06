@@ -13,6 +13,13 @@ import Graphic from '@arcgis/core/Graphic';
 import SimpleRenderer from '@arcgis/core/renderers/SimpleRenderer';
 import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol';
 
+// รูปแบบข้อมูลพื้นที่ตำบลที่นำไปแสดงในกล่องรายละเอียด
+interface SelectedSubDistrict {
+  province: string;
+  district: string;
+  subDistrict: string;
+}
+
 @Component({
   selector: 'app-gis-map',
   templateUrl: './gis-map.component.html',
@@ -32,6 +39,9 @@ export class GisMapComponent {
   // เก็บค่าพิกัดล่าสุดของตำแหน่งเมาส์ เพื่อแสดงผลบนหน้าเว็บ
   readonly latitude = signal<number>(0);
   readonly longitude = signal<number>(0);
+
+  // เก็บข้อมูลจังหวัด อำเภอ และตำบลของพื้นที่ที่ผู้ใช้เลือก
+  readonly selectedSubDistrict = signal<SelectedSubDistrict | null>(null);
 
   onArcgisViewReadyChange = (event: CustomEvent): void => {
     if (this.firstMapLoad) {
@@ -109,6 +119,7 @@ export class GisMapComponent {
 
       // ลบ Highlight เดิมก่อนทุกครั้ง รวมถึงกรณีคลิกทะเลหรือพื้นที่ว่าง
       highlightLayer.removeAll();
+      this.selectedSubDistrict.set(null);
 
       // ตรวจสอบว่าตำแหน่งที่คลิกโดนชิ้นข้อมูลใน Layer ตำบลหรือไม่
       const hitResponse = await view.hitTest(clickEvent, {
@@ -142,6 +153,18 @@ export class GisMapComponent {
       });
 
       highlightLayer.add(highlightGraphic);
+      this.showSubDistrictInfo(hitResult.graphic);
+    });
+  } 
+
+  // อ่าน Attributes จากชิ้นข้อมูลที่คลิก แล้วส่งไปแสดงในกล่องรายละเอียด
+  private showSubDistrictInfo(graphic: Graphic): void {
+    const attributes = graphic.attributes;
+
+    this.selectedSubDistrict.set({
+      province: String(attributes['P_Name_T'] ?? '-'),
+      district: String(attributes['A_Name_T'] ?? '-'),
+      subDistrict: String(attributes['T_Name_T'] ?? '-'),
     });
   }
 }

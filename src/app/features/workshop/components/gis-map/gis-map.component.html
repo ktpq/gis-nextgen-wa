@@ -9,6 +9,28 @@
       <arcgis-zoom slot="top-left"></arcgis-zoom>
     </arcgis-map>
 
+    <!-- แสดงรายละเอียดพื้นที่เฉพาะเมื่อผู้ใช้คลิกโดนชิ้นข้อมูลตำบล -->
+    @if (selectedSubDistrict(); as selectedArea) {
+      <aside class="subdistrict-info-panel" aria-label="รายละเอียดตำบลที่เลือก">
+        <div class="subdistrict-info-panel__label">พื้นที่ที่เลือก</div>
+        <h2>{{ selectedArea.subDistrict }}</h2>
+        <dl>
+          <div>
+            <dt>จังหวัด</dt>
+            <dd>{{ selectedArea.province }}</dd>
+          </div>
+          <div>
+            <dt>อำเภอ / เขต</dt>
+            <dd>{{ selectedArea.district }}</dd>
+          </div>
+          <div>
+            <dt>ตำบล / แขวง</dt>
+            <dd>{{ selectedArea.subDistrict }}</dd>
+          </div>
+        </dl>
+      </aside>
+    }
+
     <aside class="coordinate-panel" aria-label="พิกัดตำแหน่งเมาส์บนแผนที่">
       <div class="coordinate-panel__title">พิกัดบนแผนที่</div>
       <dl class="coordinate-panel__values">
