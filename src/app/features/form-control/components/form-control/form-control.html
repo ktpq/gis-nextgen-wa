@@ -1,1 +1,245 @@
-<p>form-control works!</p>
+<div class="registry">
+  <!-- ── header ──────────────────────────────────── -->
+  <header class="topbar">
+    <span class="topbar__mark"></span>
+    <strong class="topbar__title">Directory · ทะเบียนรายชื่อ</strong>
+    <span class="topbar__hint">เพิ่มรายชื่อทางซ้าย คัดกรองทางขวา</span>
+    <span class="topbar__count"><span class="mono">4</span> รายชื่อ</span>
+  </header>
+
+  <div class="shell">
+    <!-- ── form ──────────────────────────────────── -->
+    <form class="formcol">
+      <div class="formcol__head">
+        <div class="kick">Form</div>
+        <h3 class="formcol__title">เพิ่มรายชื่อใหม่</h3>
+        <p class="formcol__desc">กรอกข้อมูลแล้วกดบันทึก รายชื่อจะไปปรากฏในทะเบียนด้านขวาทันที</p>
+      </div>
+
+      <div class="formcol__body">
+        <div class="field">
+          <label for="f-name">ชื่อ–นามสกุล <span class="req">*</span></label>
+          <input class="input" id="f-name" placeholder="เช่น ธนพล วัฒนกิจ" />
+        </div>
+
+        <div class="field">
+          <label for="f-email">อีเมล <span class="req">*</span></label>
+          <input class="input" id="f-email" type="email" placeholder="name@company.co.th" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="f-phone">เบอร์โทร</label>
+            <input class="input mono" id="f-phone" placeholder="08X-XXX-XXXX" />
+          </div>
+          <div class="field">
+            <label for="f-start">วันที่เริ่ม</label>
+            <input class="input mono" id="f-start" type="date" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="f-team">ทีม</label>
+            <select class="input" id="f-team">
+              <option>ออกแบบ</option>
+              <option>วิศวกรรม</option>
+              <option>การตลาด</option>
+              <option>ปฏิบัติการ</option>
+              <option>บุคคล</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-city">พื้นที่ทำงาน</label>
+            <select class="input" id="f-city">
+              <option>กรุงเทพฯ</option>
+              <option>เชียงใหม่</option>
+              <option>ขอนแก่น</option>
+              <option>ภูเก็ต</option>
+              <option>ทำงานทางไกล</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-role">ตำแหน่ง</label>
+          <input class="input" id="f-role" placeholder="เช่น นักออกแบบประสบการณ์ผู้ใช้" />
+        </div>
+
+        <div class="field">
+          <label>ประเภทการจ้าง</label>
+          <div class="seg">
+            <button type="button" class="seg-opt" data-active="true">พนักงานประจำ</button>
+            <button type="button" class="seg-opt" data-active="false">สัญญาจ้าง</button>
+            <button type="button" class="seg-opt" data-active="false">ฝึกงาน</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-note">หมายเหตุ</label>
+          <textarea class="input" id="f-note" rows="3"
+            placeholder="ข้อมูลเพิ่มเติม เช่น ความถนัด หรือช่องทางติดต่อสำรอง…"></textarea>
+        </div>
+      </div>
+
+      <div class="formcol__actions">
+        <button type="submit" class="btn btn-primary">
+          บันทึกรายชื่อ
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+        <button type="button" class="btn btn-ghost">ล้างฟอร์ม</button>
+      </div>
+    </form>
+
+    <!-- ── directory ─────────────────────────────── -->
+    <section class="directory">
+      <div class="directory__head">
+        <div class="kick">Directory</div>
+        <h3 class="directory__title">รายชื่อทั้งหมด</h3>
+        <span class="directory__shown mono">แสดง 4 / 4 รายชื่อ</span>
+      </div>
+
+      <div class="directory__filters">
+        <div class="field field--inline">
+          <label for="q">ค้นหา</label>
+          <input class="input" id="q" placeholder="ชื่อ ตำแหน่ง หรืออีเมล…" />
+        </div>
+        <div class="field field--inline field--sm">
+          <label for="fc">พื้นที่ทำงาน</label>
+          <select class="input" id="fc">
+            <option>ทุกพื้นที่</option>
+            <option>กรุงเทพฯ</option>
+            <option>เชียงใหม่</option>
+            <option>ขอนแก่น</option>
+            <option>ภูเก็ต</option>
+            <option>ทำงานทางไกล</option>
+          </select>
+        </div>
+        <div class="field field--inline field--sm">
+          <label for="fs">เรียงลำดับ</label>
+          <select class="input" id="fs">
+            <option>เพิ่มล่าสุดก่อน</option>
+            <option>ชื่อ ก–ฮ</option>
+            <option>เริ่มงานก่อน–หลัง</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary">ล้างตัวกรอง</button>
+      </div>
+
+      <div class="directory__chips">
+        <div class="chipgroup">
+          <span class="kick">ทีม</span>
+          <button type="button" class="chipbtn">ออกแบบ <span class="mono chipbtn__n">1</span></button>
+          <button type="button" class="chipbtn">วิศวกรรม <span class="mono chipbtn__n">1</span></button>
+          <button type="button" class="chipbtn">การตลาด <span class="mono chipbtn__n">1</span></button>
+          <button type="button" class="chipbtn">ปฏิบัติการ <span class="mono chipbtn__n">0</span></button>
+          <button type="button" class="chipbtn">บุคคล <span class="mono chipbtn__n">1</span></button>
+        </div>
+        <div class="chipgroup chipgroup--divided">
+          <span class="kick">การจ้าง</span>
+          <button type="button" class="chipbtn chipbtn--on">พนักงานประจำ <span class="mono chipbtn__n">2</span></button>
+          <button type="button" class="chipbtn">สัญญาจ้าง <span class="mono chipbtn__n">1</span></button>
+          <button type="button" class="chipbtn">ฝึกงาน <span class="mono chipbtn__n">1</span></button>
+        </div>
+      </div>
+
+      <div class="directory__list">
+        <!-- mock rows -->
+        <article class="rec">
+          <span class="rec__av mono">ณพ</span>
+          <div class="rec__main">
+            <div class="rec__line">
+              <strong class="rec__name">ณัฐกานต์ พูลสวัสดิ์</strong>
+              <span class="rec__role">ผู้ช่วยฝ่ายบุคคล</span>
+              <span class="rec__tag">ฝึกงาน</span>
+            </div>
+            <div class="meta">
+              <span class="meta__team"><span class="dot"></span>บุคคล</span>
+              <span>กรุงเทพฯ</span>
+              <span class="mono">nattakarn&#64;company.co.th</span>
+              <span class="mono">092-440-8831</span>
+              <span class="mono meta__start">เริ่ม 01/06/69</span>
+            </div>
+            <div class="rec__note">ฝึกงานถึงสิ้นปี 2569</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+            </svg>
+          </button>
+        </article>
+
+        <article class="rec">
+          <span class="rec__av mono">กช</span>
+          <div class="rec__main">
+            <div class="rec__line">
+              <strong class="rec__name">กิตติพงษ์ ชูเกียรติ</strong>
+              <span class="rec__role">นักวิเคราะห์การตลาด</span>
+              <span class="rec__tag">สัญญาจ้าง</span>
+            </div>
+            <div class="meta">
+              <span class="meta__team"><span class="dot"></span>การตลาด</span>
+              <span>ทำงานทางไกล</span>
+              <span class="mono">kittipong&#64;company.co.th</span>
+              <span class="mono meta__start">เริ่ม 06/01/68</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+            </svg>
+          </button>
+        </article>
+
+        <article class="rec">
+          <span class="rec__av rec__av--solid mono">ศแ</span>
+          <div class="rec__main">
+            <div class="rec__line">
+              <strong class="rec__name">ศิริพร แก้วประเสริฐ</strong>
+              <span class="rec__role">วิศวกรซอฟต์แวร์</span>
+              <span class="rec__tag rec__tag--solid">พนักงานประจำ</span>
+            </div>
+            <div class="meta">
+              <span class="meta__team"><span class="dot"></span>วิศวกรรม</span>
+              <span>เชียงใหม่</span>
+              <span class="mono">siriporn&#64;company.co.th</span>
+              <span class="mono">089-776-1120</span>
+              <span class="mono meta__start">เริ่ม 17/07/66</span>
+            </div>
+            <div class="rec__note">ดูแลระบบแผนที่และงานฝั่งข้อมูล</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+            </svg>
+          </button>
+        </article>
+
+        <article class="rec">
+          <span class="rec__av rec__av--solid mono">ธว</span>
+          <div class="rec__main">
+            <div class="rec__line">
+              <strong class="rec__name">ธนพล วัฒนกิจ</strong>
+              <span class="rec__role">นักออกแบบประสบการณ์ผู้ใช้</span>
+              <span class="rec__tag rec__tag--solid">พนักงานประจำ</span>
+            </div>
+            <div class="meta">
+              <span class="meta__team"><span class="dot"></span>ออกแบบ</span>
+              <span>กรุงเทพฯ</span>
+              <span class="mono">thanapol&#64;company.co.th</span>
+              <span class="mono">081-234-5678</span>
+              <span class="mono meta__start">เริ่ม 04/03/67</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+            </svg>
+          </button>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
