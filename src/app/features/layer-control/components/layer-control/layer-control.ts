@@ -7,6 +7,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { MAP_CATALOG } from "../../map-catalog";
 
 import type { Map } from "../../map-catalog";
+import { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
 
 @Component({
   selector: 'app-layer-control',
@@ -17,17 +18,19 @@ import type { Map } from "../../map-catalog";
 })
 export class LayerControl {
 
-  
   mapCatalog = signal<Map[]>(MAP_CATALOG);
-
+  mapComponent?: ArcgisMap;
   onMapLoad(event: CustomEvent){
     // variable declares
 
-    const mapComponent = event.target as HTMLArcgisMapElement;
-    const mapView = mapComponent.view;
+    this.mapComponent = event.target as ArcgisMap;
+    const mapView = this.mapComponent.view;
+
+    this.initMapAndLayer(this.mapComponent, this.mapCatalog());
+    
   }
 
-  setLayerVisible(mapId: string){
+  setMenuVisible(mapId: string){
     this.mapCatalog.update(maps => 
       maps.map(m => 
         m.id !== mapId 
@@ -43,6 +46,7 @@ export class LayerControl {
         ? m 
         : { ...m, status: !m.status })
     )
+    this.initMapAndLayer(this.mapComponent!, this.mapCatalog());
   }
 
   toggleLayer(mapId: string, layerId: string) {
@@ -53,17 +57,40 @@ export class LayerControl {
           : { ...m, layers: m.layers.map(l => l.id === layerId ? { ...l, status: !l.status } : l) }
         )
       );
-      console.log(this.mapCatalog());
+      this.initMapAndLayer(this.mapComponent!, this.mapCatalog());
   }
 
   setOpacity(mapId: string, layerId: string, value: string) {
-  const opacity = Number(value);
-  this.mapCatalog.update(maps =>
-    maps.map(m =>
-      m.id !== mapId
-        ? m
-        : { ...m, layers: m.layers.map(l => l.id === layerId ? { ...l, opacity } : l) }
-    )
-  );
-}
+    const opacity = Number(value);
+    this.mapCatalog.update(maps =>
+      maps.map(m =>
+        m.id !== mapId
+          ? m
+          : { ...m, layers: m.layers.map(l => l.id === layerId ? { ...l, opacity } : l) }
+      )
+      );
+      this.initMapAndLayer(this.mapComponent!, this.mapCatalog());
+  }
+
+  initMapAndLayer(mapComponent: HTMLArcgisMapElement, mapCatalog: Map[]){
+
+    if (!mapComponent) return
+
+    mapComponent.map?.removeAll();
+    mapCatalog.forEach((map) => {
+      if (!map.status) return
+      map.layers.forEach((layer) => {
+        if (!layer.status) return
+
+        const featureLayer = new FeatureLayer({
+          url: `${map.url + layer.url}`,
+          id: "layer-" + layer.id,
+          opacity: layer.opacity,
+        })
+        console.log(featureLayer);
+
+        mapComponent.map?.add(featureLayer);
+      })
+    })
+  }
 }

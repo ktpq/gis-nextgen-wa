@@ -12,7 +12,7 @@
       @for (map of mapCatalog(); track map.id){
         <div class="slab" data-on="1">
         <div class="slab__head">
-          <span class="grip" (click)="setLayerVisible(map.id)"><i></i><i></i><i></i></span>
+          <span class="grip" (click)="setMenuVisible(map.id)"><i></i><i></i><i></i></span>
           <span class="slab__name"> {{ map.name }}</span>
           <span class="switch switch--sm" [attr.data-on]="map.status ? 1 : 0" (click)="toggleMap(map.id)"></span>
         </div>

@@ -21,7 +21,7 @@ export const MAP_CATALOG: Map[] = [
         id: "ข้อมูลเขตการปกครอง",
         name: "ข้อมูลเขตการปกครอง",
         isOpen: true,
-        status: false,
+        status: true,
         url: "https://gistdaportal.gistda.or.th/arcgis/rest/services/%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%81%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%87/MapServer",
         layers: [
             {
