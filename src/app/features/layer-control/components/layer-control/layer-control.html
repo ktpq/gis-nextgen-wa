@@ -1,1 +1,109 @@
-<p>layer-control works!</p>
+<div class="layer-control">
+  <!-- Right sidebar: layer stack -->
+  <aside class="layer-control__panel">
+    <header class="layer-control__panel-head">
+      <div class="layer-control__kicker">Layer stack</div>
+      <h4>Map Layers Controller</h4>
+      <p class="layer-control__hint">Layer control panel</p>
+    </header>
+
+    <div class="layer-control__stack">
+      <!-- Active layer: สถานีโทรมาตร -->
+      <div class="slab" data-on="1">
+        <div class="slab__head">
+          <span class="grip"><i></i><i></i><i></i></span>
+          <span class="slab__z mono">Z2</span>
+          <span class="slab__name">สถานีโทรมาตร</span>
+          <span class="switch switch--sm" data-on="1"></span>
+        </div>
+        <div class="slab__body">
+          <div class="kid">
+            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
+            <span class="swatch" style="background:#201e1d"></span>
+            <span class="kid__name">สถานีตรวจวัดน้ำฝน</span>
+            <input type="range" class="range" min="10" max="100" value="90" disabled />
+            <span class="kid__pct mono">90%</span>
+          </div>
+          <div class="kid">
+            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
+            <span class="swatch" style="background:#ec3013"></span>
+            <span class="kid__name">สถานีตรวจวัดระดับน้ำ</span>
+            <input type="range" class="range" min="10" max="100" value="95" disabled />
+            <span class="kid__pct mono">95%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active layer: แหล่งน้ำ -->
+      <div class="slab" data-on="1">
+        <div class="slab__head">
+          <span class="grip"><i></i><i></i><i></i></span>
+          <span class="slab__z mono">Z1</span>
+          <span class="slab__name">แหล่งน้ำ</span>
+          <span class="switch switch--sm" data-on="1"></span>
+        </div>
+        <div class="slab__body">
+          <div class="kid">
+            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
+            <span class="swatch" style="background:#ec3013"></span>
+            <span class="kid__name">พื้นที่ชลประทานปัจจุบัน</span>
+            <input type="range" class="range" min="10" max="100" value="50" disabled />
+            <span class="kid__pct mono">50%</span>
+          </div>
+          <div class="kid">
+            <span class="checkbox" data-on="0"></span>
+            <span class="swatch" style="background:#201e1d"></span>
+            <span class="kid__name">อ่างเก็บน้ำและแหล่งน้ำธรรมชาติ</span>
+            <input type="range" class="range" min="10" max="100" value="55" disabled />
+            <span class="kid__pct mono">55%</span>
+          </div>
+          <div class="kid">
+            <span class="checkbox" data-on="0"></span>
+            <span class="swatch" style="background:#7d7979"></span>
+            <span class="kid__name">แหล่งน้ำในไร่นานอกเขตชลประทาน</span>
+            <input type="range" class="range" min="10" max="100" value="90" disabled />
+            <span class="kid__pct mono">90%</span>
+          </div>
+          <div class="kid">
+            <span class="checkbox" data-on="0"></span>
+            <span class="swatch" style="background:#ff9783"></span>
+            <span class="kid__name">แหล่งน้ำใต้ดิน</span>
+            <input type="range" class="range" min="10" max="100" value="30" disabled />
+            <span class="kid__pct mono">30%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--  -->
+  </aside>
+  <!-- Map area (placeholder — ของจริงให้ต่อ ArcGIS/Leaflet เองใน .ts) -->
+  <div class="layer-control__map">
+    <div class="layer-control__map-placeholder">
+      <span>แผนที่ (Map placeholder)</span>
+    </div>
+
+    <div class="layer-control__breadcrumb">
+      <span>ประเทศไทย</span>
+      <!-- <span>ลุ่มน้ำเจ้าพระยา</span> -->
+    </div>
+
+    <div class="layer-control__legend">
+      <div class="layer-control__kicker">คำอธิบายสัญลักษณ์</div>
+      <div class="legend-row">
+        <span class="swatch" style="background:#201e1d"></span>
+        สถานีตรวจวัดน้ำฝน
+      </div>
+      <div class="legend-row">
+        <span class="swatch" style="background:#ec3013"></span>
+        สถานีตรวจวัดระดับน้ำ
+      </div>
+      <div class="legend-row">
+        <span class="swatch swatch--round" style="background:#ec3013;opacity:.3"></span>
+        พื้นที่ชลประทานปัจจุบัน
+      </div>
+    </div>
+  </div>
+
+  
+</div>
