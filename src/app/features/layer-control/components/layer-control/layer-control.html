@@ -9,7 +9,28 @@
 
     <div class="layer-control__stack">
       <!-- Active layer: สถานีโทรมาตร -->
-      <div class="slab" data-on="1">
+      @for (map of mapCatalog(); track map.id){
+        <div class="slab" data-on="1">
+        <div class="slab__head">
+          <span class="grip" (click)="setLayerVisible(map.id)"><i></i><i></i><i></i></span>
+          <span class="slab__name"> {{ map.name }}</span>
+          <span class="switch switch--sm" [attr.data-on]="map.status ? 1 : 0" (click)="toggleMap(map.id)"></span>
+        </div>
+        <div class="slab__body" [attr.data-off]="!map.isOpen ? 1: 0">
+          @for (layer of map.layers; track layer.id){
+            <div class="kid">
+              <button class="checkbox" [attr.data-on]="layer.status ? 1 : 0"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5" (click)="toggleLayer(map.id, layer.id)"><path d="m4 12 6 6L20 6"/></svg></button>
+              <span class="swatch" [style.background]="layer.color"></span>
+              <span class="kid__name">{{ layer.name }}</span>
+              <input type="range" class="range" min="0" max="100" [value]="layer.opacity" (input)="setOpacity(map.id, layer.id, $event.target.value)"/>
+              <span class="kid__pct mono">{{ layer.opacity }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      }
+      
+      <!-- <div class="slab" data-on="1">
         <div class="slab__head">
           <span class="grip"><i></i><i></i><i></i></span>
           <span class="slab__z mono">Z2</span>
@@ -32,50 +53,10 @@
             <span class="kid__pct mono">95%</span>
           </div>
         </div>
-      </div>
+      </div> -->
 
-      <!-- Active layer: แหล่งน้ำ -->
-      <div class="slab" data-on="1">
-        <div class="slab__head">
-          <span class="grip"><i></i><i></i><i></i></span>
-          <span class="slab__z mono">Z1</span>
-          <span class="slab__name">แหล่งน้ำ</span>
-          <span class="switch switch--sm" data-on="1"></span>
-        </div>
-        <div class="slab__body">
-          <div class="kid">
-            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
-            <span class="swatch" style="background:#ec3013"></span>
-            <span class="kid__name">พื้นที่ชลประทานปัจจุบัน</span>
-            <input type="range" class="range" min="10" max="100" value="50" disabled />
-            <span class="kid__pct mono">50%</span>
-          </div>
-          <div class="kid">
-            <span class="checkbox" data-on="0"></span>
-            <span class="swatch" style="background:#201e1d"></span>
-            <span class="kid__name">อ่างเก็บน้ำและแหล่งน้ำธรรมชาติ</span>
-            <input type="range" class="range" min="10" max="100" value="55" disabled />
-            <span class="kid__pct mono">55%</span>
-          </div>
-          <div class="kid">
-            <span class="checkbox" data-on="0"></span>
-            <span class="swatch" style="background:#7d7979"></span>
-            <span class="kid__name">แหล่งน้ำในไร่นานอกเขตชลประทาน</span>
-            <input type="range" class="range" min="10" max="100" value="90" disabled />
-            <span class="kid__pct mono">90%</span>
-          </div>
-          <div class="kid">
-            <span class="checkbox" data-on="0"></span>
-            <span class="swatch" style="background:#ff9783"></span>
-            <span class="kid__name">แหล่งน้ำใต้ดิน</span>
-            <input type="range" class="range" min="10" max="100" value="30" disabled />
-            <span class="kid__pct mono">30%</span>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!--  -->
   </aside>
   <!-- Map area (placeholder — ของจริงให้ต่อ ArcGIS/Leaflet เองใน .ts) -->
   <!-- <div class="layer-control__map">

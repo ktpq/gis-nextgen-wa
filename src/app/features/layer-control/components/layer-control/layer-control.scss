@@ -194,6 +194,9 @@
 
 .slab__body {
   padding: 0 12px 12px;
+  &[data-off='1'] {
+    display: none;
+  }
 }
 
 .kid {
