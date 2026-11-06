@@ -1,4 +1,5 @@
 import "@arcgis/map-components/components/arcgis-map";
+import "@arcgis/map-components/components/arcgis-zoom";
 
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer";
@@ -6,7 +7,8 @@ import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol";
 import SimpleLineSymbol from "@arcgis/core/symbols/SimpleLineSymbol";
 import SimpleFillSymbol from "@arcgis/core/symbols/SimpleFillSymbol";
 
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { MAP_CATALOG } from "../../map-catalog";
 
@@ -15,7 +17,7 @@ import { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
 
 @Component({
   selector: 'app-layer-control',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './layer-control.html',
   styleUrl: './layer-control.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -24,6 +26,10 @@ export class LayerControl {
 
   mapCatalog = signal<Map[]>(MAP_CATALOG);
   mapComponent?: ArcgisMap;
+
+  activeLayers = computed(() =>
+    this.mapCatalog().flatMap(m => m.status ? m.layers.filter(l => l.status) : [])
+  );
   onMapLoad(event: CustomEvent){
     // variable declares
 
@@ -32,6 +38,13 @@ export class LayerControl {
 
     this.initMapAndLayer(this.mapComponent, this.mapCatalog());
     
+  }
+
+  clearAll() {
+    this.mapCatalog.update(maps =>
+      maps.map(m => ({ ...m, status: false, layers: m.layers.map(l => ({ ...l, status: false })) }))
+    );
+    this.initMapAndLayer(this.mapComponent!, this.mapCatalog());
   }
 
   setMenuVisible(mapId: string){
@@ -73,31 +86,36 @@ export class LayerControl {
           : { ...m, layers: m.layers.map(l => l.id === layerId ? { ...l, opacity } : l) }
       )
       );
-
+      
       const featureLayer = this.mapComponent?.map?.findLayerById("layer-" + layerId);
       if (featureLayer) featureLayer.opacity = opacity / 100;
   }
 
   initMapAndLayer(mapComponent: HTMLArcgisMapElement, mapCatalog: Map[]){
 
-    if (!mapComponent) return
+    const myMap = mapComponent?.map;
+    if (!myMap) return
 
-    mapComponent.map?.removeAll();
+    // เพิ่ม/ลบเฉพาะส่วนที่ต่างจากที่อยู่บนแผนที่ ตัวที่เปิดอยู่แล้วไม่ถูกแตะ
     mapCatalog.forEach((map) => {
-      if (!map.status) return
       map.layers.forEach((layer) => {
-        if (!layer.status) return
+        const shouldShow = map.status && layer.status;
+        const existing = myMap.findLayerById("layer-" + layer.id);
 
-        const featureLayer = new FeatureLayer({
-          url: `${map.url + layer.url}`,
-          id: "layer-" + layer.id,
-          opacity: layer.opacity / 100,
-          renderer: this.buildRenderer(layer),
-        })
-
-        mapComponent.map?.add(featureLayer);
+        if (shouldShow && !existing) {
+          myMap.add(new FeatureLayer({
+            url: `${map.url + layer.url}`,
+            id: "layer-" + layer.id,
+            opacity: layer.opacity / 100,
+            renderer: this.buildRenderer(layer),
+          }));
+        } else if (!shouldShow && existing) {
+          myMap.remove(existing);
+        }
       })
     })
+
+  
   }
 
   buildRenderer(layer: Layer) {

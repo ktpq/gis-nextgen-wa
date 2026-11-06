@@ -1,89 +1,101 @@
 <div class="layer-control">
-  <!-- Right sidebar: layer stack -->
   <aside class="layer-control__panel">
     <header class="layer-control__panel-head">
-      <div class="layer-control__kicker">Layer stack</div>
+      <div class="layer-control__head-row">
+        <div class="layer-control__kicker">Layer stack</div>
+        <a routerLink="/" class="btn-back">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          ย้อนกลับ
+        </a>
+      </div>
       <h4>Map Layers Controller</h4>
-      <p class="layer-control__hint">Layer control panel</p>
+      <p class="layer-control__hint">เลือกชั้นข้อมูลที่ต้องการแสดงบนแผนที่</p>
+
+      <div class="layer-control__summary">
+        <button type="button" class="btn-clear" (click)="clearAll()">ล้างทั้งหมด</button>
+      </div>
     </header>
 
     <div class="layer-control__stack">
-      <!-- Active layer: สถานีโทรมาตร -->
-      @for (map of mapCatalog(); track map.id){
-        <div class="slab" data-on="1">
-        <div class="slab__head">
-          <span class="grip" (click)="setMenuVisible(map.id)"><i></i><i></i><i></i></span>
-          <span class="slab__name"> {{ map.name }}</span>
-          <span class="switch switch--sm" [attr.data-on]="map.status ? 1 : 0" (click)="toggleMap(map.id)"></span>
+      @for (map of mapCatalog(); track map.id) {
+        <div class="slab" [attr.data-on]="map.status ? 1 : 0">
+          <div class="slab__head" (click)="setMenuVisible(map.id)">
+            <span class="chevron" [attr.data-open]="map.isOpen ? 1 : 0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+
+            <span class="slab__name">{{ map.name }}</span>
+
+            <span
+              class="switch switch--sm"
+              [attr.data-on]="map.status ? 1 : 0"
+              (click)="toggleMap(map.id); $event.stopPropagation()"
+            ></span>
+          </div>
+
+          <div class="slab__body" [attr.data-off]="!map.isOpen ? 1 : 0">
+            @for (layer of map.layers; track layer.id) {
+              <div class="kid" [attr.data-on]="map.status && layer.status ? 1 : 0">
+                <button
+                  type="button"
+                  class="checkbox"
+                  [attr.data-on]="layer.status ? 1 : 0"
+                  (click)="toggleLayer(map.id, layer.id)"
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5">
+                    <path d="m4 12 6 6L20 6" />
+                  </svg>
+                </button>
+
+                <span
+                  class="swatch"
+                  [class.swatch--round]="layer.geometryType === 'point'"
+                  [style.background]="layer.color"
+                ></span>
+
+                <span class="kid__name">{{ layer.name }}</span>
+
+                <input
+                  type="range"
+                  class="range"
+                  min="0"
+                  max="100"
+                  [value]="layer.opacity"
+                  [disabled]="!layer.status"
+                  (input)="setOpacity(map.id, layer.id, $event.target.value)"
+                />
+                <span class="kid__pct mono">{{ layer.opacity }}%</span>
+              </div>
+            }
+          </div>
         </div>
-        <div class="slab__body" [attr.data-off]="!map.isOpen ? 1: 0">
-          @for (layer of map.layers; track layer.id){
-            <div class="kid">
-              <button class="checkbox" [attr.data-on]="layer.status ? 1 : 0"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5" (click)="toggleLayer(map.id, layer.id)"><path d="m4 12 6 6L20 6"/></svg></button>
-              <span class="swatch" [style.background]="layer.color"></span>
-              <span class="kid__name">{{ layer.name }}</span>
-              <input type="range" class="range" min="0" max="100" [value]="layer.opacity" (input)="setOpacity(map.id, layer.id, $event.target.value)"/>
-              <span class="kid__pct mono">{{ layer.opacity }}</span>
-            </div>
-          }
-        </div>
-      </div>
       }
-      
-      <!-- <div class="slab" data-on="1">
-        <div class="slab__head">
-          <span class="grip"><i></i><i></i><i></i></span>
-          <span class="slab__z mono">Z2</span>
-          <span class="slab__name">สถานีโทรมาตร</span>
-          <span class="switch switch--sm" data-on="1"></span>
-        </div>
-        <div class="slab__body">
-          <div class="kid">
-            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
-            <span class="swatch" style="background:#201e1d"></span>
-            <span class="kid__name">สถานีตรวจวัดน้ำฝน</span>
-            <input type="range" class="range" min="10" max="100" value="90" disabled />
-            <span class="kid__pct mono">90%</span>
-          </div>
-          <div class="kid">
-            <span class="checkbox" data-on="1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke-width="3.5"><path d="m4 12 6 6L20 6"/></svg></span>
-            <span class="swatch" style="background:#ec3013"></span>
-            <span class="kid__name">สถานีตรวจวัดระดับน้ำ</span>
-            <input type="range" class="range" min="10" max="100" value="95" disabled />
-            <span class="kid__pct mono">95%</span>
-          </div>
-        </div>
-      </div> -->
-
     </div>
-
   </aside>
-  <!-- Map area (placeholder — ของจริงให้ต่อ ArcGIS/Leaflet เองใน .ts) -->
-  <!-- <div class="layer-control__map">
-    <div class="layer-control__map-placeholder">
-      <span>แผนที่ (Map placeholder)</span>
-    </div>
 
-    <div class="layer-control__breadcrumb">
-      <a href="/"> ย้อนกลับ </a>
-    </div>
+  <div class="layer-control__map">
+    <arcgis-map basemap="streets" center="100.58, 13.65" zoom="10" (arcgisViewReadyChange)="onMapLoad($event)">
+      <arcgis-zoom position="top-right"></arcgis-zoom>
+    </arcgis-map>
 
-    <div class="layer-control__legend">
-      <div class="layer-control__kicker">คำอธิบายสัญลักษณ์</div>
-      <div class="legend-row">
-        <span class="swatch" style="background:#201e1d"></span>
-        สถานีตรวจวัดน้ำฝน
+    @if (activeLayers().length) {
+      <div class="layer-control__legend">
+        <div class="layer-control__kicker">คำอธิบายสัญลักษณ์</div>
+        @for (layer of activeLayers(); track layer.id) {
+          <div class="legend-row">
+            <span
+              class="swatch"
+              [class.swatch--round]="layer.geometryType === 'point'"
+              [style.background]="layer.color"
+            ></span>
+            {{ layer.name }}
+          </div>
+        }
       </div>
-      <div class="legend-row">
-        <span class="swatch" style="background:#ec3013"></span>
-        สถานีตรวจวัดระดับน้ำ
-      </div>
-      <div class="legend-row">
-        <span class="swatch swatch--round" style="background:#ec3013;opacity:.3"></span>
-        พื้นที่ชลประทานปัจจุบัน
-      </div>
-    </div>
-  </div> -->
-  <arcgis-map basemap="streets" center="100.58, 13.65" zoom="10" (arcgisViewReadyChange)="onMapLoad($event)"></arcgis-map>
-  
+    }
+  </div>
 </div>
