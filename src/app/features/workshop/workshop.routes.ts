@@ -27,4 +27,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.FloodApiCheckerComponent
       ),
   },
+  {
+    path: 'gis-map',
+    loadComponent: () =>
+      import('./components/gis-map/gis-map.component').then(
+        (m) => m.GisMapComponent
+      ),
+  },
 ];

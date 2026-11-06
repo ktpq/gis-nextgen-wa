@@ -1,0 +1,26 @@
+<section class="gis-map-page">
+  <div class="map-container">
+    <arcgis-map
+      basemap="topo-vector"
+      center="100.5408628, 13.69992"
+      zoom="7"
+      (arcgisViewReadyChange)="onArcgisViewReadyChange($event)"
+    >
+      <arcgis-zoom slot="top-left"></arcgis-zoom>
+    </arcgis-map>
+
+    <aside class="coordinate-panel" aria-label="พิกัดตำแหน่งเมาส์บนแผนที่">
+      <div class="coordinate-panel__title">พิกัดบนแผนที่</div>
+      <dl class="coordinate-panel__values">
+        <div>
+          <dt>Latitude</dt>
+          <dd>{{ latitude().toFixed(6) }}</dd>
+        </div>
+        <div>
+          <dt>Longitude</dt>
+          <dd>{{ longitude().toFixed(6) }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</section>
