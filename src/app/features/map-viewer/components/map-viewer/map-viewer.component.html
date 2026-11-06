@@ -1,4 +1,12 @@
 <section class="page-section">
-  <h2>Map Viewer</h2>
-  <p>ยินดีต้อนรับสู่หน้าแสดงผลแผนที่ (Map Viewer Feature)</p>
+  <div class="div-map">
+    <arcgis-map
+      basemap="streets"
+      center="100.5408628, 13.69992"
+      zoom="7"
+      (arcgisViewReadyChange)="onArcgisViewReadyChange($event)"
+    >
+      <arcgis-zoom slot="top-right"></arcgis-zoom>
+    </arcgis-map>
+  </div>
 </section>
