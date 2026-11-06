@@ -67,10 +67,11 @@
   background: var(--color-bg);
   border: 1px solid var(--color-divider);
 
-  span {
+  a {
     padding: 8px 12px;
     font-size: 12px;
     border-right: 1px solid var(--color-divider);
+    cursor: pointer;
 
     &:last-child {
       border-right: 0;

@@ -78,14 +78,13 @@
     <!--  -->
   </aside>
   <!-- Map area (placeholder — ของจริงให้ต่อ ArcGIS/Leaflet เองใน .ts) -->
-  <div class="layer-control__map">
+  <!-- <div class="layer-control__map">
     <div class="layer-control__map-placeholder">
       <span>แผนที่ (Map placeholder)</span>
     </div>
 
     <div class="layer-control__breadcrumb">
-      <span>ประเทศไทย</span>
-      <!-- <span>ลุ่มน้ำเจ้าพระยา</span> -->
+      <a href="/"> ย้อนกลับ </a>
     </div>
 
     <div class="layer-control__legend">
@@ -103,7 +102,7 @@
         พื้นที่ชลประทานปัจจุบัน
       </div>
     </div>
-  </div>
-
+  </div> -->
+  <arcgis-map basemap="streets" center="100.58, 13.65" zoom="10" (arcgisViewReadyChange)="onMapLoad($event)"></arcgis-map>
   
 </div>
