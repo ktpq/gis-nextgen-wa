@@ -28,5 +28,10 @@ export const routes: Routes = [
     path: 'layer-control',
     loadChildren: () =>
       import('./features/layer-control/layer-control.routes').then((m) => m.LAYER_CONTROL_ROUTES),
+  },
+  {
+    path: 'form-control',
+    loadChildren: () =>
+      import('./features/form-control/form-control.routes').then((m) => m.FORM_CONTROL_ROUTES),
   }
 ];
