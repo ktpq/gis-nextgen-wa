@@ -4,7 +4,13 @@
     <span class="topbar__mark"></span>
     <strong class="topbar__title">Directory · ทะเบียนรายชื่อ</strong>
     <span class="topbar__hint">เพิ่มรายชื่อทางซ้าย คัดกรองทางขวา</span>
-    <span class="topbar__count"><span class="mono">4</span> รายชื่อ</span>
+    <span class="topbar__count"><span class="mono">{{ employees().length }}</span> รายชื่อ</span>
+    <a routerLink="/" class="btn-back">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      ย้อนกลับ
+    </a>
   </header>
 
   <div class="shell">
@@ -62,6 +68,9 @@
               @if (mf.startDate.invalid && mf.startDate.touched) {
                 @if (mf.startDate.hasError('required')) {
                 <span class="field__error">กรุณากรอกวันที่เริ่ม</span>
+                }
+                @if (mf.startDate.hasError('pastDate')) {
+                <span class="field__error">วันที่เริ่มต้องเป็นวันนี้หรือหลังจากนี้</span>
                 }
               }
           </div>
@@ -137,7 +146,7 @@
                     [class.chipbtn--on]="selectedTeams().includes(team)"
                     [attr.aria-pressed]="selectedTeams().includes(team)"
                     (click)="toggleTeam(team)">
-              {{ team }} <span class="mono chipbtn__n">{{ teamCounts()[team] ?? 0 }}</span>
+              {{ team }} <span class="mono chipbtn__n">{{ teamCounts()[team] }}</span>
             </button>
           }
         </div>

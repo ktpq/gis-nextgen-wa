@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 type Employee = {
   id: number
@@ -12,9 +13,23 @@ type Employee = {
   note: string
 }
 
+// compares 'YYYY-MM-DD' strings so the result does not shift with the browser timezone
+function notPastDate(control: AbstractControl): ValidationErrors | null {
+  if (!control.value) return null;
+
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  return control.value < today ? { pastDate: true } : null;
+}
+
 @Component({
   selector: 'app-form-control',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './form-control.html',
   styleUrl: './form-control.scss',
 })
@@ -47,6 +62,8 @@ export class FormControl {
 
   teamCounts = computed(() => {
     const counts: Record<string, number> = {};
+    for (const team of this.teamOptions) counts[team] = 0;
+
     for (const e of this.employees()) {
       counts[e.teams] = (counts[e.teams] ?? 0) + 1;
     }
@@ -57,7 +74,7 @@ export class FormControl {
     name: ['', [Validators.required, Validators.minLength(5)]],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.required, Validators.pattern(/^\d{3}-\d{3}-\d{4}$/)]],
-    startDate: ['', [Validators.required]],
+    startDate: ['', [Validators.required, notPastDate]],
     teams: ['', [Validators.required]],
     position: ['', [Validators.required]],
     note: ['']
