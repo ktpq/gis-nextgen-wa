@@ -72,10 +72,9 @@
             <label for="f-team">ทีม</label>
             <select class="input" id="f-team" formControlName="teams">
               <option value="">กรุณาเลือกทีม</option>
-              <option value="Designer">Designer</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Programmer">Programmer</option>
+              @for (team of teamOptions; track team) {
+                <option [value]="team">{{ team }}</option>
+              }
             </select>
             @if (mf.teams.invalid && mf.teams.touched) {
                 @if (mf.teams.hasError('required')) {
@@ -119,7 +118,7 @@
       <div class="directory__head">
         <div class="kick">Directory</div>
         <h3 class="directory__title">รายชื่อทั้งหมด</h3>
-        <span class="directory__shown mono">แสดง 4 / 4 รายชื่อ</span>
+        <span class="directory__shown mono">แสดง {{ filterEmployees().length }} / {{ employees().length }} รายชื่อ</span>
       </div>
 
       <div class="directory__filters">
@@ -127,16 +126,20 @@
           <label for="q">ค้นหา</label>
           <input class="input" id="q" placeholder="ชื่อ ตำแหน่ง หรืออีเมล…" [value]="this.search()" (input)="onSearch($event)">
         </div>
-        <button type="button" class="btn btn-secondary">ล้างตัวกรอง</button>
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">ล้างตัวกรอง</button>
       </div>
 
       <div class="directory__chips">
         <div class="chipgroup">
           <span class="kick">ทีม</span>
-          <button type="button" class="chipbtn">Designer <span class="mono chipbtn__n" (click)="filterTeam('Designer')">1</span></button>
-          <button type="button" class="chipbtn">Engineer <span class="mono chipbtn__n" (click)="filterTeam('Engineer')">1</span></button>
-          <button type="button" class="chipbtn">Marketing<span class="mono chipbtn__n" (click)="filterTeam('Marketing')">1</span></button>
-          <button type="button" class="chipbtn">Programmer <span class="mono chipbtn__n" (click)="filterTeam('Programmer')">0</span></button>
+          @for (team of teamOptions; track team) {
+            <button type="button" class="chipbtn"
+                    [class.chipbtn--on]="selectedTeams().includes(team)"
+                    [attr.aria-pressed]="selectedTeams().includes(team)"
+                    (click)="toggleTeam(team)">
+              {{ team }} <span class="mono chipbtn__n">{{ teamCounts()[team] ?? 0 }}</span>
+            </button>
+          }
         </div>
       </div>
 
@@ -156,7 +159,9 @@
                 <span class="mono">{{ item.phone }}</span>
                 <span class="mono meta__start">เริ่ม {{ item.startDate }}</span>
               </div>
-              <div class="rec__note">{{ item.note }}</div>
+              @if (item.note) {
+                <div class="rec__note">{{ item.note }}</div>
+              }
             </div>
             <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ" (click)="deleteEmployee(item.id)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

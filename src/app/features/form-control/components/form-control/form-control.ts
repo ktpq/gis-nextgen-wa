@@ -1,9 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
-// Custom validator ระดับฟิลด์เดียว: รับ parameter ได้เพราะเราคืนฟังก์ชันออกมา (validator factory)
-
-
 type Employee = {
   id: number
   name: string
@@ -23,27 +20,39 @@ type Employee = {
 })
 export class FormControl {
   private fb = inject(FormBuilder)
+  private nextId = 1;
+
+  teamOptions = ['Designer', 'Engineer', 'Marketing', 'Programmer'];
 
   employees = signal<Employee[]>([]);
-  filterEmployees = computed(() => {
-    // search filter
-    const keyword = this.search().trim().toLowerCase();
-    if (!keyword) return this.employees();
-    
-    
+  search = signal<string>("");
+  selectedTeams = signal<string[]>([]);
 
-    return this.employees().filter(e => 
-      e.name.toLowerCase().includes(keyword) ||
-      e.position.toLowerCase().includes(keyword) ||
-      e.email.toLowerCase().includes(keyword)
-    )
+  filterEmployees = computed(() => {
+    const keyword = this.search().trim().toLowerCase();
+    const teams = this.selectedTeams();
+
+    return this.employees().filter(e => {
+      const matchKeyword =
+        !keyword ||
+        e.name.toLowerCase().includes(keyword) ||
+        e.position.toLowerCase().includes(keyword) ||
+        e.email.toLowerCase().includes(keyword);
+
+      const matchTeam = teams.length === 0 || teams.includes(e.teams);
+
+      return matchKeyword && matchTeam;
+    })
   })
 
-  search = signal<string>("");
-  teamFilter = signal<string[]>([]);
+  teamCounts = computed(() => {
+    const counts: Record<string, number> = {};
+    for (const e of this.employees()) {
+      counts[e.teams] = (counts[e.teams] ?? 0) + 1;
+    }
+    return counts;
+  })
 
-  
-  
   myForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(5)]],
     email: ['', [Validators.required, Validators.email]],
@@ -60,10 +69,10 @@ export class FormControl {
       this.myForm.markAllAsTouched()
       return;
     }
-    
+
     // Form Valid => Submit and Save
     const newEmployee: Employee = {
-      id: this.employees().length + 1,
+      id: this.nextId++,
       ...this.myForm.getRawValue()
     };
 
@@ -74,13 +83,17 @@ export class FormControl {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  filterTeam(team: string){
-    if (this.teamFilter().includes(team)){
-      this.teamFilter.update(teams => teams.filter(t => t !== team))
-    } else {
-      this.teamFilter.update(teams => [...teams, team])
-    }
-    console.log(this.teamFilter());
+  toggleTeam(team: string){
+    this.selectedTeams.update(selected =>
+      selected.includes(team)
+        ? selected.filter(t => t !== team)
+        : [...selected, team]
+    )
+  }
+
+  clearFilters(){
+    this.search.set('');
+    this.selectedTeams.set([]);
   }
 
   deleteEmployee(id: number){
