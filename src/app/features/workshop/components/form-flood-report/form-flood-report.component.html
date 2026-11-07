@@ -1,0 +1,140 @@
+<section class="workshop-section">
+  <div class="workshop-header">
+    <div>
+      <span class="workshop-tag">📝 Extra: Form Flood Report</span>
+      <h2>รายงานระดับน้ำท่วม</h2>
+      <p>เพิ่มรายงานระดับน้ำตามจังหวัดและพิกัด พร้อมค้นหาและกรองตามระดับความรุนแรง</p>
+    </div>
+  </div>
+
+  <div class="instruction-card">
+    <h3>📋 เกณฑ์ระดับน้ำ</h3>
+    <p>ปกติ: ต่ำกว่า 5 ซม. · เล็กน้อย: 5–9 ซม. · ปานกลาง: 10–19 ซม. · รุนแรง: ตั้งแต่ 20 ซม.</p>
+  </div>
+
+  <div class="report-layout">
+    <section class="panel form-panel" aria-labelledby="report-form-title">
+      <div class="panel-heading">
+        <span class="panel-icon">✍️</span>
+        <div>
+          <h3 id="report-form-title">เพิ่มข้อมูลรายงาน</h3>
+          <p>กรอกข้อมูลพื้นที่และระดับน้ำเป็นเซนติเมตร</p>
+        </div>
+      </div>
+
+      <div class="form-readiness" [class.form-readiness--ready]="reportForm.valid"
+           [class.form-readiness--invalid]="reportForm.invalid">
+        @if (reportForm.valid) {
+          <span class="readiness-icon">✓</span>
+          <span>ฟอร์มพร้อมส่ง ข้อมูลถูกต้องครบถ้วน</span>
+        } @else {
+          <span class="readiness-icon">!</span>
+          <span>ข้อมูลยังไม่ถูกต้อง กรุณาตรวจสอบช่องที่มีเครื่องหมาย <b>*</b></span>
+        }
+      </div>
+
+      <form [formGroup]="reportForm" (ngSubmit)="addReport()" novalidate>
+        <div class="form-field">
+          <label for="province">ชื่อจังหวัด <span class="required-star">*</span></label>
+          <input id="province" type="text" formControlName="province" placeholder="เช่น เชียงใหม่" />
+          @if (reportForm.controls['province'].touched && reportForm.controls['province'].invalid) {
+            <small class="field-error">กรุณากรอกชื่อจังหวัด (ไม่เกิน 80 ตัวอักษร)</small>
+          }
+        </div>
+
+        <div class="coordinate-fields">
+          <div class="form-field">
+            <label for="latitude">ละติจูด <span class="required-star">*</span></label>
+            <input id="latitude" type="number" step="any" formControlName="latitude" />
+            @if (reportForm.controls['latitude'].touched && reportForm.controls['latitude'].invalid) {
+              <small class="field-error">ระบุค่าระหว่าง -90 ถึง 90</small>
+            }
+          </div>
+          <div class="form-field">
+            <label for="longitude">ลองจิจูด <span class="required-star">*</span></label>
+            <input id="longitude" type="number" step="any" formControlName="longitude" />
+            @if (reportForm.controls['longitude'].touched && reportForm.controls['longitude'].invalid) {
+              <small class="field-error">ระบุค่าระหว่าง -180 ถึง 180</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="waterLevelCm">ระดับน้ำ (ซม.) <span class="required-star">*</span></label>
+          <input id="waterLevelCm" type="number" min="0" step="any" formControlName="waterLevelCm" />
+          @if (reportForm.controls['waterLevelCm'].touched && reportForm.controls['waterLevelCm'].invalid) {
+            <small class="field-error">ระดับน้ำต้องเป็นตัวเลขตั้งแต่ 0 ซม. ขึ้นไป</small>
+          }
+        </div>
+
+        <button class="primary-button" type="submit">＋ เพิ่มรายงาน</button>
+      </form>
+    </section>
+
+    <section class="panel results-panel" aria-labelledby="reports-title">
+      <div class="panel-heading results-heading">
+        <span class="panel-icon">📊</span>
+        <div>
+          <h3 id="reports-title">ข้อมูลรายงาน</h3>
+          <p>ค้นหาและกรองรายการที่เพิ่มไว้</p>
+        </div>
+        <span class="report-count">{{ filteredReports().length }} รายการ</span>
+      </div>
+
+      <div class="filter-form" [formGroup]="filterForm">
+        <label for="province-search">ค้นหาจังหวัดที่ต้องการ</label>
+        <input
+          id="province-search"
+          type="search"
+          formControlName="query"
+          placeholder="เช่น กรุงเทพ..."
+        />
+        <div class="level-filter">
+          <span class="filter-label">กรองตามระดับน้ำ</span>
+          <div class="filter-chips" role="group" aria-label="กรองตามระดับน้ำ">
+            @for (filter of levelFilters; track filter.value) {
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="filterValues().level === filter.value"
+                [attr.aria-pressed]="filterValues().level === filter.value"
+                (click)="setLevelFilter(filter.value)"
+              >
+                {{ filter.label }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="debug-panel" aria-live="polite">
+        <strong>🔎 สถานะตัวกรอง</strong>
+        <span>คำค้น: “{{ filterValues().query || 'ทั้งหมด' }}”</span>
+        <span>ระดับ: {{ getFilterLabel(filterValues().level) }}</span>
+      </div>
+
+      <div class="report-list" aria-live="polite">
+        @for (report of filteredReports(); track report.id) {
+          <article class="report-card" [class]="'report-card level--' + report.level.toLowerCase()">
+            <div class="report-card__top">
+              <div>
+                <h4>{{ report.province }}</h4>
+                <p>พิกัด {{ report.latitude }}, {{ report.longitude }}</p>
+              </div>
+              <span class="level-badge" [class]="'level-badge badge--' + report.level.toLowerCase()">
+                {{ getLevelLabel(report.level) }}
+              </span>
+            </div>
+            <p class="report-water">ระดับน้ำ <strong>{{ report.waterLevelCm }}</strong> ซม.</p>
+          </article>
+        } @empty {
+          <div class="empty-state">
+            <span>📭</span>
+            <strong>ไม่พบรายงาน</strong>
+            <p>เพิ่มรายงานทางด้านซ้าย หรือปรับคำค้นและตัวกรอง</p>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</section>

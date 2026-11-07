@@ -34,4 +34,11 @@ export const WORKSHOP_ROUTES: Routes = [
         (m) => m.GisMapComponent
       ),
   },
+  {
+    path: 'form-flood-report',
+    loadComponent: () =>
+      import('./components/form-flood-report/form-flood-report.component').then(
+        (m) => m.FormFloodReportComponent
+      ),
+  },
 ];
