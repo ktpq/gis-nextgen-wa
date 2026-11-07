@@ -9,7 +9,7 @@
 
   <div class="shell">
     <!-- ── form ──────────────────────────────────── -->
-    <form class="formcol">
+    <form class="formcol" [formGroup]="myForm" (ngSubmit)="onSubmit()">
       <div class="formcol__head">
         <div class="kick">Form</div>
         <h3 class="formcol__title">เพิ่มรายชื่อใหม่</h3>
@@ -19,66 +19,87 @@
       <div class="formcol__body">
         <div class="field">
           <label for="f-name">ชื่อ–นามสกุล <span class="req">*</span></label>
-          <input class="input" id="f-name" placeholder="เช่น ธนพล วัฒนกิจ" />
+          <input class="input" id="f-name" placeholder="นายธนพล วัฒนกิจ" formControlName="name" />
+          @if (mf.name.invalid && mf.name.touched) {
+            @if (mf.name.hasError('required')) {
+            <span class="field__error">กรุณากรอกชื่อ–นามสกุล</span>
+            }
+            @if (mf.name.hasError('minlength')) {
+            <span class="field__error">ต้องยาวอย่างน้อย 3 ตัวอักษร</span>
+            }
+          }
         </div>
 
         <div class="field">
           <label for="f-email">อีเมล <span class="req">*</span></label>
-          <input class="input" id="f-email" type="email" placeholder="name@company.co.th" />
+          <input class="input" id="f-email" type="email" placeholder="name@company.co.th" formControlName="email" />
+          @if (mf.email.invalid && mf.email.touched) {
+            @if (mf.email.hasError('required')) {
+            <span class="field__error">กรุณากรอกอีเมล์</span>
+            }
+            @if (mf.email.hasError('email')) {
+            <span class="field__error">กรุณากรอกอีเมล์ให้ถูกรูปแบบ</span>
+            }
+          }
         </div>
 
         <div class="row-2">
           <div class="field">
             <label for="f-phone">เบอร์โทร</label>
-            <input class="input mono" id="f-phone" placeholder="08X-XXX-XXXX" />
+            <input class="input mono" id="f-phone" placeholder="08X-XXX-XXXX" formControlName="phone" />
+              @if (mf.phone.invalid && mf.phone.touched) {
+                @if (mf.phone.hasError('required')) {
+                <span class="field__error">กรุณากรอกเบอร์โทร</span>
+                }
+                @if (mf.phone.hasError('pattern')) {
+                <span class="field__error">กรุณาเบอร์โทรให้ถูกรูปแบบ</span>
+                }
+              }
           </div>
           <div class="field">
             <label for="f-start">วันที่เริ่ม</label>
-            <input class="input mono" id="f-start" type="date" />
+            <input class="input mono" id="f-start" type="date" formControlName="startDate" />
+              @if (mf.startDate.invalid && mf.startDate.touched) {
+                @if (mf.startDate.hasError('required')) {
+                <span class="field__error">กรุณากรอกวันที่เริ่ม</span>
+                }
+              }
           </div>
         </div>
 
-        <div class="row-2">
+        <div>
           <div class="field">
             <label for="f-team">ทีม</label>
-            <select class="input" id="f-team">
-              <option>ออกแบบ</option>
-              <option>วิศวกรรม</option>
-              <option>การตลาด</option>
-              <option>ปฏิบัติการ</option>
-              <option>บุคคล</option>
+            <select class="input" id="f-team" formControlName="teams">
+              <option value="">กรุณาเลือกทีม</option>
+              <option value="Designer">Designer</option>
+              <option value="Engineer">Engineer</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Programmer">Programmer</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="f-city">พื้นที่ทำงาน</label>
-            <select class="input" id="f-city">
-              <option>กรุงเทพฯ</option>
-              <option>เชียงใหม่</option>
-              <option>ขอนแก่น</option>
-              <option>ภูเก็ต</option>
-              <option>ทำงานทางไกล</option>
-            </select>
+            @if (mf.teams.invalid && mf.teams.touched) {
+                @if (mf.teams.hasError('required')) {
+                <span class="field__error">กรุณาเลือกทีม</span>
+                }
+              }
           </div>
         </div>
 
         <div class="field">
           <label for="f-role">ตำแหน่ง</label>
-          <input class="input" id="f-role" placeholder="เช่น นักออกแบบประสบการณ์ผู้ใช้" />
+          <input class="input" id="f-role" placeholder="เช่น นักออกแบบประสบการณ์ผู้ใช้" formControlName="position" />
+            @if (mf.position.invalid && mf.position.touched) {
+                @if (mf.position.hasError('required')) {
+                <span class="field__error">กรุณากรอกตำแหน่ง</span>
+                }
+              }
         </div>
 
-        <div class="field">
-          <label>ประเภทการจ้าง</label>
-          <div class="seg">
-            <button type="button" class="seg-opt" data-active="true">พนักงานประจำ</button>
-            <button type="button" class="seg-opt" data-active="false">สัญญาจ้าง</button>
-            <button type="button" class="seg-opt" data-active="false">ฝึกงาน</button>
-          </div>
-        </div>
 
         <div class="field">
           <label for="f-note">หมายเหตุ</label>
           <textarea class="input" id="f-note" rows="3"
-            placeholder="ข้อมูลเพิ่มเติม เช่น ความถนัด หรือช่องทางติดต่อสำรอง…"></textarea>
+            placeholder="ข้อมูลเพิ่มเติม เช่น ความถนัด หรือช่องทางติดต่อสำรอง…" formControlName="note"></textarea>
         </div>
       </div>
 
@@ -104,26 +125,7 @@
       <div class="directory__filters">
         <div class="field field--inline">
           <label for="q">ค้นหา</label>
-          <input class="input" id="q" placeholder="ชื่อ ตำแหน่ง หรืออีเมล…" />
-        </div>
-        <div class="field field--inline field--sm">
-          <label for="fc">พื้นที่ทำงาน</label>
-          <select class="input" id="fc">
-            <option>ทุกพื้นที่</option>
-            <option>กรุงเทพฯ</option>
-            <option>เชียงใหม่</option>
-            <option>ขอนแก่น</option>
-            <option>ภูเก็ต</option>
-            <option>ทำงานทางไกล</option>
-          </select>
-        </div>
-        <div class="field field--inline field--sm">
-          <label for="fs">เรียงลำดับ</label>
-          <select class="input" id="fs">
-            <option>เพิ่มล่าสุดก่อน</option>
-            <option>ชื่อ ก–ฮ</option>
-            <option>เริ่มงานก่อน–หลัง</option>
-          </select>
+          <input class="input" id="q" placeholder="ชื่อ ตำแหน่ง หรืออีเมล…" [value]="this.search()" (input)="onSearch($event)">
         </div>
         <button type="button" class="btn btn-secondary">ล้างตัวกรอง</button>
       </div>
@@ -131,114 +133,45 @@
       <div class="directory__chips">
         <div class="chipgroup">
           <span class="kick">ทีม</span>
-          <button type="button" class="chipbtn">ออกแบบ <span class="mono chipbtn__n">1</span></button>
-          <button type="button" class="chipbtn">วิศวกรรม <span class="mono chipbtn__n">1</span></button>
-          <button type="button" class="chipbtn">การตลาด <span class="mono chipbtn__n">1</span></button>
-          <button type="button" class="chipbtn">ปฏิบัติการ <span class="mono chipbtn__n">0</span></button>
-          <button type="button" class="chipbtn">บุคคล <span class="mono chipbtn__n">1</span></button>
-        </div>
-        <div class="chipgroup chipgroup--divided">
-          <span class="kick">การจ้าง</span>
-          <button type="button" class="chipbtn chipbtn--on">พนักงานประจำ <span class="mono chipbtn__n">2</span></button>
-          <button type="button" class="chipbtn">สัญญาจ้าง <span class="mono chipbtn__n">1</span></button>
-          <button type="button" class="chipbtn">ฝึกงาน <span class="mono chipbtn__n">1</span></button>
+          <button type="button" class="chipbtn">Designer <span class="mono chipbtn__n" (click)="filterTeam('Designer')">1</span></button>
+          <button type="button" class="chipbtn">Engineer <span class="mono chipbtn__n" (click)="filterTeam('Engineer')">1</span></button>
+          <button type="button" class="chipbtn">Marketing<span class="mono chipbtn__n" (click)="filterTeam('Marketing')">1</span></button>
+          <button type="button" class="chipbtn">Programmer <span class="mono chipbtn__n" (click)="filterTeam('Programmer')">0</span></button>
         </div>
       </div>
 
       <div class="directory__list">
         <!-- mock rows -->
-        <article class="rec">
-          <span class="rec__av mono">ณพ</span>
-          <div class="rec__main">
-            <div class="rec__line">
-              <strong class="rec__name">ณัฐกานต์ พูลสวัสดิ์</strong>
-              <span class="rec__role">ผู้ช่วยฝ่ายบุคคล</span>
-              <span class="rec__tag">ฝึกงาน</span>
+         @for (item of this.filterEmployees(); track item.id){
+            <article class="rec">
+            <span class="rec__av mono"> {{ item.name.charAt(0)}} </span>
+            <div class="rec__main">
+              <div class="rec__line">
+                <strong class="rec__name">{{ item.name }}</strong>
+                <span class="rec__role">{{ item.position }}</span>
+              </div>
+              <div class="meta">
+                <span class="meta__team"><span class="dot"></span>{{ item.teams }}</span>
+                <span class="mono">{{ item.email }}</span>
+                <span class="mono">{{ item.phone }}</span>
+                <span class="mono meta__start">เริ่ม {{ item.startDate }}</span>
+              </div>
+              <div class="rec__note">{{ item.note }}</div>
             </div>
-            <div class="meta">
-              <span class="meta__team"><span class="dot"></span>บุคคล</span>
-              <span>กรุงเทพฯ</span>
-              <span class="mono">nattakarn&#64;company.co.th</span>
-              <span class="mono">092-440-8831</span>
-              <span class="mono meta__start">เริ่ม 01/06/69</span>
-            </div>
-            <div class="rec__note">ฝึกงานถึงสิ้นปี 2569</div>
-          </div>
-          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-            </svg>
-          </button>
-        </article>
+            <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ" (click)="deleteEmployee(item.id)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+              </svg>
+            </button>
+          </article>
+         }
+        
 
-        <article class="rec">
-          <span class="rec__av mono">กช</span>
-          <div class="rec__main">
-            <div class="rec__line">
-              <strong class="rec__name">กิตติพงษ์ ชูเกียรติ</strong>
-              <span class="rec__role">นักวิเคราะห์การตลาด</span>
-              <span class="rec__tag">สัญญาจ้าง</span>
-            </div>
-            <div class="meta">
-              <span class="meta__team"><span class="dot"></span>การตลาด</span>
-              <span>ทำงานทางไกล</span>
-              <span class="mono">kittipong&#64;company.co.th</span>
-              <span class="mono meta__start">เริ่ม 06/01/68</span>
-            </div>
-          </div>
-          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-            </svg>
-          </button>
-        </article>
+        
 
-        <article class="rec">
-          <span class="rec__av rec__av--solid mono">ศแ</span>
-          <div class="rec__main">
-            <div class="rec__line">
-              <strong class="rec__name">ศิริพร แก้วประเสริฐ</strong>
-              <span class="rec__role">วิศวกรซอฟต์แวร์</span>
-              <span class="rec__tag rec__tag--solid">พนักงานประจำ</span>
-            </div>
-            <div class="meta">
-              <span class="meta__team"><span class="dot"></span>วิศวกรรม</span>
-              <span>เชียงใหม่</span>
-              <span class="mono">siriporn&#64;company.co.th</span>
-              <span class="mono">089-776-1120</span>
-              <span class="mono meta__start">เริ่ม 17/07/66</span>
-            </div>
-            <div class="rec__note">ดูแลระบบแผนที่และงานฝั่งข้อมูล</div>
-          </div>
-          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-            </svg>
-          </button>
-        </article>
+        
 
-        <article class="rec">
-          <span class="rec__av rec__av--solid mono">ธว</span>
-          <div class="rec__main">
-            <div class="rec__line">
-              <strong class="rec__name">ธนพล วัฒนกิจ</strong>
-              <span class="rec__role">นักออกแบบประสบการณ์ผู้ใช้</span>
-              <span class="rec__tag rec__tag--solid">พนักงานประจำ</span>
-            </div>
-            <div class="meta">
-              <span class="meta__team"><span class="dot"></span>ออกแบบ</span>
-              <span>กรุงเทพฯ</span>
-              <span class="mono">thanapol&#64;company.co.th</span>
-              <span class="mono">081-234-5678</span>
-              <span class="mono meta__start">เริ่ม 04/03/67</span>
-            </div>
-          </div>
-          <button type="button" class="btn btn-ghost btn-icon" aria-label="ลบรายชื่อ">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-            </svg>
-          </button>
-        </article>
+        
       </div>
     </section>
   </div>

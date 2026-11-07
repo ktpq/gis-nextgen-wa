@@ -219,6 +219,15 @@
   }
 }
 
+.input.ng-invalid.ng-touched {
+  border-color: #d64040;
+  background: #fff5f5;
+}
+
+.field__error {
+  color: #d64040;
+}
+
 textarea.input {
   min-height: 90px;
   resize: vertical;
