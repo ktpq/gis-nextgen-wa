@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+
 
 type WaterLevel = 'NORMAL' | 'MINOR' | 'MODERATE' | 'SEVERE';
 type WaterLevelFilter = 'ALL' | WaterLevel;
@@ -21,29 +22,21 @@ interface FloodReport {
   styleUrl: './form-flood-report.component.scss',
 })
 export class FormFloodReportComponent {
+  // ===== Properties: dependency และข้อมูลสถานะ =====
   private readonly formBuilder = inject(FormBuilder);
+  readonly reports = signal<FloodReport[]>([]);
   private nextReportId = 1;
 
-  readonly reportForm: FormGroup = this.formBuilder.group({
-    province: new FormControl('กรุงเทพมหานคร', [Validators.required, Validators.maxLength(80)]),
-    latitude: new FormControl(13.7563, [
-      Validators.required,
-      Validators.min(-90),
-      Validators.max(90),
-    ]),
-    longitude: new FormControl(100.5018, [
-      Validators.required,
-      Validators.min(-180),
-      Validators.max(180),
-    ]),
-    waterLevelCm: new FormControl(4, [Validators.required, Validators.min(0)]),
+  // ===== Properties: ฟอร์มเพิ่มรายงาน =====
+  readonly reportForm = this.formBuilder.nonNullable.group({
+    province: ['กรุงเทพมหานคร', [Validators.required, Validators.maxLength(80)]],
+    latitude: [13.7563, [Validators.required, Validators.min(-90), Validators.max(90)]],
+    longitude: [100.5018, [Validators.required, Validators.min(-180), Validators.max(180)]],
+    waterLevelCm: [4, [Validators.required, Validators.min(0)]],
   });
-
-  readonly filterForm = this.formBuilder.group({
-    query: [''],
-    level: ['ALL' as WaterLevelFilter],
-  });
-
+  // ===== Properties: ค้นหาและกรองรายงาน =====
+  readonly provSearch = new FormControl('', { nonNullable: true });
+  readonly selectedLevel = signal<WaterLevelFilter>('ALL');
   readonly levelFilters: { value: WaterLevelFilter; label: string }[] = [
     { value: 'ALL', label: 'ทุกระดับ' },
     { value: 'NORMAL', label: 'ปกติ (Normal)' },
@@ -52,16 +45,14 @@ export class FormFloodReportComponent {
     { value: 'SEVERE', label: 'รุนแรง (Severe)' },
   ];
 
-  readonly filterValues = toSignal(this.filterForm.valueChanges, {
-    initialValue: this.filterForm.getRawValue(),
+  // valueChanges แจ้งการเปลี่ยนคำค้นเป็น Observable; toSignal แปลงให้ computed อ่านค่าและกรองรายการใหม่ได้
+  readonly provSearchValue = toSignal(this.provSearch.valueChanges, {
+    initialValue: this.provSearch.value,
   });
-
-  readonly reports = signal<FloodReport[]>([]);
-
   readonly filteredReports = computed(() => {
-    const currentFilter = this.filterValues();
-    const query = (currentFilter.query ?? '').trim().toLocaleLowerCase();
-    const level = currentFilter.level ?? 'ALL';
+    // ตัดช่องว่างหัวท้ายและทำให้ค้นหาอังกฤษโดยไม่สนตัวพิมพ์เล็ก/ใหญ่
+    const query = this.provSearchValue().trim().toLocaleLowerCase();
+    const level = this.selectedLevel();
 
     return this.reports().filter((report) => {
       const matchesProvince = report.province.toLocaleLowerCase().includes(query);
@@ -70,26 +61,32 @@ export class FormFloodReportComponent {
     });
   });
 
+  // ===== Methods: จัดการรายงานและตัวกรอง =====
+  // ตรวจฟอร์ม สร้างรายงาน เพิ่มลงรายการ และคืนฟอร์มเป็นค่าเริ่มต้น
   addReport(): void {
+    // ถ้าข้อมูลไม่ผ่าน validation ให้แสดงข้อผิดพลาดทุกช่องแล้วหยุด
     if (this.reportForm.invalid) {
       this.reportForm.markAllAsTouched();
       return;
     }
 
+    // อ่านค่าฟอร์มและสร้าง object รายงานที่พร้อมแสดงผล
     const formValue = this.reportForm.getRawValue();
-    const waterLevelCm = Number(formValue.waterLevelCm);
+    const waterLevelCm = formValue.waterLevelCm;
 
     const report: FloodReport = {
       id: this.nextReportId,
-      province: String(formValue.province).trim(),
-      latitude: Number(formValue.latitude),
-      longitude: Number(formValue.longitude),
+      province: formValue.province.trim(),
+      latitude: formValue.latitude,
+      longitude: formValue.longitude,
       waterLevelCm,
-      level: this.getWaterLevel(waterLevelCm),
+      level: this.classifyWaterLevel(waterLevelCm),
     };
 
+    // เพิ่มรายการใหม่ไว้ด้านบนของรายการเดิม
     this.nextReportId += 1;
     this.reports.update((reports) => [report, ...reports]);
+    // ล้างค่ากลับเป็นค่าเริ่มต้นเพื่อให้กรอกรายงานถัดไปได้
     this.reportForm.reset({
       province: 'กรุงเทพมหานคร',
       latitude: 13.7563,
@@ -98,10 +95,13 @@ export class FormFloodReportComponent {
     });
   }
 
+  // เปลี่ยนระดับน้ำที่เลือกกรอง
   setLevelFilter(level: WaterLevelFilter): void {
-    this.filterForm.controls['level'].setValue(level);
+    this.selectedLevel.set(level);
   }
 
+  // ===== Methods: ข้อความและการแปลงระดับน้ำ =====
+  // คืนชื่อที่อ่านง่ายสำหรับระดับน้ำ
   getLevelLabel(level: WaterLevel): string {
     const labels: Record<WaterLevel, string> = {
       NORMAL: 'ปกติ (Normal)',
@@ -113,6 +113,7 @@ export class FormFloodReportComponent {
     return labels[level];
   }
 
+  // คืนข้อความสำหรับตัวกรอง รวมกรณีเลือกทุกระดับ
   getFilterLabel(level: WaterLevelFilter | null | undefined): string {
     if (!level || level === 'ALL') {
       return 'ทุกระดับ';
@@ -121,7 +122,8 @@ export class FormFloodReportComponent {
     return this.getLevelLabel(level);
   }
 
-  private getWaterLevel(waterLevelCm: number): WaterLevel {
+  // แปลงค่าระดับน้ำเป็นเซนติเมตรให้เป็นระดับความรุนแรง
+  private classifyWaterLevel(waterLevelCm: number): WaterLevel {
     if (waterLevelCm >= 20) {
       return 'SEVERE';
     }

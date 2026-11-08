@@ -81,12 +81,12 @@
         <span class="report-count">{{ filteredReports().length }} รายการ</span>
       </div>
 
-      <div class="filter-form" [formGroup]="filterForm">
+      <div class="filter-form">
         <label for="province-search">ค้นหาจังหวัดที่ต้องการ</label>
         <input
           id="province-search"
           type="search"
-          formControlName="query"
+          [formControl]="provSearch"
           placeholder="เช่น กรุงเทพ..."
         />
         <div class="level-filter">
@@ -96,8 +96,8 @@
               <button
                 type="button"
                 class="filter-chip"
-                [class.active]="filterValues().level === filter.value"
-                [attr.aria-pressed]="filterValues().level === filter.value"
+                [class.active]="selectedLevel() === filter.value"
+                [attr.aria-pressed]="selectedLevel() === filter.value"
                 (click)="setLevelFilter(filter.value)"
               >
                 {{ filter.label }}
@@ -109,8 +109,8 @@
 
       <div class="debug-panel" aria-live="polite">
         <strong>🔎 สถานะตัวกรอง</strong>
-        <span>คำค้น: “{{ filterValues().query || 'ทั้งหมด' }}”</span>
-        <span>ระดับ: {{ getFilterLabel(filterValues().level) }}</span>
+        <span>คำค้นจังหวัด: “{{ provSearchValue() || 'ทั้งหมด' }}”</span>
+        <span>ระดับ: {{ getFilterLabel(selectedLevel()) }}</span>
       </div>
 
       <div class="report-list" aria-live="polite">
