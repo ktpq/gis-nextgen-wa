@@ -96,6 +96,7 @@ export class FormControl {
     this.employees.update(employees => [...employees, newEmployee])
   }
 
+
   onSearch(event: Event){
     this.search.set((event.target as HTMLInputElement).value);
   }
