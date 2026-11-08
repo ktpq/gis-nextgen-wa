@@ -33,4 +33,10 @@ export const WORKSHOP_ROUTES: Routes = [
       import('./components/form/form').then(
         (m) => m.Form),
   },
+  {
+    path: 'gis-toc',
+    loadComponent: () =>
+      import('./components/gis-toc/gis-toc').then(
+        (m) => m.MapViewerComponent),
+  },
 ];

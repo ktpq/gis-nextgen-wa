@@ -1,0 +1,66 @@
+<section class="page-section">
+  <div class="div-map">
+    <arcgis-map basemap="topo" center="100.5408628, 13.699922" zoom="6" (arcgisViewReadyChange)="onMapReady($event)">
+      <arcgis-zoom
+        slot="top-right"
+        view="Map"
+        layout="vertical"
+        visual-scale="m">
+      </arcgis-zoom>
+
+      <div class="toc" slot="top-left">
+        <h3>ขอบเขตการปกครอง</h3>
+
+        <label>
+          <input type="checkbox" [checked]="provinceLayer.visible" (change)="toggleProvince($event)" />
+          ขอบเขตจังหวัด
+        </label>
+
+        <label>
+          <input type="checkbox" [checked]="districtLayer.visible" (change)="toggleDistrict($event)" />
+          ขอบเขตอำเภอ
+        </label>
+
+        <label>
+          <input type="checkbox" [checked]="subdistrictLayer.visible" (change)="toggleSubDistrict($event)" />
+          ขอบเขตตำบล
+        </label>
+
+        <div class="opacity-control">
+          <i class="fi fi-rr-opacity"></i>
+          <input
+            type="range" min="0" max="100" [value]="boundaryOpacity" (input)="setBoundaryOpacity($event)"/>
+          <span>{{ boundaryOpacity }}%</span>
+        </div>
+
+        <h3>สถานที่สำคัญ</h3>
+
+        <label>
+          <input
+            type="checkbox" [checked]="religiousPlaceLayer.visible" (change)="toggleReligiousPlace($event)"/>
+          สถานที่ทางศาสนา
+        </label>
+
+        <label>
+          <input
+            type="checkbox" [checked]="touristAttractionLayer.visible" (change)="toggleTouristAttraction($event)"/>
+          สถานที่ท่องเที่ยว
+        </label>
+
+        <label>
+          <input
+            type="checkbox" [checked]="hospitalLayer.visible" (change)="toggleHospital($event)"/>
+          โรงพยาบาล
+        </label>
+
+        <label>
+          <input
+            type="checkbox" [checked]="schoolLayer.visible" (change)="toggleSchool($event)"/>
+          โรงเรียน
+        </label>
+
+      </div>
+
+    </arcgis-map>
+  </div>
+</section>

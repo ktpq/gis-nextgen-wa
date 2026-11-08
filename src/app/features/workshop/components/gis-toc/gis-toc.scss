@@ -1,0 +1,52 @@
+@import '@flaticon/flaticon-uicons/css/regular/rounded';
+
+.page-section {
+  width: 100%;
+  height: 100%;
+}
+
+.div-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.toc {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  min-width: 180px;
+  padding: 12px;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.toc h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.toc label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.opacity-control {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.opacity-control input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
