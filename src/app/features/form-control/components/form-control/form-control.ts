@@ -94,6 +94,7 @@ export class FormControl {
     };
 
     this.employees.update(employees => [...employees, newEmployee])
+    this.resetForm()
   }
 
 
@@ -116,6 +117,10 @@ export class FormControl {
 
   deleteEmployee(id: number){
     this.employees.update(employees => employees.filter(e => e.id !== id))
+  }
+
+  resetForm(){
+    this.myForm.reset();
   }
 
   get mf(){
