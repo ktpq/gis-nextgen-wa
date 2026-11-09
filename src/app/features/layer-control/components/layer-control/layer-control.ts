@@ -96,7 +96,6 @@ export class LayerControl {
     const myMap = mapComponent?.map;
     if (!myMap) return
 
-    // เพิ่ม/ลบเฉพาะส่วนที่ต่างจากที่อยู่บนแผนที่ ตัวที่เปิดอยู่แล้วไม่ถูกแตะ
     mapCatalog.forEach((map) => {
       map.layers.forEach((layer) => {
         const shouldShow = map.status && layer.status;
