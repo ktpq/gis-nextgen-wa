@@ -1,0 +1,171 @@
+<section class="toc-page">
+  <header class="page-header">
+    <div>
+      <span class="page-tag">Homework Day 3</span>
+      <h1>Control TOC</h1>
+      <p>เลือกชั้นข้อมูล กำหนดความโปร่งใส และดูผลลัพธ์บนแผนที่ได้ทันที</p>
+    </div>
+
+    <div class="layer-summary" aria-live="polite">
+      <span>ชั้นข้อมูลที่แสดง</span>
+      <strong>{{ enabledSublayerCount() }} / {{ totalSublayerCount() }}</strong>
+    </div>
+  </header>
+
+  <div class="map-workspace">
+    <section class="map-card" aria-labelledby="map-heading">
+      <header class="map-card__header">
+        <div>
+          <span class="eyebrow">Map canvas</span>
+          <h2 id="map-heading">แผนที่แสดงผล</h2>
+        </div>
+
+        <div class="map-state" [attr.data-state]="mapLoadState()">
+          @switch (mapLoadState()) {
+            @case ('loading') {
+              <span>กำลังโหลดชั้นข้อมูล</span>
+            }
+            @case ('ready') {
+              <span>พร้อมใช้งาน</span>
+            }
+            @case ('error') {
+              <span>โหลดชั้นข้อมูลไม่สำเร็จ</span>
+            }
+          }
+        </div>
+      </header>
+
+      <div class="map-frame">
+        <arcgis-map
+          basemap="topo-vector"
+          center="100.5408628, 13.69992"
+          zoom="6"
+          (arcgisViewReadyChange)="onArcgisViewReadyChange($event)"
+        >
+          <arcgis-zoom slot="top-left"></arcgis-zoom>
+        </arcgis-map>
+
+        <div class="map-hint">สีและรูปทรงบนแผนที่ตรงกับสัญลักษณ์ใน Control Panel</div>
+
+        @if (mapLoadState() === 'loading') {
+          <div class="map-message">กำลังเชื่อมต่อ Map Service…</div>
+        } @else if (mapLoadState() === 'error') {
+          <div class="map-message map-message--error">
+            ไม่สามารถโหลดชั้นข้อมูลได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่
+          </div>
+        }
+      </div>
+    </section>
+
+    <aside class="control-panel" aria-labelledby="toc-heading">
+      <header class="control-panel__header">
+        <div>
+          <span class="eyebrow">Layer console</span>
+          <h2 id="toc-heading">ควบคุมชั้นข้อมูล</h2>
+        </div>
+        <span class="active-count">{{ enabledSublayerCount() }} เปิดอยู่</span>
+      </header>
+
+      <div class="control-panel__body">
+        @for (group of tocGroups(); track group.id) {
+          <article
+            class="toc-group"
+            [class.toc-group--disabled]="!group.visible"
+            [class.toc-group--expanded]="openAccordionGroupId() === group.id"
+          >
+            <header class="toc-group__header">
+              <button
+                class="accordion-trigger"
+                type="button"
+                [attr.aria-expanded]="openAccordionGroupId() === group.id"
+                [attr.aria-controls]="group.id + '-panel'"
+                (click)="toggleAccordionGroup(group.id)"
+              >
+                <span class="accordion-trigger__icon" aria-hidden="true"></span>
+                <span>
+                  <strong>{{ group.title }}</strong>
+                  <small>{{ group.description }}</small>
+                </span>
+              </button>
+
+              <label class="switch-control">
+                <input
+                  type="checkbox"
+                  [checked]="group.visible"
+                  (change)="setGroupVisibility(group.id, $any($event.target).checked)"
+                />
+                <span class="switch-control__track" aria-hidden="true"></span>
+                <span class="visually-hidden">เปิดหรือปิด {{ group.title }}</span>
+              </label>
+            </header>
+
+            @if (openAccordionGroupId() === group.id) {
+              <div class="toc-group__content" [id]="group.id + '-panel'">
+                <div
+                  class="sublayer-list"
+                  role="group"
+                  [attr.aria-label]="'ชั้นย่อย ' + group.title"
+                >
+                  @for (sublayer of group.sublayers; track sublayer.id) {
+                    <div class="sublayer-entry">
+                      <label class="sublayer-item">
+                        <input
+                          type="checkbox"
+                          [checked]="sublayer.visible"
+                          [disabled]="!group.visible"
+                          (change)="
+                            setSublayerVisibility(
+                              group.id,
+                              sublayer.id,
+                              $any($event.target).checked
+                            )
+                          "
+                        />
+                        <span class="sublayer-item__check" aria-hidden="true"></span>
+                        <span
+                          class="legend-symbol"
+                          [class.legend-symbol--boundary]="sublayer.symbol.kind === 'boundary'"
+                          [class.legend-symbol--circle]="sublayer.symbol.shape === 'circle'"
+                          [class.legend-symbol--square]="sublayer.symbol.shape === 'square'"
+                          [class.legend-symbol--cross]="sublayer.symbol.shape === 'cross'"
+                          [class.legend-symbol--diamond]="sublayer.symbol.shape === 'diamond'"
+                          [class.legend-symbol--triangle]="sublayer.symbol.shape === 'triangle'"
+                          [class.legend-symbol--x]="sublayer.symbol.shape === 'x'"
+                          [style.--symbol-color]="sublayer.symbol.color"
+                          aria-hidden="true"
+                        ></span>
+                        <span class="sublayer-item__content">
+                          <strong>{{ sublayer.title }}</strong>
+                          <small>Layer ID {{ sublayer.id }}</small>
+                        </span>
+                      </label>
+                      <div class="opacity-control">
+                        <div class="opacity-control__heading">
+                          <label [for]="group.id + '-' + sublayer.id + '-opacity'">Opacity</label>
+                          <span>{{ sublayer.opacity }}%</span>
+                        </div>
+                        <input
+                          class="opacity-control__range"
+                          [id]="group.id + '-' + sublayer.id + '-opacity'"
+                          type="range"
+                          min="0"
+                          max="100"
+                          step="1"
+                          [value]="sublayer.opacity"
+                          [disabled]="!group.visible"
+                          (input)="
+                            setSublayerOpacity(group.id, sublayer.id, $any($event.target).value)
+                          "
+                        />
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </aside>
+  </div>
+</section>
