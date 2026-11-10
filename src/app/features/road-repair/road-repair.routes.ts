@@ -24,9 +24,21 @@ export const ROAD_REPAIR_ROUTES: Routes = [
       import('./components/layouts/citizen-layout/citizen-layout').then((m) => m.CitizenLayout),
     children: [
       { path: '', redirectTo: 'requests', pathMatch: 'full' },
-      { path: 'report', loadComponent: comingSoon },
-      { path: 'requests', loadComponent: comingSoon },
-      { path: 'requests/:id', loadComponent: comingSoon },
+      {
+        path: 'report',
+        loadComponent: () =>
+          import('./components/citizen/report-issue/report-issue').then((m) => m.ReportIssue),
+      },
+      {
+        path: 'requests',
+        loadComponent: () =>
+          import('./components/citizen/my-requests/my-requests').then((m) => m.MyRequests),
+      },
+      {
+        path: 'requests/:id',
+        loadComponent: () =>
+          import('./components/citizen/request-detail/request-detail').then((m) => m.RequestDetail),
+      },
     ],
   },
 

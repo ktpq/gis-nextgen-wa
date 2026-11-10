@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rr-s3);
+  padding: var(--rr-s8) var(--rr-s5);
+  text-align: center;
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--rr-tint-50);
+  color: var(--rr-blue-400);
+}
+
+.empty__icon[data-icon='check'] {
+  background: var(--rr-st-completed-bg);
+  color: var(--rr-st-completed);
+}
+
+.empty__title {
+  margin: 0;
+  font-size: var(--rr-fs-card);
+  font-weight: 700;
+}
+
+.empty__msg {
+  margin: 0;
+  max-width: 320px;
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-60);
+  line-height: 1.65;
+}
+
+.empty .rr-btn {
+  margin-top: var(--rr-s2);
+}

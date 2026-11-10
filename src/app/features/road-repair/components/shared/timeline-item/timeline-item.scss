@@ -1,0 +1,100 @@
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: var(--rr-s3);
+  padding-bottom: var(--rr-s5);
+}
+
+/* เส้นเชื่อมระหว่างขั้น */
+:host::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--rr-line);
+}
+
+:host(.is-last)::before {
+  display: none;
+}
+
+:host([data-state='done'])::before {
+  background: var(--rr-primary-600);
+}
+
+.ti__dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rr-white);
+  border: 2px solid var(--rr-line);
+  color: var(--rr-white);
+  z-index: 1;
+}
+
+:host([data-state='done']) .ti__dot {
+  background: var(--rr-primary-600);
+  border-color: var(--rr-primary-600);
+}
+
+:host([data-state='current']) .ti__dot {
+  border-color: var(--rr-primary-600);
+  border-width: 3px;
+  box-shadow: inset 0 0 0 3px var(--rr-white);
+  background: var(--rr-primary-600);
+}
+
+:host([data-state='upcoming']) .ti__dot {
+  border-style: dashed;
+}
+
+.ti__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ti__title {
+  font-size: var(--rr-fs-body);
+  font-weight: 700;
+}
+
+:host([data-state='upcoming']) .ti__title {
+  color: var(--rr-ink-45);
+  font-weight: 600;
+}
+
+.ti__actor {
+  font-size: 13px;
+  color: var(--rr-ink-60);
+}
+
+.ti__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.ti__note {
+  margin: 6px 0 0;
+  padding: var(--rr-s3);
+  border-radius: var(--rr-r-sm);
+  background: var(--rr-tint-50);
+  font-size: var(--rr-fs-sub);
+  line-height: 1.6;
+  color: var(--rr-ink);
+}
+
+:host([data-state='upcoming']) .ti__note {
+  background: transparent;
+  padding: 0;
+  color: var(--rr-ink-45);
+}

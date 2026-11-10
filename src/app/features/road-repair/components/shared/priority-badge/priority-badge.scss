@@ -1,0 +1,42 @@
+:host {
+  display: inline-flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--rr-r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge__bars {
+  fill: currentColor;
+  flex: none;
+}
+
+.badge[data-priority='unset'] {
+  background: var(--rr-white);
+  border-color: var(--rr-line);
+  color: var(--rr-ink-45);
+}
+.badge[data-priority='Low'] {
+  background: var(--rr-pri-low-bg);
+  color: var(--rr-pri-low);
+}
+.badge[data-priority='Medium'] {
+  background: var(--rr-pri-medium-bg);
+  color: #a37c00;
+}
+.badge[data-priority='High'] {
+  background: var(--rr-pri-high-bg);
+  color: var(--rr-pri-high);
+}
+.badge[data-priority='Critical'] {
+  background: var(--rr-pri-critical-bg);
+  color: var(--rr-pri-critical);
+}

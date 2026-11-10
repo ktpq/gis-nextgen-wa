@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rr-s4);
+  margin-bottom: var(--rr-s6);
+}
+
+.filter {
+  max-width: 280px;
+  margin-bottom: var(--rr-s5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: var(--rr-s4);
+}
+
+@media (max-width: 720px) {
+  .head {
+    flex-direction: column;
+  }
+  .filter {
+    max-width: none;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

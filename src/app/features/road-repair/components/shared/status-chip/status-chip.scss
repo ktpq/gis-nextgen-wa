@@ -1,0 +1,53 @@
+:host {
+  display: inline-flex;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--rr-r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.chip[data-status='submitted'] {
+  background: var(--rr-st-submitted-bg);
+  color: var(--rr-st-submitted);
+}
+.chip[data-status='approved'] {
+  background: var(--rr-st-approved-bg);
+  color: var(--rr-st-approved);
+}
+.chip[data-status='accepted'] {
+  background: var(--rr-st-accepted-bg);
+  color: var(--rr-st-accepted);
+}
+.chip[data-status='inProgress'] {
+  background: var(--rr-st-progress-bg);
+  color: var(--rr-st-progress);
+}
+.chip[data-status='completed'] {
+  background: var(--rr-st-completed-bg);
+  color: var(--rr-st-completed);
+}
+.chip[data-status='cancelled'] {
+  background: var(--rr-st-cancelled-bg);
+  border-color: var(--rr-line);
+  color: var(--rr-st-cancelled);
+}
+.chip[data-status='cancelled'] .chip__dot {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}

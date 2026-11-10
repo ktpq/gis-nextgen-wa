@@ -1,0 +1,165 @@
+:host {
+  display: block;
+}
+
+.head {
+  margin-bottom: var(--rr-s6);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--rr-s5);
+  align-items: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rr-s5);
+  min-width: 0;
+}
+
+.block {
+  padding: var(--rr-s5);
+}
+
+.block__head {
+  margin: 0;
+  font-size: var(--rr-fs-card);
+  font-weight: 700;
+}
+
+.block__sub {
+  margin: 4px 0 var(--rr-s4);
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.stack {
+  margin-bottom: var(--rr-s5);
+}
+
+/* ── รูปภาพ ──────────────────────────────── */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: var(--rr-s3);
+}
+
+.shots__add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1 / 1;
+  padding: var(--rr-s2);
+  border: 1.5px dashed var(--rr-blue-400);
+  border-radius: var(--rr-r-md);
+  background: var(--rr-tint-50);
+  color: var(--rr-primary-600);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.shots__add:hover {
+  background: var(--rr-blue-100);
+}
+
+.shots__item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--rr-r-md);
+  overflow: hidden;
+  background: #c8d4e8;
+}
+
+.shots__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shots__del {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rr-navy-900);
+  color: var(--rr-white);
+  cursor: pointer;
+}
+
+/* ── แผนที่ ──────────────────────────────── */
+.geo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-s3);
+  flex-wrap: wrap;
+  margin-top: var(--rr-s4);
+}
+
+.geo__coord {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-60);
+}
+
+/* ── แถบปุ่มล่าง ──────────────────────────── */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-s4);
+  flex-wrap: wrap;
+  margin-top: var(--rr-s5);
+  padding: var(--rr-s4) var(--rr-s5);
+}
+
+.bar__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.bar__done {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  margin: 0;
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+  color: var(--rr-st-completed);
+}
+
+.bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar__actions {
+    width: 100%;
+  }
+  .bar__actions .rr-btn {
+    flex: 1;
+  }
+}

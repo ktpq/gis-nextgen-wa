@@ -1,0 +1,72 @@
+<div class="rr-page">
+  <header class="head">
+    <div>
+      <h1 class="rr-page__title">คำร้องของฉัน</h1>
+      <p class="rr-page__desc">ติดตามสถานะคำร้องที่ท่านแจ้งไว้ได้ทุกขั้นตอน</p>
+    </div>
+
+    <a class="rr-btn rr-btn--primary" routerLink="/road-repair/citizen/report">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      >
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      แจ้งปัญหาใหม่
+    </a>
+  </header>
+
+  @if (hasAny()) {
+    <div class="rr-field filter">
+      <label for="status-filter">กรองตามสถานะ</label>
+      <select
+        id="status-filter"
+        class="rr-select"
+        [value]="filter()"
+        (change)="onFilterChange($event)"
+      >
+        @for (opt of options(); track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (visible().length) {
+      <div class="grid">
+        @for (request of visible(); track request.id) {
+          <app-request-card
+            [request]="request"
+            [link]="'/road-repair/citizen/requests/' + request.id"
+          />
+        }
+      </div>
+    } @else {
+      <div class="rr-card">
+        <app-empty-state
+          icon="search"
+          title="ไม่พบคำร้องตามตัวกรอง"
+          message="ลองเปลี่ยนสถานะที่เลือก หรือดูคำร้องทั้งหมด"
+          actionLabel="ล้างตัวกรอง"
+          (action)="resetFilter()"
+        />
+      </div>
+    }
+  } @else {
+    <div class="rr-card">
+      <app-empty-state
+        icon="list"
+        title="ยังไม่มีคำร้อง"
+        message="เมื่อท่านแจ้งปัญหาถนน คำร้องจะมาแสดงที่นี่ และติดตามสถานะได้ทุกขั้นตอน"
+        actionLabel="แจ้งปัญหาครั้งแรก"
+        actionLink="/road-repair/citizen/report"
+        [primary]="true"
+      />
+    </div>
+  }
+</div>

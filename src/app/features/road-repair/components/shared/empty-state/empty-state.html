@@ -1,0 +1,81 @@
+<div class="empty">
+  <span class="empty__icon" [attr.data-icon]="icon()">
+    @switch (icon()) {
+      @case ('search') {
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.2-3.2" />
+          <path d="m9 9 4 4" />
+          <path d="m13 9-4 4" />
+        </svg>
+      }
+      @case ('check') {
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+        </svg>
+      }
+      @default {
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="8" y="2" width="8" height="4" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="M9 12h6" />
+          <path d="M9 16h4" />
+        </svg>
+      }
+    }
+  </span>
+
+  <h3 class="empty__title">{{ title() }}</h3>
+  @if (message()) {
+    <p class="empty__msg">{{ message() }}</p>
+  }
+
+  @if (actionLabel()) {
+    @if (actionLink()) {
+      <a
+        class="rr-btn"
+        [class.rr-btn--primary]="primary()"
+        [class.rr-btn--secondary]="!primary()"
+        [routerLink]="actionLink()"
+        >{{ actionLabel() }}</a
+      >
+    } @else {
+      <button
+        type="button"
+        class="rr-btn"
+        [class.rr-btn--primary]="primary()"
+        [class.rr-btn--secondary]="!primary()"
+        (click)="action.emit()"
+      >
+        {{ actionLabel() }}
+      </button>
+    }
+  }
+</div>

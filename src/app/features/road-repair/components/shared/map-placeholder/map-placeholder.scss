@@ -1,0 +1,122 @@
+:host {
+  display: block;
+}
+
+.map {
+  position: relative;
+  border: 1px solid var(--rr-line);
+  border-radius: var(--rr-r-md);
+  overflow: hidden;
+  background: #e9eef7;
+}
+
+.map__bg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map__hint,
+.map__caption {
+  position: absolute;
+  padding: 4px 10px;
+  border-radius: var(--rr-r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rr-ink-60);
+  box-shadow: var(--rr-shadow-sm);
+}
+
+.map__hint {
+  top: var(--rr-s3);
+  left: var(--rr-s3);
+  color: var(--rr-primary-600);
+}
+
+.map__caption {
+  left: var(--rr-s3);
+  bottom: var(--rr-s3);
+  border-radius: var(--rr-r-sm);
+  font-weight: 500;
+  color: var(--rr-ink-45);
+}
+
+.map__zoom {
+  position: absolute;
+  top: var(--rr-s3);
+  right: var(--rr-s3);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--rr-r-sm);
+  overflow: hidden;
+  box-shadow: var(--rr-shadow-sm);
+}
+
+.map__zoom button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-bottom: 1px solid var(--rr-line);
+  background: var(--rr-white);
+  color: var(--rr-ink-60);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map__zoom button:last-child {
+  border-bottom: 0;
+}
+
+.map__zoom button:hover {
+  background: var(--rr-tint-50);
+  color: var(--rr-primary-600);
+}
+
+.map__me {
+  position: absolute;
+  left: 62%;
+  top: 58%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 3px solid var(--rr-white);
+  border-radius: 50%;
+  background: var(--rr-primary-600);
+  box-shadow: 0 0 0 5px rgba(11, 74, 168, 0.18);
+}
+
+.map__pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  cursor: pointer;
+  color: var(--rr-pri-low);
+  filter: drop-shadow(0 2px 3px rgba(15, 30, 58, 0.25));
+}
+
+.map__pin[data-priority='unset'] {
+  color: var(--rr-pri-low);
+}
+.map__pin[data-priority='Low'] {
+  color: var(--rr-pri-low);
+}
+.map__pin[data-priority='Medium'] {
+  color: var(--rr-pri-medium);
+}
+.map__pin[data-priority='High'] {
+  color: var(--rr-pri-high);
+}
+.map__pin[data-priority='Critical'] {
+  color: var(--rr-pri-critical);
+}
+
+.map__pin.is-selected,
+.map__pin:hover {
+  transform: translate(-50%, -100%) scale(1.22);
+  z-index: 2;
+}

@@ -245,6 +245,20 @@ export const TECHNICIAN_ORIGIN = { latitude: 13.7505, longitude: 100.5045 };
 // ─── requests ──────────────────────────────────────────────────────
 export const MOCK_REQUESTS: RepairRequest[] = [
   {
+    id: 149,
+    userId: 1,
+    technicianId: null,
+    title: 'ทางเท้าแตกร้าว หน้าร้านขายยา',
+    description:
+      'กระเบื้องทางเท้าแตกและยกตัวขึ้นหลายแผ่น คนสูงอายุที่มาซื้อยาเดินสะดุดบ่อย กลางคืนยิ่งมองไม่เห็น',
+    latitude: 13.7546,
+    longitude: 100.5031,
+    status: 'Submitted',
+    priority: null,
+    createdAt: '2026-11-10T10:05:00',
+    completedAt: null,
+  },
+  {
     id: 148,
     userId: 2,
     technicianId: null,
@@ -394,6 +408,20 @@ export const MOCK_REQUESTS: RepairRequest[] = [
     completedAt: null,
   },
   {
+    id: 135,
+    userId: 1,
+    technicianId: 23,
+    title: 'ราวกันตกสะพานลอยหัก ทางข้ามหน้าตลาด',
+    description:
+      'ราวกันตกบนสะพานลอยหักหายไปช่วงหนึ่ง เด็กและผู้สูงอายุที่ใช้ทางข้ามเสี่ยงพลัดตกลงมา',
+    latitude: 13.7588,
+    longitude: 100.5072,
+    status: 'InProgress',
+    priority: 'High',
+    createdAt: '2026-11-06T08:05:00',
+    completedAt: null,
+  },
+  {
     id: 133,
     userId: 7,
     technicianId: null,
@@ -430,6 +458,19 @@ export const MOCK_REQUESTS: RepairRequest[] = [
     status: 'Cancelled',
     priority: null,
     createdAt: '2026-11-03T08:10:00',
+    completedAt: null,
+  },
+  {
+    id: 126,
+    userId: 1,
+    technicianId: null,
+    title: 'กิ่งไม้หักขวางช่องจราจร ถนนหน้าโรงเรียน',
+    description: 'กิ่งไม้ใหญ่หักลงมาขวางช่องจราจรซ้าย รถต้องเบี่ยงออกมาเลนขวากะทันหัน',
+    latitude: 13.7503,
+    longitude: 100.5098,
+    status: 'Cancelled',
+    priority: null,
+    createdAt: '2026-11-02T07:20:00',
     completedAt: null,
   },
   {
@@ -530,10 +571,39 @@ export const MOCK_REQUEST_IMAGES: RequestImage[] = [
   ...imageRows(151, 117, 2, 2),
   ...imageRows(161, 109, 2, 1),
   ...imageRows(171, 102, 3, 2),
+  ...imageRows(181, 149, 2),
+  ...imageRows(191, 126, 1),
+  ...imageRows(201, 135, 3),
 ];
 
 // ─── status_history ────────────────────────────────────────────────
 export const MOCK_STATUS_HISTORY: StatusHistory[] = [
+  // 149 — ส่งคำร้อง (ของผู้ใช้ปัจจุบัน)
+  {
+    historyId: 43,
+    requestId: 149,
+    status: 'Submitted',
+    changedBy: 1,
+    changedAt: '2026-11-10T10:05:00',
+    comment: 'ส่งคำร้องพร้อมแนบรูป 2 รูป',
+  },
+  // 126 — ยกเลิกโดยผู้แจ้ง (ของผู้ใช้ปัจจุบัน)
+  {
+    historyId: 44,
+    requestId: 126,
+    status: 'Submitted',
+    changedBy: 1,
+    changedAt: '2026-11-02T07:20:00',
+    comment: 'ส่งคำร้องพร้อมแนบรูป 1 รูป',
+  },
+  {
+    historyId: 45,
+    requestId: 126,
+    status: 'Cancelled',
+    changedBy: 1,
+    changedAt: '2026-11-02T09:10:00',
+    comment: 'มีเจ้าหน้าที่มาตัดกิ่งไม้ออกแล้ว จึงขอยกเลิกคำร้อง',
+  },
   // 148 — ส่งคำร้อง
   {
     historyId: 1,
@@ -704,6 +774,23 @@ export const MOCK_STATUS_HISTORY: StatusHistory[] = [
     changedBy: 22,
     changedAt: '2026-11-08T09:00:00',
     comment: 'เริ่มงานซ่อมผิวถนนบริเวณที่แตกร้าว',
+  },
+  // 135 — ช่างรับงานแล้วแต่ยังไม่เริ่ม (ของผู้ใช้ปัจจุบัน)
+  {
+    historyId: 46,
+    requestId: 135,
+    status: 'Submitted',
+    changedBy: 1,
+    changedAt: '2026-11-06T08:05:00',
+    comment: 'ส่งคำร้องพร้อมแนบรูป 3 รูป',
+  },
+  {
+    historyId: 47,
+    requestId: 135,
+    status: 'InProgress',
+    changedBy: 10,
+    changedAt: '2026-11-06T10:25:00',
+    comment: 'ตรวจสอบแล้ว กำหนดความสำคัญ “เร่งด่วน” และปล่อยงานเข้าคิวช่าง',
   },
   // 133
   {

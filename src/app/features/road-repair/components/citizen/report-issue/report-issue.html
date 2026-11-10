@@ -1,0 +1,175 @@
+<form class="rr-page" [formGroup]="reportForm" (ngSubmit)="onSubmit()">
+  <header class="head">
+    <h1 class="rr-page__title">แจ้งปัญหาถนนชำรุด</h1>
+    <p class="rr-page__desc">กรอกข้อมูล ปักหมุดตำแหน่ง และแนบรูปภาพ เจ้าหน้าที่จะตรวจสอบโดยเร็ว</p>
+  </header>
+
+  <div class="cols">
+    <!-- ── ซ้าย: ข้อมูล + รูป ───────────────── -->
+    <div class="col">
+      <section class="rr-card block">
+        <div class="rr-field stack">
+          <label for="ri-title">หัวข้อ <span class="rr-field__req">*</span></label>
+          <input
+            id="ri-title"
+            class="rr-input"
+            placeholder="เช่น หลุมลึกกลางถนน หน้าตลาดสดเทศบาล"
+            formControlName="title"
+          />
+          @if (rf.title.invalid && rf.title.touched) {
+            @if (rf.title.hasError('required')) {
+              <span class="rr-field__error">กรุณากรอกหัวข้อ</span>
+            }
+            @if (rf.title.hasError('minlength')) {
+              <span class="rr-field__error">หัวข้อต้องยาวอย่างน้อย 5 ตัวอักษร</span>
+            }
+          }
+        </div>
+
+        <div class="rr-field">
+          <label for="ri-detail">รายละเอียด</label>
+          <textarea
+            id="ri-detail"
+            class="rr-textarea"
+            placeholder="อธิบายลักษณะปัญหา ขนาด ความลึก และผลกระทบที่เกิดขึ้น"
+            formControlName="description"
+          >
+          </textarea>
+          <span class="rr-field__hint"
+            >เหลืออีก {{ detailLeft() }} ตัวอักษร (ไม่เกิน {{ maxDetail }})</span
+          >
+          @if (rf.description.hasError('maxlength')) {
+            <span class="rr-field__error">รายละเอียดยาวเกิน {{ maxDetail }} ตัวอักษร</span>
+          }
+        </div>
+      </section>
+
+      <section class="rr-card block">
+        <h2 class="block__head">รูปภาพประกอบ</h2>
+        <p class="block__sub">
+          แนบได้สูงสุด {{ maxPhotos }} รูป ไฟล์ละไม่เกิน {{ maxSizeMb }} MB · แนบแล้ว
+          {{ photos().length }} จาก {{ maxPhotos }} รูป
+        </p>
+
+        <div class="shots">
+          @if (canAddMore()) {
+            <label class="shots__add">
+              <input type="file" accept="image/*" multiple hidden (change)="onPickPhotos($event)" />
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 9 5-5 5 5" />
+                <path d="M12 4v12" />
+              </svg>
+              <span>ลากรูปมาวาง หรือคลิกเพื่อเลือก</span>
+            </label>
+          }
+
+          @for (photo of photos(); track photo.url; let i = $index) {
+            <span class="shots__item">
+              <img [src]="photo.url" [alt]="photo.name" />
+              <button
+                type="button"
+                class="shots__del"
+                (click)="removePhoto(i)"
+                [attr.aria-label]="'ลบรูป ' + photo.name"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </span>
+          }
+        </div>
+
+        @if (photoError()) {
+          <span class="rr-field__error">{{ photoError() }}</span>
+        }
+      </section>
+    </div>
+
+    <!-- ── ขวา: แผนที่ ──────────────────────── -->
+    <div class="col">
+      <section class="rr-card block">
+        <h2 class="block__head">ตำแหน่งที่เกิดปัญหา <span class="rr-field__req">*</span></h2>
+        <p class="block__sub">ลากหมุดหรือคลิกบนแผนที่เพื่อปรับตำแหน่ง</p>
+
+        <app-map-placeholder [pins]="pins()" height="330px" hint="ลากหมุดได้" />
+
+        <div class="geo">
+          <span class="geo__coord">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+              <circle cx="12" cy="10" r="2.6" />
+            </svg>
+            พิกัดที่เลือก {{ coords() }}
+          </span>
+
+          <button
+            type="button"
+            class="rr-btn rr-btn--secondary rr-btn--sm"
+            (click)="useCurrentLocation()"
+            [disabled]="locating()"
+          >
+            {{ locating() ? 'กำลังหาตำแหน่ง…' : 'ใช้ตำแหน่งปัจจุบัน' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ── แถบปุ่มล่าง ─────────────────────────── -->
+  <footer class="rr-card bar">
+    @if (submittedCode()) {
+      <p class="bar__done">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m5 13 4 4L19 7" />
+        </svg>
+        ส่งคำร้องเรียบร้อย รหัส {{ submittedCode() }}
+      </p>
+    } @else {
+      <p class="bar__note">หลังส่งแล้ว ยกเลิกได้จนกว่าเจ้าหน้าที่จะรับเรื่อง</p>
+    }
+
+    <div class="bar__actions">
+      <button type="button" class="rr-btn rr-btn--ghost" (click)="resetForm()">ล้างข้อมูล</button>
+      <button type="submit" class="rr-btn rr-btn--primary" [disabled]="submittedCode().length > 0">
+        {{ submittedCode() ? 'กำลังไปหน้ารายการ…' : 'ส่งคำร้อง' }}
+      </button>
+    </div>
+  </footer>
+</form>

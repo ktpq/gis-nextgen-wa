@@ -1,0 +1,82 @@
+<div class="map" [style.height]="height()">
+  <svg
+    class="map__bg"
+    viewBox="0 0 400 260"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <rect width="400" height="260" fill="#e9eef7" />
+
+    <!-- สวนสาธารณะ และแม่น้ำ -->
+    <rect x="18" y="168" width="96" height="54" rx="6" fill="#dcecd9" />
+    <rect x="286" y="28" width="74" height="44" rx="6" fill="#dcecd9" />
+    <path
+      d="M0 214 C 90 196, 150 240, 240 220 S 350 196, 400 206 L400 260 L0 260 Z"
+      fill="#d7e6f8"
+    />
+
+    <!-- บล็อกอาคาร -->
+    <g fill="#f6f9ff">
+      <rect x="18" y="18" width="104" height="60" rx="4" />
+      <rect x="140" y="18" width="126" height="60" rx="4" />
+      <rect x="18" y="96" width="104" height="54" rx="4" />
+      <rect x="140" y="96" width="126" height="54" rx="4" />
+      <rect x="286" y="96" width="96" height="54" rx="4" />
+      <rect x="140" y="168" width="126" height="40" rx="4" />
+      <rect x="286" y="168" width="96" height="40" rx="4" />
+    </g>
+
+    <!-- ถนน -->
+    <g stroke="#ffffff" stroke-width="9" stroke-linecap="square">
+      <path d="M0 88 H400" />
+      <path d="M0 160 H400" />
+      <path d="M131 0 V260" />
+      <path d="M276 0 V260" />
+    </g>
+    <g stroke="#ffffff" stroke-width="4">
+      <path d="M0 42 H400" />
+      <path d="M68 0 V260" />
+      <path d="M200 0 V260" />
+      <path d="M340 0 V260" />
+    </g>
+    <path d="M0 124 H400" stroke="#c9d8ef" stroke-width="1.5" stroke-dasharray="10 9" />
+  </svg>
+
+  @if (hint()) {
+    <span class="map__hint">{{ hint() }}</span>
+  }
+
+  <div class="map__zoom">
+    <button type="button" aria-label="ขยายแผนที่">+</button>
+    <button type="button" aria-label="ย่อแผนที่">−</button>
+  </div>
+
+  @if (showMe()) {
+    <span class="map__me" title="ตำแหน่งปัจจุบัน"></span>
+  }
+
+  @for (pin of placed(); track pin.id) {
+    <button
+      type="button"
+      class="map__pin"
+      [class.is-selected]="pin.id === selectedId()"
+      [attr.data-priority]="pin.priority ?? 'unset'"
+      [style.left.%]="pin.left"
+      [style.top.%]="pin.top"
+      (click)="pinClick.emit(pin.id)"
+      [attr.aria-label]="'หมุดคำร้องหมายเลข ' + pin.id"
+    >
+      <svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true">
+        <path
+          d="M12 29C12 29 22 18.4 22 11.2 22 5.6 17.5 1 12 1S2 5.6 2 11.2C2 18.4 12 29 12 29z"
+          fill="currentColor"
+          stroke="#ffffff"
+          stroke-width="1.6"
+        />
+        <circle cx="12" cy="11" r="3.4" fill="#ffffff" />
+      </svg>
+    </button>
+  }
+
+  <span class="map__caption">{{ caption() }}</span>
+</div>
