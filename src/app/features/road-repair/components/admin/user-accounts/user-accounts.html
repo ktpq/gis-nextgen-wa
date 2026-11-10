@@ -1,0 +1,244 @@
+<div class="rr-page">
+  <header class="head">
+    <div>
+      <h1 class="rr-page__title">จัดการบัญชีผู้ใช้</h1>
+      <p class="rr-page__desc">
+        สร้างและแก้ไขบัญชีแอดมินกับช่าง — บัญชีประชาชนผู้ใช้สมัครเองจากหน้าสมัครสมาชิก
+      </p>
+    </div>
+
+    <button type="button" class="rr-btn rr-btn--primary" (click)="openAdd()">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      >
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </svg>
+      เพิ่มบัญชี
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist">
+    @for (tab of tabs(); track tab.role) {
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        [attr.aria-selected]="activeRole() === tab.role"
+        [class.is-on]="activeRole() === tab.role"
+        (click)="switchTab(tab.role)"
+      >
+        {{ tab.label }}
+        <span class="tab__count">{{ tab.count }}</span>
+      </button>
+    }
+  </div>
+
+  <section class="rr-card table-wrap">
+    @if (visible().length) {
+      <div class="scroll">
+        <table class="rr-table">
+          <thead>
+            <tr>
+              <th>ชื่อ-สกุล</th>
+              <th>เบอร์โทร</th>
+              <th>อีเมล</th>
+              @if (activeRole() === 'Technician') {
+                <th>งานที่กำลังทำ</th>
+              } @else {
+                <th>วันที่สร้างบัญชี</th>
+              }
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of visible(); track user.id) {
+              <tr>
+                <td>
+                  <span class="person">
+                    <span class="rr-avatar person__pic" [attr.data-role]="user.role">
+                      {{ initial(user) }}
+                    </span>
+                    {{ user.name }}
+                  </span>
+                </td>
+                <td class="nowrap">{{ user.phone }}</td>
+                <td>{{ user.email }}</td>
+
+                @if (activeRole() === 'Technician') {
+                  <td class="nowrap">
+                    <span class="jobs" [class.is-zero]="activeJobs(user.id) === 0">
+                      {{ activeJobs(user.id) }} งาน
+                    </span>
+                  </td>
+                } @else {
+                  <td class="nowrap">{{ joinedOn(user) }}</td>
+                }
+
+                <td>
+                  <span class="acts">
+                    <button
+                      type="button"
+                      class="rr-btn rr-btn--secondary rr-btn--sm"
+                      (click)="openEdit(user)"
+                    >
+                      แก้ไข
+                    </button>
+                    <button
+                      type="button"
+                      class="rr-btn rr-btn--danger rr-btn--sm"
+                      [disabled]="user.role === 'Technician' && activeJobs(user.id) > 0"
+                      (click)="askDelete(user)"
+                    >
+                      ลบ
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="foot">{{ roleLabel[activeRole()] }}ทั้งหมด {{ visible().length }} คน</footer>
+    } @else {
+      <app-empty-state
+        icon="list"
+        [title]="'ยังไม่มีบัญชี' + roleLabel[activeRole()]"
+        message="กดปุ่มเพิ่มบัญชีเพื่อสร้างบัญชีแรกของบทบาทนี้"
+        actionLabel="เพิ่มบัญชี"
+        [primary]="true"
+        (action)="openAdd()"
+      />
+    }
+  </section>
+</div>
+
+<!-- ── modal เพิ่ม/แก้ไขบัญชี ─────────────────── -->
+@if (modalOpen()) {
+  <div class="mask" (click)="closeModal()"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal__head">
+      <h2 id="modal-title">
+        {{ isEditing() ? 'แก้ไขบัญชี' : 'เพิ่มบัญชี' }}{{ roleLabel[af.role.value] }}
+      </h2>
+      <button type="button" class="modal__x" (click)="closeModal()" aria-label="ปิด">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <form class="modal__body" [formGroup]="accountForm" (ngSubmit)="save()">
+      <div class="rr-field stack">
+        <label for="ua-role">บทบาท</label>
+        <select id="ua-role" class="rr-select" formControlName="role">
+          @for (role of managedRoles; track role) {
+            <option [value]="role">{{ roleLabel[role] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="rr-field stack">
+        <label for="ua-name">ชื่อ-สกุล <span class="rr-field__req">*</span></label>
+        <input id="ua-name" class="rr-input" placeholder="เช่น สมชาย ใจดี" formControlName="name" />
+        @if (af.name.invalid && af.name.touched) {
+          @if (af.name.hasError('required')) {
+            <span class="rr-field__error">กรุณากรอกชื่อ-สกุล</span>
+          }
+          @if (af.name.hasError('minlength')) {
+            <span class="rr-field__error">ต้องยาวอย่างน้อย 5 ตัวอักษร</span>
+          }
+        }
+      </div>
+
+      <div class="rr-field stack">
+        <label for="ua-phone">เบอร์โทร <span class="rr-field__req">*</span></label>
+        <input id="ua-phone" class="rr-input" placeholder="0XX-XXX-XXXX" formControlName="phone" />
+        <span class="rr-field__hint">ใช้ติดต่อประสานงานหน้างาน</span>
+        @if (af.phone.invalid && af.phone.touched) {
+          <span class="rr-field__error">กรอกในรูปแบบ 0XX-XXX-XXXX</span>
+        }
+      </div>
+
+      <div class="rr-field stack">
+        <label for="ua-email">อีเมล <span class="rr-field__req">*</span></label>
+        <input
+          id="ua-email"
+          class="rr-input"
+          type="email"
+          placeholder="name@example.com"
+          formControlName="email"
+        />
+        <span class="rr-field__hint">ใช้เป็นชื่อผู้ใช้สำหรับเข้าสู่ระบบ</span>
+        @if (af.email.invalid && af.email.touched) {
+          <span class="rr-field__error">กรุณากรอกอีเมลให้ถูกรูปแบบ</span>
+        }
+      </div>
+
+      @if (!isEditing()) {
+        <div class="rr-field stack">
+          <label for="ua-password">รหัสผ่านเริ่มต้น <span class="rr-field__req">*</span></label>
+          <input
+            id="ua-password"
+            class="rr-input"
+            type="password"
+            placeholder="อย่างน้อย 8 ตัวอักษร"
+            formControlName="password"
+          />
+          @if (af.password.invalid && af.password.touched) {
+            <span class="rr-field__error">รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร</span>
+          }
+        </div>
+      }
+
+      <footer class="modal__foot">
+        <button type="button" class="rr-btn rr-btn--secondary" (click)="closeModal()">
+          ยกเลิก
+        </button>
+        <button type="submit" class="rr-btn rr-btn--primary">
+          {{ isEditing() ? 'บันทึกการแก้ไข' : 'เพิ่มบัญชี' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}
+
+<!-- ── ยืนยันการลบ ────────────────────────────── -->
+@if (deletingUser(); as target) {
+  <div class="mask" (click)="cancelDelete()"></div>
+  <div class="modal modal--sm" role="alertdialog" aria-modal="true">
+    <header class="modal__head">
+      <h2>ยืนยันการลบบัญชี</h2>
+    </header>
+    <div class="modal__body">
+      <p class="confirm">
+        ต้องการลบบัญชีของ <strong>{{ target.name }}</strong> ({{ roleLabel[target.role] }})
+        ใช่หรือไม่ การลบจะทำให้บัญชีนี้เข้าสู่ระบบไม่ได้อีก
+      </p>
+      <footer class="modal__foot">
+        <button type="button" class="rr-btn rr-btn--secondary" (click)="cancelDelete()">
+          ยกเลิก
+        </button>
+        <button type="button" class="rr-btn rr-btn--danger" (click)="confirmDelete()">
+          ลบบัญชี
+        </button>
+      </footer>
+    </div>
+  </div>
+}

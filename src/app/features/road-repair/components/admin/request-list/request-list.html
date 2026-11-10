@@ -1,0 +1,166 @@
+<div class="rr-page">
+  <header class="head">
+    <h1 class="rr-page__title">คำร้องทั้งหมด</h1>
+    <p class="rr-page__desc">
+      ทั้งหมด {{ filtered().length }} รายการ · รอตรวจสอบ {{ pendingCount() }} รายการ
+    </p>
+  </header>
+
+  <!-- ── ตัวกรอง ─────────────────────────────── -->
+  <form class="rr-card filters" [formGroup]="filterForm" (change)="onFilterChanged()">
+    <div class="rr-field">
+      <label for="f-status">สถานะ</label>
+      <select id="f-status" class="rr-select" formControlName="status">
+        <option value="all">ทั้งหมด</option>
+        @for (opt of statusOptions; track opt.key) {
+          <option [value]="opt.key">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="rr-field">
+      <label for="f-priority">ระดับความสำคัญ</label>
+      <select id="f-priority" class="rr-select" formControlName="priority">
+        <option value="all">ทั้งหมด</option>
+        @for (opt of priorityOptions; track opt.key) {
+          <option [value]="opt.key">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="rr-field">
+      <label for="f-from">วันที่แจ้ง ตั้งแต่</label>
+      <input id="f-from" class="rr-input" type="date" formControlName="from" />
+    </div>
+
+    <div class="rr-field">
+      <label for="f-to">ถึงวันที่</label>
+      <input id="f-to" class="rr-input" type="date" formControlName="to" />
+    </div>
+
+    <button type="button" class="rr-btn rr-btn--ghost filters__clear" (click)="clearFilters()">
+      ล้างตัวกรอง
+    </button>
+  </form>
+
+  <!-- ── ตาราง ───────────────────────────────── -->
+  <section class="rr-card table-wrap">
+    @if (rows().length) {
+      <div class="scroll">
+        <table class="rr-table">
+          <thead>
+            <tr>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('code')">รหัส</button>
+              </th>
+              <th>รูป</th>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('title')">หัวข้อ</button>
+              </th>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('reporter')">
+                  ผู้แจ้ง
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('status')">สถานะ</button>
+              </th>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('priority')">
+                  ความสำคัญ
+                </button>
+              </th>
+              <th>ช่างที่รับ</th>
+              <th>
+                <button type="button" class="sortbtn" (click)="toggleSort('createdAt')">
+                  วันที่แจ้ง
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.request.id) {
+              <tr>
+                <td class="nowrap">{{ row.code }}</td>
+                <td>
+                  <span class="thumb">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <circle cx="8.8" cy="9.2" r="1.6" />
+                      <path d="m4 17 4.5-4.5 3 3L15 12l5 5" />
+                    </svg>
+                  </span>
+                </td>
+                <td class="title">
+                  <a [routerLink]="['/road-repair/admin/requests', row.request.id]">{{
+                    row.request.title
+                  }}</a>
+                </td>
+                <td class="nowrap">{{ row.reporter }}</td>
+                <td><app-status-chip [status]="row.status" /></td>
+                <td><app-priority-badge [priority]="row.request.priority" /></td>
+                <td class="nowrap" [class.muted]="!row.request.technicianId">
+                  {{ row.technician }}
+                </td>
+                <td class="nowrap">{{ row.reportedOn }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pager">
+        <span class="pager__info">
+          แสดง {{ rangeStart() }}–{{ rangeEnd() }} จาก {{ sorted().length }} รายการ
+        </span>
+        <div class="pager__pages">
+          <button
+            type="button"
+            class="pager__btn"
+            [disabled]="safePage() === 1"
+            (click)="goToPage(safePage() - 1)"
+            aria-label="หน้าก่อนหน้า"
+          >
+            ‹
+          </button>
+          @for (p of pages(); track p) {
+            <button
+              type="button"
+              class="pager__btn"
+              [class.is-active]="p === safePage()"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </button>
+          }
+          <button
+            type="button"
+            class="pager__btn"
+            [disabled]="safePage() === pageCount()"
+            (click)="goToPage(safePage() + 1)"
+            aria-label="หน้าถัดไป"
+          >
+            ›
+          </button>
+        </div>
+      </footer>
+    } @else {
+      <app-empty-state
+        icon="search"
+        title="ไม่พบคำร้องตามตัวกรอง"
+        message="ลองเปลี่ยนสถานะ ระดับความสำคัญ หรือขยายช่วงวันที่"
+        actionLabel="ล้างตัวกรอง"
+        (action)="clearFilters()"
+      />
+    }
+  </section>
+</div>

@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.head {
+  margin-bottom: var(--rr-s5);
+}
+
+/* ── ตัวกรอง ─────────────────────────────── */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--rr-s4);
+  padding: var(--rr-s4) var(--rr-s5);
+  margin-bottom: var(--rr-s5);
+}
+
+.filters__clear {
+  white-space: nowrap;
+}
+
+/* ── ตาราง ───────────────────────────────── */
+.table-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.sortbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sortbtn::after {
+  content: '⇅';
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.sortbtn:hover {
+  color: var(--rr-primary-600);
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #c8d4e8, #9fb0cc);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.title a {
+  color: var(--rr-primary-600);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--rr-ink-45);
+}
+
+/* ── แบ่งหน้า ─────────────────────────────── */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-s4);
+  flex-wrap: wrap;
+  padding: var(--rr-s4) var(--rr-s5);
+  border-top: 1px solid var(--rr-line);
+}
+
+.pager__info {
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.pager__pages {
+  display: flex;
+  gap: 6px;
+}
+
+.pager__btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--rr-line);
+  border-radius: var(--rr-r-sm);
+  background: var(--rr-white);
+  font: inherit;
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-60);
+  cursor: pointer;
+}
+
+.pager__btn:hover:not(:disabled) {
+  border-color: var(--rr-blue-400);
+  color: var(--rr-primary-600);
+}
+
+.pager__btn.is-active {
+  background: var(--rr-primary-600);
+  border-color: var(--rr-primary-600);
+  color: var(--rr-white);
+  font-weight: 700;
+}
+
+.pager__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters__clear {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1181,3 +1181,108 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
 
   return `${Math.floor(diffHour / 24)} วันที่แล้ว`;
 }
+
+// ─── timeline ความคืบหน้า ───────────────────────────────────────────
+// ใช้ร่วมกันทั้งหน้ารายละเอียดของประชาชน หน้าตรวจสอบของแอดมิน และหน้างานของช่าง
+
+export interface TimelineStep {
+  key: string;
+  title: string;
+  actor: string;
+  time: string;
+  note: string;
+  state: 'done' | 'current' | 'upcoming';
+}
+
+/** ลำดับขั้นหลักที่แสดงเสมอ (เส้นทางที่ไม่ถูกยกเลิก) */
+const STEP_ORDER: DisplayStatus[] = [
+  'submitted',
+  'approved',
+  'accepted',
+  'inProgress',
+  'completed',
+];
+
+/** ข้อความเมื่อยังไม่ถึงขั้นตอนนั้น */
+const PENDING_NOTE: Record<DisplayStatus, string> = {
+  submitted: '',
+  approved: 'รอแอดมินตรวจสอบและตั้งความสำคัญ',
+  accepted: 'รอช่างกดรับงานจากคิว',
+  inProgress: 'ยังไม่ถึงขั้นตอนนี้',
+  completed: 'รอช่างปิดงานและแนบรูปหลังซ่อม',
+  cancelled: '',
+};
+
+/** คำเรียกบทบาทบน timeline (ต่างจาก ROLE_LABEL ที่ใช้ในหน้าจัดการบัญชี) */
+const ACTOR_ROLE: Record<UserRole, string> = {
+  User: 'ผู้แจ้ง',
+  Admin: 'เจ้าหน้าที่',
+  Technician: 'ช่าง',
+};
+
+function describeRow(row: StatusHistory | undefined) {
+  if (!row) return { actor: '', time: '', note: '' };
+
+  const user = findUser(row.changedBy);
+  return {
+    actor: user ? `${user.name} · ${ACTOR_ROLE[user.role]}` : '',
+    time: thaiDateTime(row.changedAt),
+    note: row.comment ?? '',
+  };
+}
+
+export function timelineSteps(
+  r: RepairRequest,
+  history: StatusHistory[] = MOCK_STATUS_HISTORY,
+): TimelineStep[] {
+  const current = displayStatus(r, history);
+  const rows = historyOf(r.id, history);
+  const rowOf = (match: (h: StatusHistory) => boolean) => rows.find(match);
+
+  if (current === 'cancelled') {
+    return [
+      {
+        key: 'submitted',
+        title: STATUS_LABEL['submitted'],
+        state: 'done',
+        ...describeRow(rowOf((h) => h.status === 'Submitted')),
+      },
+      {
+        key: 'cancelled',
+        title: STATUS_LABEL['cancelled'],
+        state: 'current',
+        ...describeRow(rowOf((h) => h.status === 'Cancelled')),
+      },
+    ];
+  }
+
+  const activeIndex = STEP_ORDER.indexOf(current);
+
+  return STEP_ORDER.map((step, index) => {
+    const state = index < activeIndex ? 'done' : index === activeIndex ? 'current' : 'upcoming';
+    let detail = { actor: '', time: '', note: PENDING_NOTE[step] };
+
+    if (state !== 'upcoming') {
+      if (step === 'submitted') {
+        detail = describeRow(rowOf((h) => h.status === 'Submitted'));
+      } else if (step === 'approved') {
+        detail = describeRow(rowOf((h) => h.status === 'InProgress'));
+      } else if (step === 'accepted') {
+        const tech = findUser(r.technicianId);
+        detail = {
+          actor: tech ? `${tech.name} · ช่าง` : '',
+          time: '',
+          note: 'ช่างกดรับงานจากคิวแล้ว',
+        };
+      } else if (step === 'inProgress') {
+        detail = describeRow(
+          rowOf((h) => h.status === 'InProgress' && h.changedBy === r.technicianId),
+        );
+      } else {
+        detail = describeRow(rowOf((h) => h.status === 'Completed'));
+      }
+    }
+
+    return { key: step, title: STATUS_LABEL[step], state, ...detail };
+  });
+}

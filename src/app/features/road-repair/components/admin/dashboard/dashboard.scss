@@ -1,0 +1,162 @@
+:host {
+  display: block;
+}
+
+.head {
+  margin-bottom: var(--rr-s6);
+}
+
+/* ── KPI ─────────────────────────────────── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--rr-s4);
+  margin-bottom: var(--rr-s5);
+}
+
+.kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--rr-s5);
+}
+
+.kpi__icon {
+  position: absolute;
+  top: var(--rr-s4);
+  right: var(--rr-s4);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--rr-r-sm);
+}
+
+.kpi__icon[data-tone='blue'] {
+  background: var(--rr-tint-50);
+  color: var(--rr-primary-600);
+}
+.kpi__icon[data-tone='amber'] {
+  background: var(--rr-pri-medium-bg);
+  color: #a37c00;
+}
+.kpi__icon[data-tone='green'] {
+  background: var(--rr-st-completed-bg);
+  color: var(--rr-st-completed);
+}
+.kpi__icon[data-tone='red'] {
+  background: var(--rr-pri-critical-bg);
+  color: var(--rr-pri-critical);
+}
+
+.kpi__label {
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+  color: var(--rr-ink-60);
+}
+
+.kpi__value {
+  font-size: var(--rr-fs-kpi);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--rr-navy-900);
+}
+
+.kpi__sub {
+  font-size: 12px;
+  color: var(--rr-ink-45);
+  line-height: 1.5;
+}
+
+/* ── แผง ─────────────────────────────────── */
+.panel {
+  padding: var(--rr-s5);
+  margin-bottom: var(--rr-s5);
+}
+
+.panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rr-s4);
+  flex-wrap: wrap;
+  margin-bottom: var(--rr-s4);
+}
+
+.panel__title {
+  margin: 0;
+  font-size: var(--rr-fs-card);
+  font-weight: 700;
+}
+
+.panel__sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s4);
+  flex-wrap: wrap;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--rr-ink-60);
+}
+
+.legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rr-pri-low);
+}
+
+.legend__dot[data-week='past'] {
+  background: #6f9ee0;
+}
+.legend__dot[data-week='now'] {
+  background: var(--rr-primary-600);
+}
+.legend__dot[data-priority='Low'] {
+  background: var(--rr-pri-low);
+}
+.legend__dot[data-priority='Medium'] {
+  background: var(--rr-pri-medium);
+}
+.legend__dot[data-priority='High'] {
+  background: var(--rr-pri-high);
+}
+.legend__dot[data-priority='Critical'] {
+  background: var(--rr-pri-critical);
+}
+
+/* ── กราฟ ────────────────────────────────── */
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart__axis,
+.chart__tick {
+  font-size: 12px;
+  fill: var(--rr-ink-45);
+}
+
+.chart__tick.is-now {
+  font-weight: 700;
+  fill: var(--rr-ink);
+}
+
+.chart__value {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--rr-ink);
+}

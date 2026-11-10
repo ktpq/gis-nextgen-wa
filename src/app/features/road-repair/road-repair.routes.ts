@@ -49,10 +49,26 @@ export const ROAD_REPAIR_ROUTES: Routes = [
       import('./components/layouts/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', loadComponent: comingSoon },
-      { path: 'requests', loadComponent: comingSoon },
-      { path: 'requests/:id', loadComponent: comingSoon },
-      { path: 'users', loadComponent: comingSoon },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./components/admin/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'requests',
+        loadComponent: () =>
+          import('./components/admin/request-list/request-list').then((m) => m.RequestList),
+      },
+      {
+        path: 'requests/:id',
+        loadComponent: () =>
+          import('./components/admin/request-review/request-review').then((m) => m.RequestReview),
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./components/admin/user-accounts/user-accounts').then((m) => m.UserAccounts),
+      },
     ],
   },
 

@@ -38,19 +38,17 @@
   flex: none;
 }
 
-.side__brandtext {
+.side__brandtext,
+.side__usertext {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.25;
+  overflow: hidden;
 }
 
+.side__brandtext small,
 .side__brandtext strong {
   font-size: var(--rr-fs-body);
-}
-
-.side__brandtext small {
-  font-size: 12px;
-  color: var(--rr-ink-45);
 }
 
 .side__menu {
@@ -116,23 +114,11 @@
   background: var(--rr-navy-900);
 }
 
-.side__usertext {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-  overflow: hidden;
-}
-
 .side__usertext strong {
   font-size: var(--rr-fs-sub);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.side__usertext small {
-  font-size: 12px;
-  color: var(--rr-ink-45);
 }
 
 .side__logout {
@@ -204,14 +190,19 @@
     width: 100%;
     flex-direction: row;
     align-items: center;
-    gap: var(--rr-s3);
     overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--rr-line);
   }
+  .side__brand {
+    padding: var(--rr-s3);
+  }
   .side__menu {
     flex-direction: row;
-    padding: var(--rr-s2);
+    padding: var(--rr-s2) 0;
+  }
+  .side__link {
+    white-space: nowrap;
   }
   .side__foot {
     margin-top: 0;
@@ -220,6 +211,7 @@
     align-items: center;
     border-top: 0;
   }
+  .side__brandtext,
   .side__usertext,
   .side__logout span {
     display: none;
