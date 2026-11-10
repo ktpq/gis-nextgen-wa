@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  background: var(--rr-canvas);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+}
+
+/* ── ลิสต์ ───────────────────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--rr-white);
+  border-right: 1px solid var(--rr-line);
+}
+
+.list__head {
+  padding: var(--rr-s5) var(--rr-s5) var(--rr-s4);
+  border-bottom: 1px solid var(--rr-line);
+}
+
+.list__title {
+  margin: 0;
+  font-size: var(--rr-fs-page);
+  font-weight: 700;
+}
+
+.list__sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.list__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rr-s3);
+  padding: var(--rr-s4);
+}
+
+.slot {
+  border-radius: var(--rr-r-lg);
+  transition: box-shadow 0.15s;
+}
+
+.slot.is-selected {
+  box-shadow: 0 0 0 2px var(--rr-primary-600);
+}
+
+/* ── แผนที่ ──────────────────────────────── */
+.mapcol {
+  position: relative;
+  min-width: 0;
+  padding: var(--rr-s4);
+}
+
+.mapcol app-map-placeholder {
+  display: block;
+  height: 100%;
+}
+
+.legend {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--rr-s4) + var(--rr-s3));
+  left: calc(var(--rr-s4) + var(--rr-s3));
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s4);
+  padding: 7px var(--rr-s4);
+  border-radius: var(--rr-r-pill);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--rr-shadow-sm);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rr-ink-60);
+  white-space: nowrap;
+}
+
+.legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend__dot[data-priority='Low'] {
+  background: var(--rr-pri-low);
+}
+.legend__dot[data-priority='Medium'] {
+  background: var(--rr-pri-medium);
+}
+.legend__dot[data-priority='High'] {
+  background: var(--rr-pri-high);
+}
+.legend__dot[data-priority='Critical'] {
+  background: var(--rr-pri-critical);
+}
+
+/* เดสก์ท็อป: เต็มความสูงจอ ลิสต์เลื่อนเอง แผนที่อยู่นิ่ง */
+@media (min-width: 861px) {
+  .split {
+    height: calc(100dvh - var(--rr-nav-h));
+  }
+  .list__body {
+    flex: 1;
+    overflow-y: auto;
+  }
+}
+
+/* มือถือ: เหลือเฉพาะลิสต์ */
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .list {
+    border-right: 0;
+  }
+  .mapcol {
+    display: none;
+  }
+}

@@ -1,0 +1,48 @@
+<div class="split">
+  <!-- ── ซ้าย: ลิสต์งานรอรับ ──────────────────── -->
+  <aside class="list">
+    <header class="list__head">
+      <h1 class="list__title">งานรอรับ</h1>
+      <p class="list__sub">
+        ยังไม่มีผู้รับ {{ queue().length }} งาน · เรียงตามความสำคัญ จากวิกฤตลงมา
+      </p>
+    </header>
+
+    @if (queue().length) {
+      <div class="list__body">
+        @for (job of queue(); track job.id) {
+          <div class="slot" [id]="'job-' + job.id" [class.is-selected]="selectedId() === job.id">
+            <app-request-card [request]="job" variant="technician" (accept)="acceptJob($event)" />
+          </div>
+        }
+      </div>
+    } @else {
+      <app-empty-state
+        icon="check"
+        title="ตอนนี้ไม่มีงานรอรับ"
+        message="ทุกงานมีผู้รับแล้ว เมื่อแอดมินอนุมัติคำร้องใหม่ งานจะขึ้นที่นี่"
+        actionLabel="ดูงานของฉัน"
+        actionLink="/road-repair/technician/jobs"
+      />
+    }
+  </aside>
+
+  <!-- ── ขวา: แผนที่ ──────────────────────────── -->
+  <div class="mapcol">
+    <div class="legend">
+      @for (item of legend; track item.key) {
+        <span class="legend__item">
+          <i class="legend__dot" [attr.data-priority]="item.key"></i>{{ item.label }}
+        </span>
+      }
+    </div>
+
+    <app-map-placeholder
+      [pins]="pins()"
+      [showMe]="true"
+      [selectedId]="selectedId()"
+      height="100%"
+      (pinClick)="selectPin($event)"
+    />
+  </div>
+</div>

@@ -2,7 +2,7 @@
 
 @if (req) {
   <div class="rr-page">
-    <nav class="crumb">
+    <nav class="rr-crumb">
       <a routerLink="/road-repair/admin/requests">
         <svg
           width="16"
@@ -61,9 +61,9 @@
 
         <section class="rr-card block">
           <h2 class="block__head">รูปที่แนบ ({{ photos().length }})</h2>
-          <div class="photos">
+          <div class="rr-photos">
             @for (photo of photos(); track photo.imageId) {
-              <span class="photos__item">
+              <span class="rr-photos__item">
                 <svg
                   width="28"
                   height="28"
@@ -80,7 +80,7 @@
                 </svg>
               </span>
             } @empty {
-              <p class="muted">ไม่มีรูปแนบ</p>
+              <p class="rr-muted">ไม่มีรูปแนบ</p>
             }
           </div>
         </section>
@@ -168,7 +168,7 @@
   </div>
 } @else {
   <div class="rr-page">
-    <div class="rr-card notfound">
+    <div class="rr-card rr-notfound">
       <h1>ไม่พบคำร้องนี้</h1>
       <a class="rr-btn rr-btn--secondary" routerLink="/road-repair/admin/requests"
         >กลับไปหน้ารายการ</a

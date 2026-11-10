@@ -1,9 +1,5 @@
 import { Routes } from '@angular/router';
 
-/** หน้าจอของรอบ 2-4 ยังเป็นตัวยืนที่ชั่วคราว — จะเปลี่ยน loadComponent ทีละหน้า */
-const comingSoon = () =>
-  import('./components/shared/coming-soon/coming-soon').then((m) => m.ComingSoon);
-
 export const ROAD_REPAIR_ROUTES: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
@@ -81,9 +77,21 @@ export const ROAD_REPAIR_ROUTES: Routes = [
       ),
     children: [
       { path: '', redirectTo: 'queue', pathMatch: 'full' },
-      { path: 'queue', loadComponent: comingSoon },
-      { path: 'jobs', loadComponent: comingSoon },
-      { path: 'jobs/:id', loadComponent: comingSoon },
+      {
+        path: 'queue',
+        loadComponent: () =>
+          import('./components/technician/job-queue/job-queue').then((m) => m.JobQueue),
+      },
+      {
+        path: 'jobs',
+        loadComponent: () =>
+          import('./components/technician/my-jobs/my-jobs').then((m) => m.MyJobs),
+      },
+      {
+        path: 'jobs/:id',
+        loadComponent: () =>
+          import('./components/technician/job-detail/job-detail').then((m) => m.JobDetail),
+      },
     ],
   },
 ];

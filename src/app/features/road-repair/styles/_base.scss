@@ -232,6 +232,7 @@
 .rr-nav {
   position: sticky;
   top: 0;
+  min-height: var(--rr-nav-h);
   z-index: 20;
   display: flex;
   align-items: center;
@@ -511,4 +512,71 @@
   .rr-auth__panel {
     padding: var(--rr-s6) var(--rr-s4) var(--rr-s8);
   }
+}
+
+/* ── ชิ้นส่วนที่ใช้ซ้ำในหน้ารายละเอียดทั้ง 3 บทบาท ── */
+.rr-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  margin-bottom: var(--rr-s5);
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-45);
+}
+
+.rr-crumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--rr-primary-600);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rr-crumb a:hover {
+  text-decoration: underline;
+}
+
+.rr-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: var(--rr-s3);
+}
+
+.rr-photos__item {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--rr-r-md);
+  background: linear-gradient(135deg, #c8d4e8, #9fb0cc);
+  color: rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.rr-photos__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rr-muted {
+  margin: 0;
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-45);
+}
+
+.rr-notfound {
+  padding: var(--rr-s8);
+  text-align: center;
+}
+
+.rr-notfound h1 {
+  margin: 0 0 var(--rr-s2);
+  font-size: var(--rr-fs-card);
+}
+
+.rr-notfound p {
+  margin: 0 0 var(--rr-s4);
+  color: var(--rr-ink-60);
 }

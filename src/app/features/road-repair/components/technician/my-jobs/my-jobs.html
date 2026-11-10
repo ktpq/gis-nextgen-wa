@@ -1,0 +1,91 @@
+<div class="rr-page">
+  <header class="head">
+    <div>
+      <h1 class="rr-page__title">งานของฉัน</h1>
+      <p class="rr-page__desc">งานที่คุณรับไว้ทั้งหมด แยกตามความคืบหน้า</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      @for (t of tabs(); track t.key) {
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          [attr.aria-selected]="tab() === t.key"
+          [class.is-on]="tab() === t.key"
+          (click)="switchTab(t.key)"
+        >
+          {{ t.label }}
+          <span class="tab__count">{{ t.count }}</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (visible().length) {
+    <div class="grid">
+      @for (row of visible(); track row.request.id) {
+        <a class="job" [routerLink]="['/road-repair/technician/jobs', row.request.id]">
+          <span class="job__top">
+            <app-status-chip [status]="row.status" />
+            <span class="job__code">{{ row.code }}</span>
+          </span>
+
+          <strong class="job__title">{{ row.request.title }}</strong>
+
+          <span class="job__time">{{ row.timeText }}</span>
+
+          <span class="job__foot">
+            <span class="job__dist">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 3 3 10.5l8 3 3 8z" />
+              </svg>
+              ห่างจากคุณประมาณ {{ row.distance }} กม.
+            </span>
+            <svg
+              class="job__go"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </span>
+        </a>
+      }
+    </div>
+  } @else {
+    <div class="rr-card">
+      @if (tab() === 'active') {
+        <app-empty-state
+          icon="check"
+          title="ยังไม่มีงานที่กำลังทำ"
+          message="เมื่อคุณกดรับงานจากคิว งานจะมาแสดงที่นี่"
+          actionLabel="ไปดูงานรอรับ"
+          actionLink="/road-repair/technician/queue"
+          [primary]="true"
+        />
+      } @else {
+        <app-empty-state
+          icon="list"
+          title="ยังไม่มีงานที่ปิดแล้ว"
+          message="งานที่คุณซ่อมเสร็จและปิดงานแล้วจะมาอยู่ในแท็บนี้"
+        />
+      }
+    </div>
+  }
+</div>
