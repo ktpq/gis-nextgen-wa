@@ -10,6 +10,10 @@
 
 /* ── sidebar ─────────────────────────────── */
 .side {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   flex: none;
@@ -52,6 +56,9 @@
 }
 
 .side__menu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--rr-s1);
@@ -187,6 +194,9 @@
     flex-direction: column;
   }
   .side {
+    position: static;
+    height: auto;
+    align-self: stretch;
     width: 100%;
     flex-direction: row;
     align-items: center;
@@ -198,6 +208,8 @@
     padding: var(--rr-s3);
   }
   .side__menu {
+    flex: none;
+    overflow-y: visible;
     flex-direction: row;
     padding: var(--rr-s2) 0;
   }
