@@ -1,0 +1,514 @@
+/* Base classes — ระบบแจ้งซ่อมถนน
+   วางไว้ใน global stylesheet เพื่อให้ scss ของแต่ละหน้าไม่ชน budget 8kB
+   (global styles มีผลกับ DOM ของ component อยู่แล้ว) */
+
+.rr-root {
+  font-family: var(--rr-font);
+  color: var(--rr-ink);
+  background: var(--rr-canvas);
+  min-height: 100%;
+  font-size: var(--rr-fs-body);
+  line-height: 1.55;
+}
+
+.rr-root *,
+.rr-root *::before,
+.rr-root *::after {
+  box-sizing: border-box;
+}
+
+/* ── ปุ่ม ──────────────────────────────────────── */
+.rr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rr-s2);
+  padding: 12px var(--rr-s5);
+  border: 1px solid transparent;
+  border-radius: var(--rr-r-sm);
+  font-family: inherit;
+  font-size: var(--rr-fs-btn);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.rr-btn svg {
+  flex: none;
+}
+
+.rr-btn--primary {
+  background: var(--rr-primary-600);
+  color: var(--rr-white);
+}
+.rr-btn--primary:hover:not(:disabled) {
+  background: var(--rr-primary-700);
+}
+
+.rr-btn--secondary {
+  background: var(--rr-white);
+  color: var(--rr-primary-600);
+  border-color: var(--rr-line);
+}
+.rr-btn--secondary:hover:not(:disabled) {
+  background: var(--rr-tint-50);
+  border-color: var(--rr-blue-400);
+}
+
+.rr-btn--ghost {
+  background: transparent;
+  color: var(--rr-primary-600);
+  padding-inline: var(--rr-s3);
+}
+.rr-btn--ghost:hover:not(:disabled) {
+  background: var(--rr-tint-50);
+}
+
+.rr-btn--danger {
+  background: var(--rr-white);
+  color: var(--rr-danger);
+  border-color: #f2c9c9;
+}
+.rr-btn--danger:hover:not(:disabled) {
+  background: var(--rr-danger-bg);
+}
+
+.rr-btn--block {
+  width: 100%;
+}
+
+.rr-btn--sm {
+  padding: 7px var(--rr-s3);
+  font-size: var(--rr-fs-sub);
+}
+
+.rr-btn:disabled,
+.rr-btn[disabled] {
+  background: #e4e9f2;
+  color: var(--rr-ink-45);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.rr-btn:focus-visible {
+  outline: 3px solid var(--rr-blue-100);
+  outline-offset: 1px;
+}
+
+/* ── ฟอร์ม ─────────────────────────────────────── */
+.rr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-field > label {
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+  color: var(--rr-ink);
+}
+
+.rr-field__req {
+  color: var(--rr-danger);
+}
+
+.rr-field__hint {
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.rr-field__error {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rr-danger);
+}
+
+.rr-input,
+.rr-select,
+.rr-textarea {
+  width: 100%;
+  padding: 12px var(--rr-s4);
+  border: 1px solid var(--rr-line);
+  border-radius: var(--rr-r-sm);
+  background: var(--rr-white);
+  font-family: inherit;
+  font-size: var(--rr-fs-body);
+  color: var(--rr-ink);
+}
+
+.rr-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.rr-input::placeholder,
+.rr-textarea::placeholder {
+  color: var(--rr-ink-45);
+}
+
+.rr-input:focus,
+.rr-select:focus,
+.rr-textarea:focus {
+  outline: none;
+  border-color: var(--rr-blue-400);
+  box-shadow: 0 0 0 3px var(--rr-blue-100);
+}
+
+.rr-input.ng-invalid.ng-touched,
+.rr-select.ng-invalid.ng-touched,
+.rr-textarea.ng-invalid.ng-touched {
+  border-color: var(--rr-danger);
+  background: var(--rr-danger-bg);
+}
+
+/* ── การ์ด และเลย์เอาต์หน้า ────────────────────── */
+.rr-card {
+  background: var(--rr-white);
+  border: 1px solid var(--rr-line);
+  border-radius: var(--rr-r-lg);
+  box-shadow: var(--rr-shadow-sm);
+}
+
+.rr-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--rr-s7) var(--rr-s6) var(--rr-s8);
+}
+
+.rr-page__title {
+  margin: 0;
+  font-size: var(--rr-fs-page);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.rr-page__desc {
+  margin: 6px 0 0;
+  font-size: var(--rr-fs-body);
+  color: var(--rr-ink-60);
+}
+
+/* ── ตาราง ─────────────────────────────────────── */
+.rr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--rr-fs-sub);
+}
+
+.rr-table th {
+  text-align: left;
+  padding: var(--rr-s3) var(--rr-s4);
+  background: var(--rr-tint-50);
+  color: var(--rr-ink-60);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rr-table td {
+  padding: var(--rr-s4);
+  border-top: 1px solid var(--rr-line);
+  vertical-align: middle;
+}
+
+.rr-table tbody tr:hover {
+  background: #fafcff;
+}
+
+@media (max-width: 720px) {
+  .rr-page {
+    padding: var(--rr-s5) var(--rr-s4) var(--rr-s7);
+  }
+  .rr-page__title {
+    font-size: 22px;
+  }
+}
+
+/* ── แถบนำทางด้านบน (ประชาชน / ช่าง) ──────────────── */
+.rr-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s4);
+  padding: var(--rr-s3) var(--rr-s6);
+  background: var(--rr-navy-900);
+  color: var(--rr-white);
+}
+
+.rr-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s3);
+  text-decoration: none;
+  color: inherit;
+  flex: none;
+}
+
+.rr-nav__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--rr-white);
+  color: var(--rr-navy-900);
+  flex: none;
+}
+
+.rr-nav__title {
+  font-size: var(--rr-fs-card);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.rr-nav__sub {
+  font-size: 12px;
+  color: #b8c9e6;
+}
+
+.rr-nav__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  margin-inline: auto;
+}
+
+.rr-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  padding: 9px var(--rr-s4);
+  border-radius: var(--rr-r-sm);
+  color: #d7e3f7;
+  font-size: var(--rr-fs-body);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rr-nav__link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--rr-white);
+}
+
+.rr-nav__link.is-active {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--rr-white);
+}
+
+.rr-nav__right {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s3);
+  flex: none;
+}
+
+.rr-nav__bell {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #d7e3f7;
+  cursor: pointer;
+}
+
+.rr-nav__bell:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--rr-white);
+}
+
+.rr-nav__user {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s2);
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+}
+
+.rr-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--rr-blue-400);
+  color: var(--rr-white);
+  font-size: var(--rr-fs-sub);
+  font-weight: 700;
+  flex: none;
+}
+
+@media (max-width: 860px) {
+  .rr-nav {
+    flex-wrap: wrap;
+    padding: var(--rr-s3) var(--rr-s4);
+  }
+  .rr-nav__menu {
+    order: 3;
+    width: 100%;
+    margin-inline: 0;
+    overflow-x: auto;
+  }
+  .rr-nav__right {
+    margin-left: auto;
+  }
+  .rr-nav__user span {
+    display: none;
+  }
+}
+
+/* ── หน้าบัญชี (เข้าสู่ระบบ / สมัครสมาชิก) ────────── */
+.rr-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 100vh;
+}
+
+.rr-auth__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--rr-s8) var(--rr-s7);
+  background: var(--rr-navy-900);
+  color: var(--rr-white);
+  overflow: hidden;
+}
+
+.rr-auth__road {
+  position: absolute;
+  inset: auto 0 -2% 0;
+  width: 100%;
+  height: 62%;
+  pointer-events: none;
+}
+
+.rr-auth__brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s3);
+}
+
+.rr-auth__heromid {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-block: var(--rr-s7);
+  max-width: 520px;
+}
+
+.rr-auth__headline {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.rr-auth__lead {
+  margin: var(--rr-s5) 0 0;
+  font-size: var(--rr-fs-body);
+  color: #c6d7f0;
+  line-height: 1.7;
+}
+
+.rr-auth__points {
+  list-style: none;
+  margin: var(--rr-s6) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rr-s3);
+}
+
+.rr-auth__points li {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s3);
+  font-size: var(--rr-fs-body);
+}
+
+.rr-auth__tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  flex: none;
+}
+
+.rr-auth__copy {
+  position: relative;
+  margin-top: auto;
+  font-size: 13px;
+  color: #9fb6d8;
+}
+
+.rr-auth__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rr-s8) var(--rr-s6);
+  background: #f8faff;
+}
+
+.rr-auth__form {
+  width: 100%;
+  max-width: 460px;
+}
+
+.rr-auth__title {
+  margin: 0;
+  font-size: var(--rr-fs-page);
+  font-weight: 700;
+}
+
+.rr-auth__desc {
+  margin: 6px 0 var(--rr-s6);
+  color: var(--rr-ink-60);
+}
+
+.rr-auth__alt {
+  margin: var(--rr-s4) 0 0;
+  text-align: center;
+  font-size: var(--rr-fs-sub);
+  color: var(--rr-ink-60);
+}
+
+.rr-auth__alt a {
+  color: var(--rr-primary-600);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 920px) {
+  .rr-auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rr-auth__hero {
+    padding: var(--rr-s5) var(--rr-s4) var(--rr-s6);
+  }
+  .rr-auth__heromid {
+    padding-block: var(--rr-s5);
+  }
+  .rr-auth__headline {
+    font-size: 26px;
+  }
+  .rr-auth__points,
+  .rr-auth__copy {
+    display: none;
+  }
+  .rr-auth__panel {
+    padding: var(--rr-s6) var(--rr-s4) var(--rr-s8);
+  }
+}

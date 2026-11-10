@@ -1,0 +1,137 @@
+<div class="rr-root shell">
+  <aside class="side">
+    <a class="side__brand" routerLink="/road-repair/admin/dashboard">
+      <span class="side__mark">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M7 3 4 21" />
+          <path d="m17 3 3 18" />
+          <path d="M12 4v3" />
+          <path d="M12 11v3" />
+          <path d="M12 18v3" />
+        </svg>
+      </span>
+      <span class="side__brandtext">
+        <strong>แจ้งซ่อมถนน</strong>
+        <small>ผู้ดูแลระบบ</small>
+      </span>
+    </a>
+
+    <nav class="side__menu">
+      <a class="side__link" routerLink="/road-repair/admin/dashboard" routerLinkActive="is-active">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        ภาพรวม
+      </a>
+
+      <a class="side__link" routerLink="/road-repair/admin/requests" routerLinkActive="is-active">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="8" y="2" width="8" height="4" rx="1" />
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <path d="M9 12h6" />
+          <path d="M9 16h4" />
+        </svg>
+        คำร้องทั้งหมด
+        <span class="side__badge">{{ pendingCount }}</span>
+      </a>
+
+      <a class="side__link" routerLink="/road-repair/admin/users" routerLinkActive="is-active">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        จัดการบัญชีผู้ใช้
+      </a>
+    </nav>
+
+    <div class="side__foot">
+      <div class="side__user">
+        <span class="rr-avatar side__avatar">{{ initial }}</span>
+        <span class="side__usertext">
+          <strong>{{ user?.name }}</strong>
+          <small>แอดมิน</small>
+        </span>
+      </div>
+      <a class="side__logout" routerLink="/road-repair/login">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="m16 17 5-5-5-5" />
+          <path d="M21 12H9" />
+        </svg>
+        <span>ออกจากระบบ</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar__date">{{ today }}</span>
+      <button type="button" class="topbar__bell" aria-label="การแจ้งเตือน">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="main__body">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<div class="rr-root shell">
+  <header class="rr-nav">
+    <a class="rr-nav__brand" routerLink="/road-repair/citizen/requests">
+      <span class="rr-nav__mark">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M7 3 4 21" />
+          <path d="m17 3 3 18" />
+          <path d="M12 4v3" />
+          <path d="M12 11v3" />
+          <path d="M12 18v3" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="rr-nav__title">ระบบแจ้งซ่อมถนน</span>
+        <span class="rr-nav__sub">หน่วยงานท้องถิ่น</span>
+      </span>
+    </a>
+
+    <nav class="rr-nav__menu">
+      <a class="rr-nav__link" routerLink="/road-repair/citizen/report" routerLinkActive="is-active">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+          <path d="M12 12v5" />
+          <path d="M9.5 14.5h5" />
+        </svg>
+        แจ้งปัญหา
+      </a>
+      <a
+        class="rr-nav__link"
+        routerLink="/road-repair/citizen/requests"
+        routerLinkActive="is-active"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M8 6h13" />
+          <path d="M8 12h13" />
+          <path d="M8 18h13" />
+          <path d="M3 6h.01" />
+          <path d="M3 12h.01" />
+          <path d="M3 18h.01" />
+        </svg>
+        คำร้องของฉัน
+      </a>
+    </nav>
+
+    <div class="rr-nav__right">
+      <button type="button" class="rr-nav__bell" aria-label="การแจ้งเตือน">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+        </svg>
+      </button>
+      <div class="rr-nav__user">
+        <span class="rr-avatar">{{ initial }}</span>
+        <span>{{ user?.name }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell__body">
+    <router-outlet />
+  </main>
+</div>

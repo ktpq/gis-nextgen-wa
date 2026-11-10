@@ -1,7 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
+@use './app/features/road-repair/styles/tokens';
+@use './app/features/road-repair/styles/base';
+
 @import '@esri/calcite-components/main.css';
 @import '@arcgis/map-components/main.css';
- 
+
 html,
 body {
   margin: 0;

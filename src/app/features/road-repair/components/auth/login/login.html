@@ -1,0 +1,215 @@
+<div class="rr-root rr-auth">
+  <!-- ── ซ้าย: hero ───────────────────────────── -->
+  <section class="rr-auth__hero">
+    <svg
+      class="rr-auth__road"
+      viewBox="0 0 600 300"
+      preserveAspectRatio="xMinYMax slice"
+      aria-hidden="true"
+    >
+      <path
+        d="M-80 330 C 90 250, 230 180, 680 92"
+        stroke="#17407f"
+        stroke-width="86"
+        fill="none"
+        stroke-linecap="butt"
+      />
+      <path
+        d="M-80 330 C 90 250, 230 180, 680 92"
+        stroke="#2f6fd0"
+        stroke-width="4"
+        fill="none"
+        stroke-dasharray="26 24"
+        opacity="0.75"
+      />
+    </svg>
+
+    <a class="rr-auth__brand" routerLink="/road-repair/login">
+      <span class="rr-nav__mark">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M7 3 4 21" />
+          <path d="m17 3 3 18" />
+          <path d="M12 4v3" />
+          <path d="M12 11v3" />
+          <path d="M12 18v3" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="rr-nav__title">ระบบแจ้งซ่อมถนน</span>
+        <span class="rr-nav__sub">หน่วยงานท้องถิ่น</span>
+      </span>
+    </a>
+
+    <div class="rr-auth__heromid">
+      <h1 class="rr-auth__headline">ถนนชำรุด แจ้งได้ทันที<br />ติดตามผลได้ทุกขั้นตอน</h1>
+      <p class="rr-auth__lead">
+        ส่งคำร้องพร้อมรูปและตำแหน่ง ดูความคืบหน้าตั้งแต่รับเรื่องจนช่างซ่อมเสร็จ
+        โดยไม่ต้องเดินทางไปที่สำนักงาน
+      </p>
+
+      <ul class="rr-auth__points">
+        <li>
+          <span class="rr-auth__tick">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m5 13 4 4L19 7" />
+            </svg>
+          </span>
+          แนบรูปและปักหมุดตำแหน่งบนแผนที่
+        </li>
+        <li>
+          <span class="rr-auth__tick">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m5 13 4 4L19 7" />
+            </svg>
+          </span>
+          เจ้าหน้าที่ตรวจสอบและกำหนดความเร่งด่วน
+        </li>
+        <li>
+          <span class="rr-auth__tick">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m5 13 4 4L19 7" />
+            </svg>
+          </span>
+          ช่างรับงาน ซ่อม และแนบรูปหลังซ่อมให้ดู
+        </li>
+      </ul>
+    </div>
+
+    <p class="rr-auth__copy">© 2569 หน่วยงานท้องถิ่น · ระบบนี้เป็นต้นแบบสำหรับการสาธิต</p>
+  </section>
+
+  <!-- ── ขวา: ฟอร์ม ───────────────────────────── -->
+  <section class="rr-auth__panel">
+    <form class="rr-auth__form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <h2 class="rr-auth__title">เข้าสู่ระบบ</h2>
+      <p class="rr-auth__desc">ยินดีต้อนรับกลับ กรอกอีเมลและรหัสผ่านเพื่อใช้งาน</p>
+
+      <div class="rr-field stack">
+        <label for="login-email">อีเมล</label>
+        <input
+          id="login-email"
+          class="rr-input"
+          type="email"
+          placeholder="name@example.com"
+          formControlName="email"
+          autocomplete="email"
+        />
+        @if (lf.email.invalid && lf.email.touched) {
+          @if (lf.email.hasError('required')) {
+            <span class="rr-field__error">กรุณากรอกอีเมล</span>
+          }
+          @if (lf.email.hasError('email')) {
+            <span class="rr-field__error">รูปแบบอีเมลไม่ถูกต้อง</span>
+          }
+        }
+      </div>
+
+      <div class="rr-field stack">
+        <div class="labelrow">
+          <label for="login-password">รหัสผ่าน</label>
+          <a class="labelrow__link" routerLink="/road-repair/login">ลืมรหัสผ่าน?</a>
+        </div>
+        <div class="pwd">
+          <input
+            id="login-password"
+            class="rr-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            placeholder="อย่างน้อย 8 ตัวอักษร"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="pwd__eye"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7" />
+              <circle cx="12" cy="12" r="3" />
+              @if (!showPassword()) {
+                <path d="m4 4 16 16" />
+              }
+            </svg>
+          </button>
+        </div>
+        @if (lf.password.invalid && lf.password.touched) {
+          @if (lf.password.hasError('required')) {
+            <span class="rr-field__error">กรุณากรอกรหัสผ่าน</span>
+          }
+          @if (lf.password.hasError('minlength')) {
+            <span class="rr-field__error">รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร</span>
+          }
+        }
+      </div>
+
+      <button type="submit" class="rr-btn rr-btn--primary rr-btn--block submit">เข้าสู่ระบบ</button>
+
+      <p class="rr-auth__alt">
+        ยังไม่มีบัญชี? <a routerLink="/road-repair/register">สมัครสมาชิก</a>
+      </p>
+
+      <div class="demo">
+        <div class="demo__head">
+          <span class="demo__tag">DEMO</span>
+          <span>ข้ามไปดูหน้าจอตามบทบาท</span>
+        </div>
+        <div class="demo__row">
+          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('citizen')">
+            ประชาชน
+          </button>
+          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('admin')">
+            แอดมิน
+          </button>
+          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('technician')">
+            ช่าง
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>

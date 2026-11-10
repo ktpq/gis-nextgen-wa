@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.wrap {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.box {
+  max-width: 420px;
+  padding: var(--rr-s7);
+  text-align: center;
+  color: var(--rr-ink-45);
+}
+
+.box h2 {
+  margin: var(--rr-s4) 0 var(--rr-s2);
+  font-size: var(--rr-fs-card);
+  color: var(--rr-ink);
+}
+
+.box p {
+  margin: 0;
+  font-size: var(--rr-fs-sub);
+  line-height: 1.6;
+}

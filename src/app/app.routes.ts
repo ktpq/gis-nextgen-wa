@@ -33,5 +33,10 @@ export const routes: Routes = [
     path: 'form-control',
     loadChildren: () =>
       import('./features/form-control/form-control.routes').then((m) => m.FORM_CONTROL_ROUTES),
-  }
+  },
+  {
+    path: 'road-repair',
+    loadChildren: () =>
+      import('./features/road-repair/road-repair.routes').then((m) => m.ROAD_REPAIR_ROUTES),
+  },
 ];

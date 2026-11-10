@@ -1,0 +1,73 @@
+/* Design tokens — ระบบแจ้งซ่อมถนน
+   ใช้ prefix --rr- เพื่อไม่ชนกับ --color-* ของ form-control / layer-control */
+:root {
+  /* ── สีหลัก น้ำเงิน + ขาว ───────────────────── */
+  --rr-navy-900: #0a2a66;
+  --rr-primary-600: #0b4aa8;
+  --rr-primary-700: #093a84;
+  --rr-blue-400: #2f6fd0;
+  --rr-blue-100: #dce8fa;
+  --rr-tint-50: #eaf1fd;
+  --rr-line: #d6e0f0;
+  --rr-canvas: #f4f7fc;
+  --rr-ink: #0f1e3a;
+  --rr-ink-60: #5a6782;
+  --rr-ink-45: #8792a8;
+  --rr-white: #ffffff;
+
+  /* ── ระดับความสำคัญ 4 ระดับ ──────────────────── */
+  --rr-pri-low: #7a8599;
+  --rr-pri-low-bg: #eef1f6;
+  --rr-pri-medium: #d9a400;
+  --rr-pri-medium-bg: #fdf4da;
+  --rr-pri-high: #e4572e;
+  --rr-pri-high-bg: #fdeae3;
+  --rr-pri-critical: #c81e1e;
+  --rr-pri-critical-bg: #fce8e8;
+
+  /* ── สถานะคำร้อง 6 สถานะ ────────────────────── */
+  --rr-st-submitted: #7a8599;
+  --rr-st-submitted-bg: #eef1f6;
+  --rr-st-approved: #0b4aa8;
+  --rr-st-approved-bg: #dce8fa;
+  --rr-st-accepted: #0e8e9c;
+  --rr-st-accepted-bg: #d7f1f4;
+  --rr-st-progress: #c97a00;
+  --rr-st-progress-bg: #fdf0d9;
+  --rr-st-completed: #1f9254;
+  --rr-st-completed-bg: #dcf3e6;
+  --rr-st-cancelled: #8a94a6;
+  --rr-st-cancelled-bg: #ffffff;
+
+  --rr-danger: #c81e1e;
+  --rr-danger-bg: #fff5f5;
+
+  /* ── ตัวอักษร ──────────────────────────────── */
+  --rr-font: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  --rr-fs-page: 28px;
+  --rr-fs-section: 20px;
+  --rr-fs-card: 18px;
+  --rr-fs-btn: 17px;
+  --rr-fs-body: 16px;
+  --rr-fs-sub: 14px;
+  --rr-fs-kpi: 40px;
+
+  /* ── ระยะ ─────────────────────────────────── */
+  --rr-s1: 4px;
+  --rr-s2: 8px;
+  --rr-s3: 12px;
+  --rr-s4: 16px;
+  --rr-s5: 20px;
+  --rr-s6: 24px;
+  --rr-s7: 32px;
+  --rr-s8: 40px;
+
+  /* ── มุมโค้ง และเงา ────────────────────────── */
+  --rr-r-sm: 8px;
+  --rr-r-md: 12px;
+  --rr-r-lg: 16px;
+  --rr-r-pill: 999px;
+  --rr-shadow-sm: 0 1px 2px rgba(15, 30, 58, 0.06);
+  --rr-shadow-md: 0 4px 16px rgba(15, 30, 58, 0.08);
+  --rr-shadow-lg: 0 12px 32px rgba(15, 30, 58, 0.14);
+}
