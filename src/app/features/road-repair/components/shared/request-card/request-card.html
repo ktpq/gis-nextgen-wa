@@ -17,10 +17,13 @@
       </svg>
     </span>
 
-    <span class="card__body">
-      <app-status-chip [status]="status()" />
+    <span class="card__main">
       <strong class="card__title">{{ request().title }}</strong>
       <span class="card__meta">{{ code() }} · แจ้งเมื่อ {{ reportedOn() }}</span>
+    </span>
+
+    <span class="card__chip">
+      <app-status-chip [status]="status()" />
     </span>
 
     <span class="card__go">

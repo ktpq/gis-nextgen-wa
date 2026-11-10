@@ -60,18 +60,20 @@
   color: var(--rr-white);
 }
 
-/* ── การ์ดงาน ─────────────────────────────── */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: var(--rr-s4);
+/* ── แถวงาน (แถวละ 1 ใบ) ───────────────────── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rr-s3);
 }
 
 .job {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rr-s2);
-  padding: var(--rr-s5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'chip main side go';
+  align-items: center;
+  gap: var(--rr-s4);
+  padding: var(--rr-s4) var(--rr-s5);
   border: 1px solid var(--rr-line);
   border-radius: var(--rr-r-lg);
   background: var(--rr-white);
@@ -88,11 +90,23 @@
   box-shadow: var(--rr-shadow-md);
 }
 
-.job__top {
+.job__chip {
+  grid-area: chip;
+  min-width: 124px;
+}
+
+.job__main {
+  grid-area: main;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rr-s3);
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.job__title {
+  font-size: var(--rr-fs-card);
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .job__code {
@@ -100,10 +114,14 @@
   color: var(--rr-ink-45);
 }
 
-.job__title {
-  font-size: var(--rr-fs-card);
-  font-weight: 600;
-  line-height: 1.4;
+.job__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .job__time {
@@ -111,28 +129,44 @@
   color: var(--rr-ink-60);
 }
 
-.job__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rr-s3);
-  margin-top: 2px;
-}
-
 .job__dist {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 13px;
   color: var(--rr-ink-45);
 }
 
 .job__go {
+  grid-area: go;
   color: var(--rr-ink-45);
 }
 
 .job:hover .job__go {
   color: var(--rr-primary-600);
+}
+
+@media (max-width: 860px) {
+  .job {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'chip go'
+      'main main'
+      'side side';
+    gap: var(--rr-s3);
+    padding: var(--rr-s4);
+  }
+  .job__chip {
+    min-width: 0;
+  }
+  .job__side {
+    align-items: flex-start;
+    text-align: left;
+    white-space: normal;
+  }
+  .job__go {
+    justify-self: end;
+  }
 }
 
 @media (max-width: 720px) {
@@ -146,8 +180,5 @@
   .tab {
     flex: 1;
     justify-content: center;
-  }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

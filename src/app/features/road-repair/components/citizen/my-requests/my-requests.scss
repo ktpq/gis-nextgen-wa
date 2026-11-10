@@ -15,10 +15,10 @@
   margin-bottom: var(--rr-s5);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: var(--rr-s4);
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rr-s3);
 }
 
 @media (max-width: 720px) {
@@ -27,8 +27,5 @@
   }
   .filter {
     max-width: none;
-  }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

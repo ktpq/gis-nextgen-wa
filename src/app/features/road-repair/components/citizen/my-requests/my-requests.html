@@ -38,7 +38,7 @@
     </div>
 
     @if (visible().length) {
-      <div class="grid">
+      <div class="list">
         @for (request of visible(); track request.id) {
           <app-request-card
             [request]="request"
