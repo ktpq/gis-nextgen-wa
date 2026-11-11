@@ -6,6 +6,7 @@ import {
   CreateWaterReportRequest,
   CreateWaterReportResponse,
   WaterReport,
+  UpdateWaterReportRequest,
 } from '../types/water-report';
 
 @Injectable({ providedIn: 'root' })
@@ -19,5 +20,9 @@ export class WaterReportsService {
 
   createWaterReport(data: CreateWaterReportRequest): Observable<CreateWaterReportResponse> {
     return this.http.post<CreateWaterReportResponse>(this.API_URL, data);
+  }
+
+  updateWaterReport(id: number, data: UpdateWaterReportRequest): Observable<void> {
+    return this.http.put<void>(`${this.API_URL}/${id}`, data);
   }
 }

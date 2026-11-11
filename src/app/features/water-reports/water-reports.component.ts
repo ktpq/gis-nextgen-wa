@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideMapPin,
+  LucidePencil,
   LucidePlus,
   LucideRefreshCw,
   LucideSearch,
@@ -28,6 +29,7 @@ import {
     FormsModule,
     RouterLink,
     LucideMapPin,
+    LucidePencil,
     LucidePlus,
     LucideRefreshCw,
     LucideSearch,
@@ -47,6 +49,7 @@ export class WaterReportsComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly hasLoaded = signal(false);
   readonly createdReportId = signal<number | null>(null);
+  readonly updatedReportId = signal<number | null>(null);
   readonly provinces = PROVINCES;
   readonly categories = REPORT_CATEGORIES;
   readonly statuses = REPORT_STATUSES;
@@ -94,6 +97,10 @@ export class WaterReportsComponent implements OnInit {
     if (Number.isSafeInteger(createdReportId) && createdReportId > 0) {
       this.createdReportId.set(createdReportId);
     }
+    const updatedReportId = this.router.currentNavigation()?.extras.state?.['updatedReportId'];
+    if (Number.isSafeInteger(updatedReportId) && updatedReportId > 0) {
+      this.updatedReportId.set(updatedReportId);
+    }
   }
 
   ngOnInit(): void {
@@ -121,7 +128,7 @@ export class WaterReportsComponent implements OnInit {
         },
         error: () => {
           this.error.set(
-            this.createdReportId() !== null
+            this.createdReportId() !== null || this.updatedReportId() !== null
               ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
               : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
           );

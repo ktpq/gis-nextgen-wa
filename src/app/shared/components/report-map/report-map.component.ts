@@ -281,6 +281,13 @@ export class ReportMapComponent implements AfterViewInit {
       paragraph.textContent = detail;
       content.append(paragraph);
     }
+    if (Number.isSafeInteger(report.reportId) && report.reportId > 0) {
+      const editLink = document.createElement('a');
+      editLink.href = `/water-reports/${report.reportId}/edit`;
+      editLink.textContent = 'แก้ไขรายงาน';
+      editLink.className = 'mt-3 inline-block text-brand-ocean underline underline-offset-4';
+      content.append(editLink);
+    }
     return content;
   }
 }

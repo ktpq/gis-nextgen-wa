@@ -29,3 +29,7 @@ export interface CreateWaterReportRequest {
 export interface CreateWaterReportResponse {
   reportId: number;
 }
+
+export interface UpdateWaterReportRequest extends CreateWaterReportRequest {
+  status: 'Pending' | 'InProgress' | 'Resolved';
+}

@@ -5,24 +5,33 @@ import {
   DestroyRef,
   ElementRef,
   HostListener,
+  OnInit,
   ViewChild,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideMapPin, LucideSave } from '@lucide/angular';
 import { WaterReportsService } from '../../../services/water-reports.service';
-import { PROVINCES, REPORT_CATEGORIES } from '../../../shared/constants/water-report-reference';
+import {
+  PROVINCES,
+  REPORT_CATEGORIES,
+  REPORT_STATUSES,
+} from '../../../shared/constants/water-report-reference';
 import { ApiValidationProblem } from '../../../types/api-validation-problem';
-import { CreateWaterReportRequest } from '../../../types/water-report';
+import {
+  CreateWaterReportRequest,
+  CreateWaterReportResponse,
+  UpdateWaterReportRequest,
+} from '../../../types/water-report';
 import { MapLocation } from '../../../types/map-location';
 import { ReportMapComponent } from '../../../shared/components/report-map/report-map.component';
 import { hasValidReportLocation } from '../../../shared/utils/water-report-location';
 import { ProvincesService } from '../../../services/provinces.service';
 import { ProvinceReference, ProvinceQueryResponse } from '../../../types/province';
-import { Subscription, timeout } from 'rxjs';
+import { Observable, Subscription, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-report-form',
@@ -37,12 +46,13 @@ import { Subscription, timeout } from 'rxjs';
   ],
   templateUrl: './report-form.component.html',
 })
-export class ReportFormComponent {
+export class ReportFormComponent implements OnInit {
   @ViewChild('latitudeInput') private latitudeInput?: ElementRef<HTMLInputElement>;
   private readonly reportsService = inject(WaterReportsService);
   private readonly provincesService = inject(ProvincesService);
   private provinceRequest?: Subscription;
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly provinces = PROVINCES;
@@ -58,6 +68,11 @@ export class ReportFormComponent {
   readonly isLocatingProvince = signal(false);
   readonly provinceLookupError = signal<string | null>(null);
   readonly locationNotice = signal<string | null>(null);
+  readonly reportId = signal<number | null>(null);
+  readonly isEditMode = this.route.snapshot.paramMap.has('id');
+  readonly isLoading = signal(false);
+  readonly loadFailed = signal(false);
+  readonly statuses = REPORT_STATUSES;
 
   readonly form = new FormGroup({
     provinceId: new FormControl<number | null>(null, [
@@ -93,10 +108,78 @@ export class ReportFormComponent {
       Validators.max(99999999.99),
       Validators.pattern(/^\d+(?:\.\d{1,2})?$/),
     ]),
+    status: new FormControl<UpdateWaterReportRequest['status']>('Pending', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        (control) =>
+          REPORT_STATUSES.some((status) => status.value === control.value)
+            ? null
+            : { reference: true },
+      ],
+    }),
   });
 
+  ngOnInit(): void {
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam === null) return;
+    const id = Number(idParam);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      this.loadFailed.set(true);
+      this.error.set('ไม่พบรายงานที่ต้องการแก้ไข');
+      return;
+    }
+    this.reportId.set(id);
+    this.loadReport();
+  }
+
+  loadReport(): void {
+    const id = this.reportId();
+    if (id === null) return;
+    this.isLoading.set(true);
+    this.loadFailed.set(false);
+    this.error.set(null);
+    this.reportsService
+      .getWaterReports()
+      .pipe(timeout(15_000), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (reports) => {
+          this.isLoading.set(false);
+          const report = reports.find((item) => item.reportId === id);
+          if (!report) {
+            this.loadFailed.set(true);
+            this.error.set('ไม่พบรายงานที่ต้องการแก้ไข');
+            return;
+          }
+          this.form.patchValue({
+            provinceId: report.provinceId,
+            categoryId: report.categoryId,
+            title: report.title,
+            description: report.description ?? '',
+            latitude: report.latitude,
+            longitude: report.longitude,
+            waterLevelCentimeters: report.waterLevelCentimeters,
+            status: report.status as UpdateWaterReportRequest['status'],
+          });
+          this.form.markAsPristine();
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.loadFailed.set(true);
+          this.error.set('ไม่สามารถโหลดรายงานได้ กรุณาลองอีกครั้ง');
+        },
+      });
+  }
+
   save(): void {
-    if (this.isSaving() || this.isSaved() || this.isLocationPickerOpen()) return;
+    if (
+      this.isSaving() ||
+      this.isSaved() ||
+      this.isLoading() ||
+      this.loadFailed() ||
+      this.isLocationPickerOpen()
+    )
+      return;
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
@@ -114,27 +197,32 @@ export class ReportFormComponent {
 
     this.isSaving.set(true);
     this.error.set(null);
-    this.reportsService
-      .createWaterReport(request)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (created) => {
-          this.isSaving.set(false);
-          this.isSaved.set(true);
-          this.form.markAsPristine();
-          void this.router
-            .navigate(['/water-reports'], {
-              state: { createdReportId: created.reportId },
-            })
-            .catch(() => {
-              this.error.set('บันทึกสำเร็จ แต่ไม่สามารถเปิดหน้ารายการได้ กรุณากดกลับไปรายการ');
-            });
-        },
-        error: (error: HttpErrorResponse) => {
-          this.isSaving.set(false);
-          this.showSaveError(error);
-        },
-      });
+    const id = this.reportId();
+    const saveRequest: Observable<CreateWaterReportResponse | void> =
+      id === null
+        ? this.reportsService.createWaterReport(request)
+        : this.reportsService.updateWaterReport(id, { ...request, status: values.status });
+    saveRequest.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (created) => {
+        this.isSaving.set(false);
+        this.isSaved.set(true);
+        this.form.markAsPristine();
+        void this.router
+          .navigate(['/water-reports'], {
+            state:
+              id === null
+                ? { createdReportId: (created as { reportId: number }).reportId }
+                : { updatedReportId: id },
+          })
+          .catch(() => {
+            this.error.set('บันทึกสำเร็จ แต่ไม่สามารถเปิดหน้ารายการได้ กรุณากดกลับไปรายการ');
+          });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isSaving.set(false);
+        this.showSaveError(error);
+      },
+    });
   }
 
   openLocationPicker(): void {
@@ -241,7 +329,7 @@ export class ReportFormComponent {
     );
   }
 
-  fieldError(name: keyof CreateWaterReportRequest): string | null {
+  fieldError(name: keyof UpdateWaterReportRequest): string | null {
     const control = this.form.controls[name];
     if (!control.touched || !control.errors) return null;
 
@@ -296,9 +384,11 @@ export class ReportFormComponent {
     }
 
     this.error.set(
-      error.status === 0
-        ? 'ไม่สามารถยืนยันผลการบันทึกได้ กรุณาตรวจสอบหน้ารายการก่อนลองใหม่'
-        : 'ไม่สามารถบันทึกรายงานได้ กรุณาลองอีกครั้ง',
+      error.status === 404 && this.isEditMode
+        ? 'ไม่พบรายงานนี้แล้ว กรุณากลับไปตรวจสอบหน้ารายการ'
+        : error.status === 0
+          ? 'ไม่สามารถยืนยันผลการบันทึกได้ กรุณาตรวจสอบหน้ารายการก่อนลองใหม่'
+          : 'ไม่สามารถบันทึกรายงานได้ กรุณาลองอีกครั้ง',
     );
   }
 }

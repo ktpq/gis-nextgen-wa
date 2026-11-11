@@ -49,6 +49,14 @@
       </button>
     </div>
   }
+  @if (updatedReportId() !== null) {
+    <div
+      role="status"
+      class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+    >
+      แก้ไขรายงานเรียบร้อยแล้ว (#{{ updatedReportId() }})
+    </div>
+  }
 
   <div class="overflow-hidden rounded-2xl border border-app-border bg-white shadow-sm">
     <div
@@ -238,10 +246,18 @@
                     <a
                       routerLink="/map"
                       [queryParams]="{ reportId: report.reportId }"
-                      class="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-brand-ocean hover:bg-slate-50"
+                      class="inline-flex size-10 items-center justify-center rounded-lg text-brand-ocean hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-ocean"
                       [attr.aria-label]="'ดูบนแผนที่: ' + report.title"
-                      ><svg lucideMapPin class="size-4" aria-hidden="true"></svg> ดูบนแผนที่</a
-                    >
+                      title="ดูบนแผนที่"
+                      ><svg lucideMapPin class="size-5" aria-hidden="true"></svg
+                    ></a>
+                    <a
+                      [routerLink]="['/water-reports', report.reportId, 'edit']"
+                      class="inline-flex size-10 items-center justify-center rounded-lg text-brand-ocean hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-ocean"
+                      [attr.aria-label]="'แก้ไขรายงาน: ' + report.title"
+                      title="แก้ไขรายงาน"
+                      ><svg lucidePencil class="size-5" aria-hidden="true"></svg
+                    ></a>
                   </td>
                 </tr>
               }

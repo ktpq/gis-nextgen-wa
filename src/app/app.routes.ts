@@ -17,6 +17,14 @@ export const routes: Routes = [
         canDeactivate: [(component: ReportFormComponent) => component.canDeactivate()],
       },
       {
+        path: 'water-reports/:id/edit',
+        loadComponent: () =>
+          import('./features/water-reports/report-form/report-form.component').then(
+            (module) => module.ReportFormComponent,
+          ),
+        canDeactivate: [(component: ReportFormComponent) => component.canDeactivate()],
+      },
+      {
         path: 'water-reports',
         loadComponent: () =>
           import('./features/water-reports/water-reports.component').then(

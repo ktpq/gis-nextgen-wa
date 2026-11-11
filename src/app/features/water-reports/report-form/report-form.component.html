@@ -5,7 +5,7 @@
     ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>กลับไปรายการ</a
   >
   <h1 id="form-title" class="text-3xl font-semibold tracking-tight text-brand-primary">
-    เพิ่มรายงานปัญหาน้ำ
+    {{ isEditMode ? 'แก้ไขรายงานปัญหาน้ำ' : 'เพิ่มรายงานปัญหาน้ำ' }}
   </h1>
   <p class="mt-3 text-sm leading-6 text-slate-500">
     ระบุรายละเอียดปัญหา จังหวัด และพิกัดของจุดที่พบปัญหา
@@ -24,8 +24,16 @@
       role="status"
       class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
     >
-      เพิ่มรายงานเรียบร้อยแล้ว
+      {{ reportId() === null ? 'เพิ่มรายงานเรียบร้อยแล้ว' : 'แก้ไขรายงานเรียบร้อยแล้ว' }}
     </p>
+  }
+  @if (isLoading()) {
+    <p role="status" class="mt-6 text-sm text-slate-500">กำลังโหลดรายงาน...</p>
+  }
+  @if (loadFailed() && reportId() !== null) {
+    <button type="button" (click)="loadReport()" class="button-secondary mt-4">
+      ลองโหลดอีกครั้ง
+    </button>
   }
   @if (submitted() && form.invalid) {
     <p role="alert" class="mt-6 text-sm text-red-800">
@@ -40,7 +48,10 @@
     class="mt-8 rounded-2xl border border-app-border bg-white shadow-sm"
     [attr.aria-busy]="isSaving()"
   >
-    <fieldset [disabled]="isSaving() || isSaved()" class="space-y-8 p-5 sm:p-8">
+    <fieldset
+      [disabled]="isSaving() || isSaved() || isLoading() || loadFailed()"
+      class="space-y-8 p-5 sm:p-8"
+    >
       <legend class="sr-only">ข้อมูลรายงานปัญหาน้ำ</legend>
       <div>
         <h2 class="mb-4 font-semibold text-brand-primary">รายละเอียดรายงาน</h2>
@@ -289,6 +300,27 @@
           </div>
         </div>
       </div>
+      @if (reportId() !== null) {
+        <div class="border-t border-app-border pt-7">
+          <label for="report-status" class="field-label"
+            >สถานะ <span aria-hidden="true">*</span></label
+          >
+          <select
+            id="report-status"
+            formControlName="status"
+            class="field-control sm:max-w-sm"
+            [attr.aria-invalid]="fieldError('status') ? true : null"
+            [attr.aria-describedby]="fieldError('status') ? 'status-error' : null"
+          >
+            @for (item of statuses; track item.value) {
+              <option [value]="item.value">{{ item.label }}</option>
+            }
+          </select>
+          @if (fieldError('status'); as message) {
+            <p id="status-error" class="field-error">{{ message }}</p>
+          }
+        </div>
+      }
     </fieldset>
 
     <div
@@ -311,7 +343,9 @@
       <button
         type="submit"
         class="button-primary"
-        [disabled]="isSaving() || isSaved() || isLocationPickerOpen()"
+        [disabled]="
+          isSaving() || isSaved() || isLoading() || loadFailed() || isLocationPickerOpen()
+        "
       >
         <svg lucideSave class="size-4" aria-hidden="true"></svg
         >{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกรายงาน' }}
