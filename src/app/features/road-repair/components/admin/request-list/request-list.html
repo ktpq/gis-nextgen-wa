@@ -2,7 +2,7 @@
   <header class="head">
     <h1 class="rr-page__title">คำร้องทั้งหมด</h1>
     <p class="rr-page__desc">
-      ทั้งหมด {{ filtered().length }} รายการ · รอตรวจสอบ {{ pendingCount() }} รายการ
+      ทั้งหมด {{ totalCount() }} รายการ · รอตรวจสอบ {{ pendingCount() }} รายการ
     </p>
   </header>
 
@@ -45,73 +45,67 @@
 
   <!-- ── ตาราง ───────────────────────────────── -->
   <section class="rr-card table-wrap">
-    @if (rows().length) {
+    @if (isLoading()) {
+      <app-skeleton-list [count]="6" />
+    } @else if (errorMessage()) {
+      <app-empty-state
+        icon="search"
+        title="โหลดข้อมูลไม่สำเร็จ"
+        [message]="errorMessage()"
+        actionLabel="ลองใหม่อีกครั้ง"
+        (action)="load()"
+      />
+    } @else if (items().length) {
       <div class="scroll">
         <table class="rr-table">
           <thead>
             <tr>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('code')">รหัส</button>
-              </th>
+              <th>รหัส</th>
               <th>รูป</th>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('title')">หัวข้อ</button>
-              </th>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('reporter')">
-                  ผู้แจ้ง
-                </button>
-              </th>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('status')">สถานะ</button>
-              </th>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('priority')">
-                  ความสำคัญ
-                </button>
-              </th>
+              <th>หัวข้อ</th>
+              <th>ผู้แจ้ง</th>
+              <th>สถานะ</th>
+              <th>ความสำคัญ</th>
               <th>ช่างที่รับ</th>
-              <th>
-                <button type="button" class="sortbtn" (click)="toggleSort('createdAt')">
-                  วันที่แจ้ง
-                </button>
-              </th>
+              <th>วันที่แจ้ง</th>
             </tr>
           </thead>
           <tbody>
-            @for (row of rows(); track row.request.id) {
+            @for (row of items(); track row.id) {
               <tr>
                 <td class="nowrap">{{ row.code }}</td>
                 <td>
                   <span class="thumb">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <rect x="3" y="3" width="18" height="18" rx="2" />
-                      <circle cx="8.8" cy="9.2" r="1.6" />
-                      <path d="m4 17 4.5-4.5 3 3L15 12l5 5" />
-                    </svg>
+                    @if (row.thumbnailUrl; as thumbnail) {
+                      <img [src]="thumbnail" [alt]="'รูปของ ' + row.title" loading="lazy" />
+                    } @else {
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.8" cy="9.2" r="1.6" />
+                        <path d="m4 17 4.5-4.5 3 3L15 12l5 5" />
+                      </svg>
+                    }
                   </span>
                 </td>
                 <td class="title">
-                  <a [routerLink]="['/road-repair/admin/requests', row.request.id]">{{
-                    row.request.title
-                  }}</a>
+                  <a [routerLink]="['/road-repair/admin/requests', row.id]">{{ row.title }}</a>
                 </td>
-                <td class="nowrap">{{ row.reporter }}</td>
-                <td><app-status-chip [status]="row.status" /></td>
-                <td><app-priority-badge [priority]="row.request.priority" /></td>
-                <td class="nowrap" [class.muted]="!row.request.technicianId">
-                  {{ row.technician }}
+                <td class="nowrap">{{ row.reporterName ?? '-' }}</td>
+                <td><app-status-chip [status]="row.displayStatus" /></td>
+                <td><app-priority-badge [priority]="row.priority" /></td>
+                <td class="nowrap" [class.muted]="!row.technicianId">
+                  {{ row.technicianName ?? 'ยังไม่มีผู้รับ' }}
                 </td>
-                <td class="nowrap">{{ row.reportedOn }}</td>
+                <td class="nowrap">{{ reportedOn(row.createdAt) }}</td>
               </tr>
             }
           </tbody>
@@ -120,14 +114,14 @@
 
       <footer class="pager">
         <span class="pager__info">
-          แสดง {{ rangeStart() }}–{{ rangeEnd() }} จาก {{ sorted().length }} รายการ
+          แสดง {{ rangeStart() }}–{{ rangeEnd() }} จาก {{ totalCount() }} รายการ
         </span>
         <div class="pager__pages">
           <button
             type="button"
             class="pager__btn"
-            [disabled]="safePage() === 1"
-            (click)="goToPage(safePage() - 1)"
+            [disabled]="page() === 1"
+            (click)="goToPage(page() - 1)"
             aria-label="หน้าก่อนหน้า"
           >
             ‹
@@ -136,7 +130,7 @@
             <button
               type="button"
               class="pager__btn"
-              [class.is-active]="p === safePage()"
+              [class.is-active]="p === page()"
               (click)="goToPage(p)"
             >
               {{ p }}
@@ -145,8 +139,8 @@
           <button
             type="button"
             class="pager__btn"
-            [disabled]="safePage() === pageCount()"
-            (click)="goToPage(safePage() + 1)"
+            [disabled]="page() === totalPages()"
+            (click)="goToPage(page() + 1)"
             aria-label="หน้าถัดไป"
           >
             ›
@@ -154,13 +148,21 @@
         </div>
       </footer>
     } @else {
-      <app-empty-state
-        icon="search"
-        title="ไม่พบคำร้องตามตัวกรอง"
-        message="ลองเปลี่ยนสถานะ ระดับความสำคัญ หรือขยายช่วงวันที่"
-        actionLabel="ล้างตัวกรอง"
-        (action)="clearFilters()"
-      />
+      @if (hasFilter()) {
+        <app-empty-state
+          icon="search"
+          title="ไม่พบคำร้องตามตัวกรอง"
+          message="ลองเปลี่ยนสถานะ ระดับความสำคัญ หรือขยายช่วงวันที่"
+          actionLabel="ล้างตัวกรอง"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="list"
+          title="ยังไม่มีคำร้องในระบบ"
+          message="เมื่อประชาชนแจ้งปัญหาถนน คำร้องจะมาแสดงที่นี่"
+        />
+      }
     }
   </section>
 </div>

@@ -8,3 +8,6 @@ export * from './interceptors/api.interceptor';
 
 export * from './requests/request.models';
 export * from './requests/request.service';
+
+export * from './users/user.models';
+export * from './users/user.service';

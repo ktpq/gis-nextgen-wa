@@ -24,24 +24,37 @@
     </button>
   </header>
 
-  <div class="tabs" role="tablist">
-    @for (tab of tabs(); track tab.role) {
-      <button
-        type="button"
-        class="tab"
-        role="tab"
-        [attr.aria-selected]="activeRole() === tab.role"
-        [class.is-on]="activeRole() === tab.role"
-        (click)="switchTab(tab.role)"
-      >
-        {{ tab.label }}
-        <span class="tab__count">{{ tab.count }}</span>
-      </button>
-    }
+  <div class="tabsrow">
+    <div class="tabs" role="tablist">
+      @for (tab of tabs(); track tab.role) {
+        <button
+          type="button"
+          class="tab"
+          role="tab"
+          [attr.aria-selected]="activeRole() === tab.role"
+          [class.is-on]="activeRole() === tab.role"
+          (click)="switchTab(tab.role)"
+        >
+          {{ tab.label }}
+          <span class="tab__count">{{ tab.count }}</span>
+        </button>
+      }
+    </div>
+
+    <label class="tabs__inactive">
+      <input type="checkbox" [checked]="includeInactive()" (change)="toggleInactive($event)" />
+      แสดงบัญชีที่ปิดการใช้งาน
+    </label>
   </div>
 
+  @if (errorMessage()) {
+    <p class="ua-error">{{ errorMessage() }}</p>
+  }
+
   <section class="rr-card table-wrap">
-    @if (visible().length) {
+    @if (isLoading()) {
+      <app-skeleton-list [count]="4" />
+    } @else if (visible().length) {
       <div class="scroll">
         <table class="rr-table">
           <thead>
@@ -59,22 +72,25 @@
           </thead>
           <tbody>
             @for (user of visible(); track user.id) {
-              <tr>
+              <tr [class.is-off]="!user.isActive">
                 <td>
                   <span class="person">
                     <span class="rr-avatar person__pic" [attr.data-role]="user.role">
                       {{ initial(user) }}
                     </span>
                     {{ user.name }}
+                    @if (!user.isActive) {
+                      <span class="offtag">ปิดใช้งาน</span>
+                    }
                   </span>
                 </td>
-                <td class="nowrap">{{ user.phone }}</td>
+                <td class="nowrap">{{ user.phone ?? '-' }}</td>
                 <td>{{ user.email }}</td>
 
                 @if (activeRole() === 'Technician') {
                   <td class="nowrap">
-                    <span class="jobs" [class.is-zero]="activeJobs(user.id) === 0">
-                      {{ activeJobs(user.id) }} งาน
+                    <span class="jobs" [class.is-zero]="user.activeJobs === 0">
+                      {{ user.activeJobs }} งาน
                     </span>
                   </td>
                 } @else {
@@ -90,14 +106,24 @@
                     >
                       แก้ไข
                     </button>
-                    <button
-                      type="button"
-                      class="rr-btn rr-btn--danger rr-btn--sm"
-                      [disabled]="user.role === 'Technician' && activeJobs(user.id) > 0"
-                      (click)="askDelete(user)"
-                    >
-                      ลบ
-                    </button>
+                    @if (user.isActive) {
+                      <button
+                        type="button"
+                        class="rr-btn rr-btn--danger rr-btn--sm"
+                        [disabled]="user.role === 'Technician' && user.activeJobs > 0"
+                        (click)="askToggleActive(user)"
+                      >
+                        ปิดการใช้งาน
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="rr-btn rr-btn--secondary rr-btn--sm"
+                        (click)="askToggleActive(user)"
+                      >
+                        เปิดการใช้งาน
+                      </button>
+                    }
                   </span>
                 </td>
               </tr>
@@ -207,36 +233,59 @@
         </div>
       }
 
+      @if (formError()) {
+        <p class="ua-error">{{ formError() }}</p>
+      }
+
       <footer class="modal__foot">
         <button type="button" class="rr-btn rr-btn--secondary" (click)="closeModal()">
           ยกเลิก
         </button>
-        <button type="submit" class="rr-btn rr-btn--primary">
-          {{ isEditing() ? 'บันทึกการแก้ไข' : 'เพิ่มบัญชี' }}
+        <button type="submit" class="rr-btn rr-btn--primary" [disabled]="isSaving()">
+          @if (isSaving()) {
+            กำลังบันทึก…
+          } @else {
+            {{ isEditing() ? 'บันทึกการแก้ไข' : 'เพิ่มบัญชี' }}
+          }
         </button>
       </footer>
     </form>
   </div>
 }
 
-<!-- ── ยืนยันการลบ ────────────────────────────── -->
-@if (deletingUser(); as target) {
-  <div class="mask" (click)="cancelDelete()"></div>
+<!-- ── ยืนยันปิด/เปิดการใช้งาน ────────────────── -->
+@if (togglingUser(); as target) {
+  <div class="mask" (click)="cancelToggle()"></div>
   <div class="modal modal--sm" role="alertdialog" aria-modal="true">
     <header class="modal__head">
-      <h2>ยืนยันการลบบัญชี</h2>
+      <h2>{{ target.isActive ? 'ยืนยันการปิดการใช้งาน' : 'ยืนยันการเปิดการใช้งาน' }}</h2>
     </header>
     <div class="modal__body">
       <p class="confirm">
-        ต้องการลบบัญชีของ <strong>{{ target.name }}</strong> ({{ roleLabel[target.role] }})
-        ใช่หรือไม่ การลบจะทำให้บัญชีนี้เข้าสู่ระบบไม่ได้อีก
+        @if (target.isActive) {
+          ต้องการปิดการใช้งานบัญชีของ <strong>{{ target.name }}</strong>
+          ({{ roleLabel[target.role] }}) ใช่หรือไม่ บัญชีนี้จะเข้าสู่ระบบไม่ได้
+          แต่ประวัติงานที่เคยทำไว้ยังอยู่ครบ และเปิดกลับได้ภายหลัง
+        } @else {
+          ต้องการเปิดการใช้งานบัญชีของ <strong>{{ target.name }}</strong>
+          ({{ roleLabel[target.role] }}) ใช่หรือไม่ บัญชีนี้จะกลับมาเข้าสู่ระบบได้อีกครั้ง
+        }
       </p>
       <footer class="modal__foot">
-        <button type="button" class="rr-btn rr-btn--secondary" (click)="cancelDelete()">
+        <button type="button" class="rr-btn rr-btn--secondary" (click)="cancelToggle()">
           ยกเลิก
         </button>
-        <button type="button" class="rr-btn rr-btn--danger" (click)="confirmDelete()">
-          ลบบัญชี
+        <button
+          type="button"
+          [class]="target.isActive ? 'rr-btn rr-btn--danger' : 'rr-btn rr-btn--primary'"
+          [disabled]="isToggling()"
+          (click)="confirmToggleActive()"
+        >
+          @if (isToggling()) {
+            กำลังบันทึก…
+          } @else {
+            {{ target.isActive ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน' }}
+          }
         </button>
       </footer>
     </div>

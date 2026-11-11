@@ -60,7 +60,9 @@
           <path d="M9 16h4" />
         </svg>
         คำร้องทั้งหมด
-        <span class="side__badge">{{ pendingCount }}</span>
+        @if (pendingCount() > 0) {
+          <span class="side__badge">{{ pendingCount() }}</span>
+        }
       </a>
 
       <a class="side__link" routerLink="/road-repair/admin/users" routerLinkActive="is-active">

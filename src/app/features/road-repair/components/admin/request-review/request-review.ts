@@ -1,21 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
 import {
-  CURRENT_ADMIN_ID,
-  MOCK_REQUESTS,
-  MOCK_STATUS_HISTORY,
-  PRIORITY_LABEL,
   Priority,
-  StatusHistory,
-  displayStatus,
-  findUser,
-  imagesOf,
-  requestCode,
-  thaiDateTime,
-  timelineSteps,
-} from '../../../mock-data';
-import { MapPlaceholder } from '../../shared/map-placeholder/map-placeholder';
+  RequestDetail,
+  RequestService,
+} from '../../../../../core';
+import { PRIORITY_LABEL, TimelineStep, thaiDateTime } from '../../../mock-data';
+import { buildTimelineSteps } from '../../../request-timeline';
 import { PriorityBadge } from '../../shared/priority-badge/priority-badge';
+import { RequestMap } from '../../shared/request-map/request-map';
 import { StatusChip } from '../../shared/status-chip/status-chip';
 import { TimelineItem } from '../../shared/timeline-item/timeline-item';
 
@@ -29,13 +23,16 @@ const PRIORITY_HINT: Record<Priority, string> = {
 
 @Component({
   selector: 'app-request-review',
-  imports: [RouterLink, StatusChip, PriorityBadge, MapPlaceholder, TimelineItem],
+  imports: [RouterLink, StatusChip, PriorityBadge, RequestMap, TimelineItem],
   templateUrl: './request-review.html',
   styleUrl: './request-review.scss',
 })
 export class RequestReview {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private requestService = inject(RequestService);
+
+  private readonly requestId = Number(this.route.snapshot.paramMap.get('id'));
 
   readonly options = (['Low', 'Medium', 'High', 'Critical'] as Priority[]).map((key) => ({
     key,
@@ -43,28 +40,12 @@ export class RequestReview {
     hint: PRIORITY_HINT[key],
   }));
 
-  private extraHistory = signal<StatusHistory[]>([]);
-
-  request = signal(
-    MOCK_REQUESTS.find((r) => r.id === Number(this.route.snapshot.paramMap.get('id'))) ?? null,
-  );
+  request = signal<RequestDetail | null>(null);
+  isLoading = signal(true);
 
   picked = signal<Priority | null>(null);
   saving = signal(false);
-
-  history = computed(() => [...MOCK_STATUS_HISTORY, ...this.extraHistory()]);
-
-  code = computed(() => {
-    const r = this.request();
-    return r ? requestCode(r) : '';
-  });
-
-  status = computed(() => {
-    const r = this.request();
-    return r ? displayStatus(r, this.history()) : null;
-  });
-
-  reporter = computed(() => findUser(this.request()?.userId ?? null));
+  errorMessage = signal('');
 
   reportedAt = computed(() => {
     const r = this.request();
@@ -76,63 +57,78 @@ export class RequestReview {
     return r ? `${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}` : '';
   });
 
-  photos = computed(() => {
-    const r = this.request();
-    return r ? imagesOf(r.id, 'before') : [];
-  });
-
-  pins = computed(() => {
-    const r = this.request();
-    return r
-      ? [{ id: r.id, latitude: r.latitude, longitude: r.longitude, priority: r.priority }]
-      : [];
-  });
+  /** รูปก่อนซ่อมที่ผู้แจ้งแนบมา */
+  photos = computed(() => this.request()?.images.filter((i) => i.stage === 'before') ?? []);
 
   /** กล่องตั้งความสำคัญจะโชว์เฉพาะคำร้องที่ยังรอตรวจสอบ */
-  needsReview = computed(() => this.request()?.status === 'Submitted');
+  needsReview = computed(() => this.request()?.displayStatus === 'submitted');
 
   reviewedNote = computed(() => {
     const r = this.request();
     if (!r) return '';
-    if (r.status === 'Cancelled') return 'คำร้องนี้ถูกผู้แจ้งยกเลิกไปแล้ว';
+    if (r.displayStatus === 'cancelled') return 'คำร้องนี้ถูกยกเลิกไปแล้ว';
 
-    const row = this.history().find((h) => h.requestId === r.id && h.status === 'InProgress');
+    // แถว InProgress แถวแรกที่แอดมินเป็นคนเปลี่ยน = ตอนที่อนุมัติ
+    const row = r.history.find((h) => h.status === 'InProgress' && h.changedByRole === 'Admin');
     if (!row) return 'คำร้องนี้ผ่านขั้นตอนตรวจสอบไปแล้ว';
 
-    const admin = findUser(row.changedBy);
-    return `ตรวจสอบแล้วโดย ${admin?.name ?? 'เจ้าหน้าที่'} เมื่อ ${thaiDateTime(row.changedAt)}`;
+    return `ตรวจสอบแล้วโดย ${row.changedByName ?? 'เจ้าหน้าที่'} เมื่อ ${thaiDateTime(row.changedAt)}`;
   });
 
-  steps = computed(() => {
+  steps = computed<TimelineStep[]>(() => {
     const r = this.request();
-    return r ? timelineSteps(r, this.history()) : [];
+    return r ? buildTimelineSteps(r) : [];
   });
+
+  constructor() {
+    this.load();
+  }
 
   pick(priority: Priority) {
     this.picked.set(priority);
   }
 
   approve() {
-    const r = this.request();
     const priority = this.picked();
-    if (!r || !priority || r.status !== 'Submitted') return;
+    if (!priority || this.saving()) return;
 
     this.saving.set(true);
+    this.errorMessage.set('');
 
-    // อนุมัติ = ตั้ง priority แล้วปล่อยเข้าคิว (technicianId ยังเป็น null)
-    this.request.set({ ...r, status: 'InProgress', priority });
-    this.extraHistory.update((rows) => [
-      ...rows,
-      {
-        historyId: Date.now(),
-        requestId: r.id,
-        status: 'InProgress',
-        changedBy: CURRENT_ADMIN_ID,
-        changedAt: new Date().toISOString().slice(0, 19),
-        comment: `ตรวจสอบแล้ว กำหนดความสำคัญ “${PRIORITY_LABEL[priority]}” และปล่อยงานเข้าคิวช่าง`,
+    this.requestService.approve(this.requestId, { priority }).subscribe({
+      next: () => {
+        this.router.navigateByUrl('/road-repair/admin/requests');
       },
-    ]);
+      error: (err) => {
+        this.saving.set(false);
 
-    setTimeout(() => this.router.navigateByUrl('/road-repair/admin/requests'), 1200);
+        // 409 = มีแอดมินอีกคนอนุมัติไปแล้วระหว่างที่เราเปิดหน้านี้ค้างไว้
+        // โหลดข้อมูลใหม่เพื่อให้หน้าจอตรงกับความจริง แทนที่จะปล่อยให้กดซ้ำไปเรื่อย ๆ
+        if (err?.status === 409) {
+          this.errorMessage.set(err?.error?.message ?? 'คำร้องนี้ผ่านการตรวจสอบไปแล้ว');
+          this.load();
+          return;
+        }
+
+        this.errorMessage.set(err?.error?.message ?? 'อนุมัติคำร้องไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      },
+    });
+  }
+
+  private load() {
+    this.isLoading.set(true);
+
+    this.requestService.getById(this.requestId).subscribe({
+      next: (detail) => {
+        this.request.set(detail);
+        this.isLoading.set(false);
+      },
+
+      // API ตอบ 404 ทั้งกรณีไม่มีคำร้องใบนี้จริง และกรณีเข้าถึงไม่ได้
+      error: () => {
+        this.request.set(null);
+        this.isLoading.set(false);
+      },
+    });
   }
 }

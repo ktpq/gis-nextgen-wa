@@ -174,6 +174,18 @@ export interface CreateRequestResult {
 }
 
 /**
+ * สิ่งที่แอดมินส่งไปตอนอนุมัติคำร้อง
+ *
+ * ไม่มีฟิลด์สถานะปลายทาง เพราะการอนุมัติมีความหมายเดียวคือ
+ * Submitted -> InProgress (ปล่อยเข้าคิวช่าง) เสมอ
+ */
+export interface ApproveRequestInput {
+  priority: Priority;
+  /** ไม่ส่งมา backend จะประกอบข้อความมาตรฐานให้เอง */
+  comment?: string;
+}
+
+/**
  * ประกอบรหัสคำร้อง เช่น 'RR-69-0142'
  *
  * สูตรเดียวกับที่ SP ใช้ (พ.ศ. 2 หลักท้าย + id เติมศูนย์ให้ครบ 4 หลัก)

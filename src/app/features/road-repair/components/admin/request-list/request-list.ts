@@ -1,25 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import {
-  DisplayStatus,
-  MOCK_REQUESTS,
-  PRIORITY_LABEL,
-  PRIORITY_RANK,
-  Priority,
-  RepairRequest,
-  STATUS_LABEL,
-  displayStatus,
-  requestCode,
-  thaiDateShort,
-  userName,
-} from '../../../mock-data';
+
+import { DisplayStatus, Priority, RequestListResult, RequestService } from '../../../../../core';
+import { PRIORITY_LABEL, STATUS_LABEL, thaiDateShort } from '../../../mock-data';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { PriorityBadge } from '../../shared/priority-badge/priority-badge';
+import { SkeletonList } from '../../shared/skeleton-list/skeleton-list';
 import { StatusChip } from '../../shared/status-chip/status-chip';
-
-type SortKey = 'code' | 'title' | 'reporter' | 'status' | 'priority' | 'createdAt';
 
 const STATUS_ORDER: DisplayStatus[] = [
   'submitted',
@@ -33,26 +21,16 @@ const STATUS_ORDER: DisplayStatus[] = [
 const PRIORITY_OPTIONS: Priority[] = ['Low', 'Medium', 'High', 'Critical'];
 const PAGE_SIZE = 10;
 
-/** แถวที่คำนวณค่าที่ต้องใช้ในตารางไว้ล่วงหน้า เพื่อไม่ต้องเรียกฟังก์ชันซ้ำใน template */
-interface Row {
-  request: RepairRequest;
-  code: string;
-  status: DisplayStatus;
-  reporter: string;
-  technician: string;
-  reportedOn: string;
-}
-
 @Component({
   selector: 'app-request-list',
-  imports: [ReactiveFormsModule, RouterLink, StatusChip, PriorityBadge, EmptyState],
+  imports: [ReactiveFormsModule, RouterLink, StatusChip, PriorityBadge, EmptyState, SkeletonList],
   templateUrl: './request-list.html',
   styleUrl: './request-list.scss',
 })
 export class RequestList {
   private fb = inject(FormBuilder);
+  private requestService = inject(RequestService);
 
-  readonly pageSize = PAGE_SIZE;
   readonly statusOptions = STATUS_ORDER.map((key) => ({ key, label: STATUS_LABEL[key] }));
   readonly priorityOptions = PRIORITY_OPTIONS.map((key) => ({ key, label: PRIORITY_LABEL[key] }));
 
@@ -63,103 +41,99 @@ export class RequestList {
     to: '',
   });
 
-  /** valueChanges -> signal เพราะ control.value ไม่ทำให้ computed คำนวณใหม่ */
-  private filters = toSignal(this.filterForm.valueChanges, {
-    initialValue: this.filterForm.getRawValue(),
-  });
-
-  sortKey = signal<SortKey>('createdAt');
-  sortDir = signal<'asc' | 'desc'>('desc');
   page = signal(1);
 
-  private all = signal<Row[]>(
-    MOCK_REQUESTS.map((request) => ({
-      request,
-      code: requestCode(request),
-      status: displayStatus(request),
-      reporter: userName(request.userId, '-'),
-      technician: userName(request.technicianId),
-      reportedOn: thaiDateShort(request.createdAt),
-    })),
-  );
+  result = signal<RequestListResult | null>(null);
+  isLoading = signal(false);
+  errorMessage = signal('');
 
-  filtered = computed(() => {
-    const f = this.filters();
+  /** จำนวนคำร้องที่ยังรอตรวจสอบทั้งระบบ — ไม่ขึ้นกับตัวกรองที่เลือกอยู่ */
+  pendingCount = signal(0);
 
-    return this.all().filter((row) => {
-      if (f.status !== 'all' && row.status !== f.status) return false;
-      if (f.priority !== 'all' && row.request.priority !== f.priority) return false;
+  items = computed(() => this.result()?.items ?? []);
+  totalCount = computed(() => this.result()?.totalCount ?? 0);
+  totalPages = computed(() => this.result()?.totalPages ?? 0);
 
-      const day = row.request.createdAt.slice(0, 10);
-      if (f.from && day < f.from) return false;
-      if (f.to && day > f.to) return false;
+  /** เลขหน้าทั้งหมดสำหรับปุ่มแบ่งหน้า */
+  pages = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
 
-      return true;
-    });
+  rangeStart = computed(() => (this.totalCount() ? (this.page() - 1) * PAGE_SIZE + 1 : 0));
+  rangeEnd = computed(() => Math.min(this.rangeStart() + this.items().length - 1, this.totalCount()));
+
+  /** ยังไม่เคยมีคำร้องเลย (ต่างจาก "กรองแล้วไม่เจอ") */
+  hasFilter = computed(() => {
+    const f = this.filterForm.getRawValue();
+    return f.status !== 'all' || f.priority !== 'all' || !!f.from || !!f.to;
   });
 
-  sorted = computed(() => {
-    const key = this.sortKey();
-    const dir = this.sortDir() === 'asc' ? 1 : -1;
-
-    return [...this.filtered()].sort((a, b) => dir * compareRows(a, b, key));
-  });
-
-  pageCount = computed(() => Math.max(1, Math.ceil(this.sorted().length / PAGE_SIZE)));
-  safePage = computed(() => Math.min(this.page(), this.pageCount()));
-  pages = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i + 1));
-
-  rows = computed(() => {
-    const start = (this.safePage() - 1) * PAGE_SIZE;
-    return this.sorted().slice(start, start + PAGE_SIZE);
-  });
-
-  rangeStart = computed(() => (this.sorted().length ? (this.safePage() - 1) * PAGE_SIZE + 1 : 0));
-  rangeEnd = computed(() => Math.min(this.safePage() * PAGE_SIZE, this.sorted().length));
-  pendingCount = computed(() => this.all().filter((r) => r.status === 'submitted').length);
-
-  toggleSort(key: SortKey) {
-    if (this.sortKey() === key) {
-      this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
-    } else {
-      this.sortKey.set(key);
-      this.sortDir.set('asc');
-    }
-    this.page.set(1);
+  constructor() {
+    this.load();
+    this.loadPendingCount();
   }
 
-  goToPage(page: number) {
-    this.page.set(page);
+  reportedOn(iso: string): string {
+    return thaiDateShort(iso);
   }
 
   /** ตัวกรองเปลี่ยนเมื่อไหร่ก็กลับไปหน้าแรกเสมอ */
   onFilterChanged() {
     this.page.set(1);
+    this.load();
   }
 
   clearFilters() {
     this.filterForm.reset({ status: 'all', priority: 'all', from: '', to: '' });
     this.page.set(1);
+    this.load();
   }
-}
 
-function compareRows(a: Row, b: Row, key: SortKey): number {
-  switch (key) {
-    case 'code':
-      return a.request.id - b.request.id;
-    case 'title':
-      return a.request.title.localeCompare(b.request.title, 'th');
-    case 'reporter':
-      return a.reporter.localeCompare(b.reporter, 'th');
-    case 'status':
-      return STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
-    case 'priority':
-      return rankOf(a.request.priority) - rankOf(b.request.priority);
-    default:
-      return a.request.createdAt.localeCompare(b.request.createdAt);
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages() || page === this.page()) return;
+
+    this.page.set(page);
+    this.load();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-}
 
-function rankOf(priority: Priority | null): number {
-  return priority ? PRIORITY_RANK[priority] : 0;
+  load() {
+    const f = this.filterForm.getRawValue();
+
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    this.requestService
+      .list({
+        // ค่า 'all' กับช่องวันที่ว่าง แปลว่า "ไม่กรอง" จึงต้องเป็น undefined
+        // ถ้าส่ง 'all' ไปตรง ๆ regex ฝั่ง backend จะตีกลับเป็น 400
+        status: f.status === 'all' ? undefined : f.status,
+        priority: f.priority === 'all' ? undefined : (f.priority as Priority),
+        from: f.from || undefined,
+        to: f.to || undefined,
+        page: this.page(),
+        pageSize: PAGE_SIZE,
+      })
+      .subscribe({
+        next: (result) => {
+          this.result.set(result);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          this.errorMessage.set(err?.error?.message ?? 'โหลดรายการคำร้องไม่สำเร็จ');
+        },
+      });
+  }
+
+  /**
+   * นับคำร้องที่รอตรวจสอบด้วยการยิงแยกอีกครั้ง
+   *
+   * ขอมาแค่แถวเดียว (pageSize: 1) เพราะสนใจแต่เลข totalCount
+   * ถูกกว่าการดึงทุกแถวมานับเองฝั่งเบราว์เซอร์มาก
+   */
+  private loadPendingCount() {
+    this.requestService.list({ status: 'submitted', pageSize: 1 }).subscribe({
+      next: (result) => this.pendingCount.set(result.totalCount),
+      error: () => this.pendingCount.set(0),
+    });
+  }
 }

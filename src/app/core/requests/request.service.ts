@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  ApproveRequestInput,
   CreateRequestInput,
   CreateRequestResult,
   RequestDetail,
@@ -44,6 +45,16 @@ export class RequestService {
   /** คำร้องใบเดียวพร้อมรูปและประวัติ — ไม่ใช่ของเราจะได้ 404 */
   getById(id: number): Observable<RequestDetail> {
     return this.http.get<RequestDetail>(`/request/${id}`);
+  }
+
+  /**
+   * แอดมินตั้งระดับความสำคัญแล้วปล่อยงานเข้าคิวช่าง
+   *
+   * ตอบกลับเป็นคำร้องตัวเต็มที่อัปเดตแล้ว หน้าจอจึงไม่ต้องยิง getById ซ้ำ
+   * ตอบ 409 ถ้ามีแอดมินอีกคนอนุมัติไปก่อนแล้ว
+   */
+  approve(id: number, input: ApproveRequestInput): Observable<RequestDetail> {
+    return this.http.post<RequestDetail>(`/request/${id}/approve`, input);
   }
 
   /** สร้างคำร้องใหม่พร้อมแนบรูป */

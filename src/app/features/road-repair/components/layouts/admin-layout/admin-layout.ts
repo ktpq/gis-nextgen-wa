@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { AuthService, LOGIN_URL } from '../../../../../core';
-import { MOCK_REQUESTS, thaiDateFull } from '../../../mock-data';
+import { AuthService, LOGIN_URL, RequestService } from '../../../../../core';
+import { thaiDateFull } from '../../../mock-data';
 
 @Component({
   selector: 'app-admin-layout',
@@ -13,6 +13,7 @@ import { MOCK_REQUESTS, thaiDateFull } from '../../../mock-data';
 export class AdminLayout {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private requestService = inject(RequestService);
 
   readonly user = this.auth.currentUser;
   readonly initial = computed(() => this.user()?.name.charAt(0) ?? '?');
@@ -20,9 +21,23 @@ export class AdminLayout {
 
   /**
    * จำนวนคำร้องที่รอแอดมินตรวจสอบ — ใช้เป็น badge ข้างเมนู
-   * ยังนับจาก mock อยู่ จะย้ายมาใช้ API พร้อมกับหน้ารายการคำร้องในรอบถัดไป
+   *
+   * ขอจาก API มาแค่แถวเดียว (pageSize: 1) เพราะสนใจแต่เลข totalCount
+   * ไม่ต้องโหลดคำร้องทั้งระบบมานับเองที่เบราว์เซอร์
+   *
+   * ตัวเลขนี้อัปเดตตอนเข้าหน้าแอดมินเท่านั้น ไม่ได้ตามเรียลไทม์
+   * พออนุมัติคำร้องแล้วหน้าจะถูกสร้างใหม่ ตัวเลขจึงลดลงเองโดยไม่ต้องทำอะไรเพิ่ม
    */
-  readonly pendingCount = MOCK_REQUESTS.filter((r) => r.status === 'Submitted').length;
+  readonly pendingCount = signal(0);
+
+  constructor() {
+    this.requestService.list({ status: 'submitted', pageSize: 1 }).subscribe({
+      next: (result) => this.pendingCount.set(result.totalCount),
+
+      // นับไม่ได้ก็ไม่ควรทำให้ทั้งหน้าพัง แค่ไม่โชว์ตัวเลข
+      error: () => this.pendingCount.set(0),
+    });
+  }
 
   /**
    * ออกจากระบบจริง ไม่ใช่แค่เปลี่ยนหน้า
