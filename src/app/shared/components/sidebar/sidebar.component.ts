@@ -1,10 +1,24 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideDroplets, LucideList, LucideMap, LucideMenu } from '@lucide/angular';
+import {
+  LucideDroplets,
+  LucideList,
+  LucideMap,
+  LucideMenu,
+  LucideLayoutDashboard,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, LucideDroplets, LucideList, LucideMap, LucideMenu],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    LucideDroplets,
+    LucideList,
+    LucideMap,
+    LucideMenu,
+    LucideLayoutDashboard,
+  ],
   templateUrl: './sidebar.component.html',
   host: { class: 'block' },
 })

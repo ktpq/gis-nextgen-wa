@@ -7,7 +7,14 @@ export const routes: Routes = [
     path: '',
     component: MainLayoutComponent,
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'water-reports' },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/overview/overview.component').then(
+            (module) => module.OverviewComponent,
+          ),
+      },
       {
         path: 'water-reports/new',
         loadComponent: () =>

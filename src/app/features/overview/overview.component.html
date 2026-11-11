@@ -1,0 +1,165 @@
+<section
+  aria-labelledby="overview-title"
+  class="mx-auto max-w-360 px-4 py-7 sm:px-8 lg:px-10 lg:py-10"
+>
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-2 text-sm font-medium text-brand-ocean">Water Report</p>
+      <h1 id="overview-title" class="text-3xl font-semibold tracking-tight text-brand-primary">
+        ภาพรวมปัญหาน้ำ
+      </h1>
+      <p class="mt-3 text-sm text-slate-500">สรุปรายงานทั้งหมดทั่วประเทศและติดตามรายงานล่าสุด</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        (click)="loadReports()"
+        [disabled]="isLoading()"
+        class="button-secondary"
+      >
+        <svg
+          lucideRefreshCw
+          class="size-4"
+          [class.animate-spin]="isLoading()"
+          aria-hidden="true"
+        ></svg
+        >โหลดข้อมูลใหม่
+      </button>
+      <a routerLink="/water-reports/new" class="button-primary"
+        ><svg lucidePlus class="size-4" aria-hidden="true"></svg>เพิ่มรายงาน</a
+      >
+    </div>
+  </div>
+  @if (isLoading()) {
+    <p role="status" class="mb-4 text-sm text-slate-500">กำลังโหลดข้อมูลภาพรวม...</p>
+  }
+  @if (error()) {
+    <div
+      role="alert"
+      class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+    >
+      <p>{{ error() }}</p>
+      @if (hasLoaded()) {
+        <p class="mt-1">ข้อมูลที่แสดงเป็นข้อมูลจากการโหลดครั้งก่อน</p>
+      }
+      <button
+        type="button"
+        (click)="loadReports()"
+        [disabled]="isLoading()"
+        class="mt-2 underline underline-offset-4"
+      >
+        ลองอีกครั้ง
+      </button>
+    </div>
+  }
+  <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="สรุปรายงานทั้งหมด">
+    @for (kpi of kpis(); track kpi.label) {
+      <div class="rounded-xl border border-app-border bg-white p-5">
+        <p class="text-sm text-slate-500">{{ kpi.label }}</p>
+        <p class="mt-3 text-3xl font-semibold tabular-nums text-brand-primary">
+          {{ hasLoaded() ? kpi.count : '—' }}
+        </p>
+      </div>
+    }
+  </div>
+  @if (hasLoaded() && !reports().length) {
+    <p role="status" class="mb-4 text-sm text-slate-500">
+      ยังไม่มีรายงานในระบบ เริ่มต้นได้จากปุ่มเพิ่มรายงาน
+    </p>
+  }
+  @if (invalidLocationCount()) {
+    <p role="alert" class="mb-4 text-sm text-amber-800">
+      มี {{ invalidLocationCount() }} รายงานที่พิกัดไม่ถูกต้อง จึงไม่แสดงจุดบนแผนที่
+    </p>
+  }
+  <app-report-map [reports]="reports()" />
+  <div
+    class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm"
+    aria-label="คำอธิบายสีประเภทปัญหา"
+  >
+    <span class="font-medium text-brand-primary">ประเภทปัญหา</span>
+    @for (category of categories; track category.label) {
+      <span class="inline-flex items-center gap-2 text-slate-600"
+        ><span
+          class="size-3 rounded-full"
+          [style.backgroundColor]="category.color"
+          aria-hidden="true"
+        ></span
+        >{{ category.label }}</span
+      >
+    }
+  </div>
+  <div class="mt-8 grid gap-6 xl:grid-cols-[2fr_1fr]">
+    <div class="min-w-0 rounded-2xl border border-app-border bg-white p-5 sm:p-6">
+      <div class="mb-5 flex items-center justify-between gap-3">
+        <h2 class="font-semibold text-brand-primary">รายงานล่าสุด</h2>
+        <a routerLink="/water-reports" class="text-sm text-brand-ocean underline underline-offset-4"
+          >ดูรายงานทั้งหมด</a
+        >
+      </div>
+      @if (hasLoaded()) {
+        <ul class="divide-y divide-app-border">
+          @for (report of recentReports(); track report.reportId) {
+            <li class="py-4 first:pt-0">
+              <a
+                routerLink="/map"
+                [queryParams]="{ reportId: report.reportId }"
+                class="font-medium text-brand-ocean hover:underline"
+                >{{ report.title }}</a
+              >
+              <p class="mt-2 text-sm text-slate-500">
+                {{ report.provinceName }} · {{ statusLabel(report.status) }}
+              </p>
+              <p class="mt-1 text-xs text-slate-500">
+                {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700' }} (เวลาไทย)
+              </p>
+            </li>
+          } @empty {
+            <li class="text-sm text-slate-500">ยังไม่มีรายงานล่าสุด</li>
+          }
+        </ul>
+      }
+    </div>
+    <div class="rounded-2xl border border-app-border bg-white p-5 sm:p-6">
+      <h2 class="mb-5 font-semibold text-brand-primary">สรุปรายจังหวัด</h2>
+      <label for="overview-province" class="field-label">จังหวัด</label>
+      <select
+        id="overview-province"
+        class="field-control"
+        [ngModel]="provinceId()"
+        (ngModelChange)="provinceId.set($event)"
+      >
+        @for (province of provinces; track province.id) {
+          <option [ngValue]="province.id">{{ province.name }}</option>
+        }
+      </select>
+      @if (hasLoaded()) {
+        <p class="my-5 font-medium text-brand-primary">
+          ทั้งหมด {{ provinceSummary().total }} รายงาน
+        </p>
+        <dl class="space-y-2 text-sm text-slate-600">
+          @for (item of provinceSummary().categories; track item.label) {
+            <div class="flex justify-between gap-4">
+              <dt>{{ item.label }}</dt>
+              <dd class="tabular-nums">{{ item.count }}</dd>
+            </div>
+          }
+        </dl>
+        <dl class="mt-4 space-y-2 border-t border-app-border pt-4 text-sm text-slate-600">
+          @for (item of provinceSummary().statuses; track item.label) {
+            <div class="flex justify-between gap-4">
+              <dt>{{ item.label }}</dt>
+              <dd class="tabular-nums">{{ item.count }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      <a
+        routerLink="/water-reports"
+        [queryParams]="{ provinceId: provinceId() }"
+        class="mt-6 inline-block text-sm font-medium text-brand-ocean underline underline-offset-4"
+        >ดูรายงานของจังหวัดนี้</a
+      >
+    </div>
+  </div>
+</section>
