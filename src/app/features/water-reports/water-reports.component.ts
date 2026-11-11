@@ -1,0 +1,131 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { LucideRefreshCw, LucideSearch, LucideSlidersHorizontal } from '@lucide/angular';
+import { timeout } from 'rxjs';
+import { WaterReportsService } from '../../services/water-reports.service';
+import { WaterReport } from '../../types/water-report';
+import {
+  REPORT_CATEGORIES,
+  REPORT_STATUSES,
+  PROVINCES,
+} from '../../shared/constants/water-report-reference';
+
+@Component({
+  selector: 'app-water-reports',
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    LucideRefreshCw,
+    LucideSearch,
+    LucideSlidersHorizontal,
+  ],
+  templateUrl: './water-reports.component.html',
+})
+export class WaterReportsComponent implements OnInit {
+  private readonly reportsService = inject(WaterReportsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+
+  // ข้อมูลและสถานะการโหลด
+  readonly reports = signal<WaterReport[]>([]);
+  readonly isLoading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly hasLoaded = signal(false);
+  readonly provinces = PROVINCES;
+  readonly categories = REPORT_CATEGORIES;
+  readonly statuses = REPORT_STATUSES;
+
+  // ค่าที่ผู้ใช้เลือกในตัวกรอง
+  readonly search = signal('');
+  readonly province = signal('');
+  readonly category = signal('');
+  readonly status = signal('');
+  readonly sort = signal('newest');
+  readonly hasFilters = computed(() =>
+    Boolean(this.search().trim() || this.province() || this.category() || this.status()),
+  );
+
+  readonly filteredReports = computed(() => {
+    const searchTerm = this.search().trim().toLocaleLowerCase('th');
+    const selectedProvince = this.province();
+    const selectedCategory = this.category();
+    const selectedStatus = this.status();
+    const sortOldestFirst = this.sort() === 'oldest';
+
+    const matchingReports = this.reports().filter((report) => {
+      const title = report.title.toLocaleLowerCase('th');
+
+      if (searchTerm && !title.includes(searchTerm)) return false;
+      if (selectedProvince && String(report.provinceId) !== selectedProvince) return false;
+      if (selectedCategory && String(report.categoryId) !== selectedCategory) return false;
+      if (selectedStatus && report.status !== selectedStatus) return false;
+
+      return true;
+    });
+
+    return matchingReports.sort((firstReport, secondReport) => {
+      const firstCreatedAt = Date.parse(firstReport.createdAt);
+      const secondCreatedAt = Date.parse(secondReport.createdAt);
+
+      if (sortOldestFirst) return firstCreatedAt - secondCreatedAt;
+      return secondCreatedAt - firstCreatedAt;
+    });
+  });
+
+  ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.province.set(params.get('provinceId') ?? '');
+    });
+
+    this.loadReports();
+  }
+
+  loadReports(): void {
+    if (this.isLoading()) return;
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    this.reportsService
+      .getWaterReports()
+      .pipe(timeout(15_000), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (reports) => {
+          const reportsWithTimezone = reports.map((report) => this.normalizeCreatedAt(report));
+          this.reports.set(reportsWithTimezone);
+          this.hasLoaded.set(true);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.error.set('ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง');
+          this.isLoading.set(false);
+        },
+      });
+  }
+
+  clearFilters(): void {
+    this.search.set('');
+    this.province.set('');
+    this.category.set('');
+    this.status.set('');
+  }
+
+  categoryLabel(id: number, fallback: string): string {
+    return this.categories.find((category) => category.id === id)?.label ?? fallback;
+  }
+
+  statusLabel(value: string): string {
+    return this.statuses.find((status) => status.value === value)?.label ?? value;
+  }
+
+  private normalizeCreatedAt(report: WaterReport): WaterReport {
+    const hasTimezone = /(?:z|[+-]\d{2}:\d{2})$/i.test(report.createdAt);
+    if (hasTimezone) return report;
+
+    // Backend เก็บเวลาสร้างเป็น UTC แต่ response ปัจจุบันยังไม่ใส่ timezone
+    return { ...report, createdAt: `${report.createdAt}Z` };
+  }
+}

@@ -1,0 +1,15 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../core/config/api-url.token';
+import { WaterReport } from '../types/water-report';
+
+@Injectable({ providedIn: 'root' })
+export class WaterReportsService {
+  private readonly http = inject(HttpClient);
+  private readonly API_URL = `${inject(API_BASE_URL)}/water-reports`;
+
+  getWaterReports(): Observable<WaterReport[]> {
+    return this.http.get<WaterReport[]>(this.API_URL);
+  }
+}

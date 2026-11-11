@@ -1,0 +1,50 @@
+<header class="flex items-center justify-between border-b border-app-border px-4 py-4 md:hidden">
+  <a routerLink="/water-reports" class="flex items-center gap-2 font-semibold text-brand-primary">
+    <svg lucideDroplets class="size-6 text-brand-ocean" aria-hidden="true"></svg> Water Report
+  </a>
+  <button
+    type="button"
+    class="button-secondary"
+    aria-label="เมนูนำทาง"
+    aria-controls="main-navigation"
+    [attr.aria-expanded]="isMenuOpen()"
+    (click)="isMenuOpen.set(!isMenuOpen())"
+  >
+    <svg lucideMenu class="size-5" aria-hidden="true"></svg>
+  </button>
+</header>
+<aside
+  class="border-b border-app-border bg-white md:fixed md:inset-y-0 md:left-0 md:z-20 md:w-60 md:border-r md:border-b-0"
+>
+  <a
+    routerLink="/water-reports"
+    class="hidden items-center gap-3 px-7 py-8 text-lg font-semibold text-brand-primary md:flex"
+  >
+    <span class="flex size-10 items-center justify-center rounded-xl bg-brand-ocean/10"
+      ><svg lucideDroplets class="size-6 text-brand-ocean" aria-hidden="true"></svg
+    ></span>
+    Water Report
+  </a>
+  <nav
+    id="main-navigation"
+    aria-label="เมนูหลัก"
+    [class.hidden]="!isMenuOpen()"
+    class="p-3 md:block md:pt-4"
+  >
+    <a
+      routerLink="/water-reports"
+      routerLinkActive="nav-active"
+      [routerLinkActiveOptions]="{
+        paths: 'exact',
+        queryParams: 'ignored',
+        matrixParams: 'ignored',
+        fragment: 'ignored',
+      }"
+      ariaCurrentWhenActive="page"
+      (click)="isMenuOpen.set(false)"
+      class="flex items-center gap-3 rounded-r-xl border-l-3 border-transparent px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+    >
+      <svg lucideList class="size-5" aria-hidden="true"></svg> รายงานปัญหาน้ำ
+    </a>
+  </nav>
+</aside>

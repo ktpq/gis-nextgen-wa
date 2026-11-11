@@ -1,1 +1,58 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-primary: #143d60;
+  --color-brand-ocean: #27667b;
+  --color-brand-sage: #a0c878;
+  --color-brand-lime: #ddeb9d;
+  --color-app-border: #e2e8f0;
+  --color-app-text: #334155;
+  --font-sans: Inter, 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-app-text antialiased;
+  }
+  button,
+  a,
+  input,
+  select {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ocean;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+}
+
+@layer components {
+  .button-secondary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-app-border bg-white px-4 py-2 text-sm font-medium text-brand-ocean transition-colors hover:bg-slate-50;
+  }
+  .field-label {
+    @apply mb-2 block text-xs font-medium text-slate-600;
+  }
+  .field-control {
+    @apply block h-11 w-full rounded-lg border border-app-border bg-white px-3 text-sm text-app-text;
+  }
+  .nav-active {
+    @apply border-brand-ocean bg-brand-ocean/10 text-brand-primary;
+  }
+  .status-badge {
+    @apply inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600;
+  }
+  .status-pending {
+    @apply bg-amber-50 text-amber-800;
+  }
+  .status-progress {
+    @apply bg-sky-50 text-sky-800;
+  }
+  .status-resolved {
+    @apply bg-green-50 text-green-800;
+  }
+}

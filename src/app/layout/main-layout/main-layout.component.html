@@ -1,33 +1,16 @@
-<main class="min-h-screen bg-slate-50 text-slate-900">
-  <header class="border-b border-slate-200 bg-white">
-    <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4" aria-label="Main">
-      <a href="/" class="inline-flex items-center gap-3 font-semibold" aria-label="Home">
-        <svg lucideDroplets class="size-6 text-sky-600" aria-hidden="true"></svg>
-        <span>Lucide + Angular</span>
-      </a>
-
-      <button
-        type="button"
-        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100"
-        aria-label="Open menu"
-      >
-        <svg lucideMenu class="size-[18px]" aria-hidden="true"></svg>
-        <span>Menu</span>
-      </button>
-    </nav>
-  </header>
-
-  <section class="mx-auto max-w-5xl px-6 py-16">
-    <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <span class="rounded-xl bg-sky-50 p-3 text-sky-700">
-        <svg lucideHouse class="size-6" aria-hidden="true"></svg>
-      </span>
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight">Lucide icon component is working</h1>
-        <p class="mt-2 text-slate-600">
-          Icons are imported by the layout and used directly in this template with Tailwind classes.
-        </p>
-      </div>
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
+  >ข้ามไปเนื้อหา</a
+>
+<div class="min-h-screen bg-white text-app-text">
+  <app-sidebar />
+  <div class="md:ml-60">
+    <div
+      class="hidden h-20 items-center border-b border-app-border px-10 text-sm text-slate-500 md:flex"
+    >
+      รายงานปัญหาน้ำ
     </div>
-  </section>
-</main>
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
+  </div>
+</div>

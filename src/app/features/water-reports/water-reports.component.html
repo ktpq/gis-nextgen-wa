@@ -1,0 +1,228 @@
+<section
+  aria-labelledby="reports-title"
+  class="mx-auto max-w-360 px-4 py-7 sm:px-8 lg:px-10 lg:py-10"
+>
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-2 text-sm font-medium text-brand-ocean">Water Report</p>
+      <h1 id="reports-title" class="text-3xl font-semibold tracking-tight text-brand-primary">
+        รายงานปัญหาน้ำ
+      </h1>
+      <p class="mt-3 text-sm leading-6 text-slate-500">
+        ค้นหาและติดตามรายงานปัญหาน้ำในแต่ละพื้นที่
+      </p>
+    </div>
+    <button type="button" (click)="loadReports()" [disabled]="isLoading()" class="button-secondary">
+      <svg
+        lucideRefreshCw
+        class="size-4"
+        [class.animate-spin]="isLoading()"
+        aria-hidden="true"
+      ></svg>
+      โหลดข้อมูลใหม่
+    </button>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-app-border bg-white shadow-sm">
+    <div
+      class="flex items-center justify-between gap-3 border-b border-app-border px-5 py-5 sm:px-6"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="flex size-10 items-center justify-center rounded-xl bg-brand-ocean/10 text-brand-ocean"
+        >
+          <svg lucideSlidersHorizontal class="size-5" aria-hidden="true"></svg>
+        </span>
+        <h2 class="font-semibold text-brand-primary">รายการรายงาน</h2>
+      </div>
+      @if (hasLoaded()) {
+        <span
+          class="rounded-full bg-brand-lime/50 px-3 py-1 text-sm tabular-nums text-brand-primary"
+          >{{ reports().length }} รายงาน</span
+        >
+      }
+    </div>
+
+    <div
+      class="grid gap-4 border-b border-app-border bg-slate-50/60 p-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-[2fr_1fr_1fr_1fr]"
+    >
+      <div>
+        <label for="report-search" class="field-label">ค้นหาชื่อเรื่อง</label>
+        <div class="relative">
+          <svg
+            lucideSearch
+            class="pointer-events-none absolute top-3 left-3 size-4 text-slate-400"
+            aria-hidden="true"
+          ></svg>
+          <input
+            id="report-search"
+            type="search"
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+            placeholder="ค้นหาชื่อเรื่องรายงาน"
+            class="field-control pl-10"
+          />
+        </div>
+      </div>
+      <div>
+        <label for="province-filter" class="field-label">จังหวัด</label>
+        <select
+          id="province-filter"
+          [ngModel]="province()"
+          (ngModelChange)="province.set($event)"
+          class="field-control"
+        >
+          <option value="">ทุกจังหวัด</option>
+          @for (item of provinces; track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="category-filter" class="field-label">ประเภทปัญหา</label>
+        <select
+          id="category-filter"
+          [ngModel]="category()"
+          (ngModelChange)="category.set($event)"
+          class="field-control"
+        >
+          <option value="">ทุกประเภท</option>
+          @for (item of categories; track item.id) {
+            <option [value]="item.id">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="status-filter" class="field-label">สถานะ</label>
+        <select
+          id="status-filter"
+          [ngModel]="status()"
+          (ngModelChange)="status.set($event)"
+          class="field-control"
+        >
+          <option value="">ทุกสถานะ</option>
+          @for (item of statuses; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div
+        role="alert"
+        class="m-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+      >
+        <p>{{ error() }}</p>
+        @if (hasLoaded()) {
+          <p class="mt-1">ข้อมูลที่แสดงเป็นข้อมูลจากการโหลดครั้งก่อน</p>
+        }
+        <button
+          type="button"
+          (click)="loadReports()"
+          class="mt-3 font-semibold underline underline-offset-4"
+        >
+          ลองอีกครั้ง
+        </button>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div role="status" class="px-6 py-16 text-center text-sm text-slate-500">
+        กำลังโหลดข้อมูลรายงาน...
+      </div>
+    } @else if (hasLoaded()) {
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm sm:px-6">
+        <p role="status" class="text-slate-500">
+          แสดง {{ filteredReports().length }} จาก {{ reports().length }} รายงาน
+        </p>
+        <div class="flex items-center gap-3">
+          @if (hasFilters()) {
+            <button
+              type="button"
+              (click)="clearFilters()"
+              class="text-brand-ocean underline underline-offset-4"
+            >
+              ล้างตัวกรอง
+            </button>
+          }
+          <label for="report-sort" class="sr-only">เรียงตามวันที่สร้าง</label>
+          <select
+            id="report-sort"
+            [ngModel]="sort()"
+            (ngModelChange)="sort.set($event)"
+            class="rounded-lg border border-app-border bg-white px-3 py-2 text-slate-600"
+          >
+            <option value="newest">ใหม่ไปเก่า</option>
+            <option value="oldest">เก่าไปใหม่</option>
+          </select>
+        </div>
+      </div>
+      @if (filteredReports().length) {
+        <div
+          class="overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label="ตารางรายงาน เลื่อนแนวนอนเพื่อดูทุกคอลัมน์"
+        >
+          <table class="w-full min-w-[900px] text-left text-sm">
+            <caption class="sr-only">
+              รายงานปัญหาน้ำ เรียงตามวันที่สร้าง
+            </caption>
+            <thead class="border-y border-app-border bg-slate-50 text-xs text-slate-500">
+              <tr>
+                <th scope="col" class="px-6 py-3 font-medium">รหัส</th>
+                <th scope="col" class="px-4 py-3 font-medium">ชื่อเรื่อง</th>
+                <th scope="col" class="px-4 py-3 font-medium">จังหวัด</th>
+                <th scope="col" class="px-4 py-3 font-medium">ประเภท</th>
+                <th scope="col" class="px-4 py-3 text-right font-medium">ระดับน้ำ (cm)</th>
+                <th scope="col" class="px-4 py-3 font-medium">สถานะ</th>
+                <th scope="col" class="px-6 py-3 font-medium">วันที่สร้าง (เวลาไทย)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-app-border">
+              @for (report of filteredReports(); track report.reportId) {
+                <tr class="transition-colors hover:bg-slate-50/80">
+                  <td class="px-6 py-5 tabular-nums text-slate-400">#{{ report.reportId }}</td>
+                  <td class="max-w-80 min-w-48 px-4 py-5 font-medium text-brand-primary">
+                    <span class="wrap-break-word">{{ report.title }}</span>
+                  </td>
+                  <td class="px-4 py-5 whitespace-nowrap">{{ report.provinceName }}</td>
+                  <td class="px-4 py-5 whitespace-nowrap">
+                    {{ categoryLabel(report.categoryId, report.categoryName) }}
+                  </td>
+                  <td class="px-4 py-5 text-right tabular-nums">
+                    {{ report.waterLevelCentimeters | number: '1.0-2' }}
+                  </td>
+                  <td class="px-4 py-5 whitespace-nowrap">
+                    <span
+                      class="status-badge"
+                      [class.status-pending]="report.status === 'Pending'"
+                      [class.status-progress]="report.status === 'InProgress'"
+                      [class.status-resolved]="report.status === 'Resolved'"
+                      >{{ statusLabel(report.status) }}</span
+                    >
+                  </td>
+                  <td class="px-6 py-5 whitespace-nowrap tabular-nums text-slate-500">
+                    {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="px-6 py-16 text-center">
+          <h3 class="font-medium text-brand-primary">
+            {{ reports().length ? 'ไม่พบรายงานที่ตรงกับตัวกรอง' : 'ยังไม่มีรายงานในระบบ' }}
+          </h3>
+          @if (hasFilters()) {
+            <button type="button" (click)="clearFilters()" class="button-secondary mt-4">
+              ล้างตัวกรอง
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

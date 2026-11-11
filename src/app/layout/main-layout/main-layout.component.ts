@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { LucideDroplets, LucideHouse, LucideMenu } from '@lucide/angular';
+import { RouterOutlet } from '@angular/router';
+import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-main-layout',
   templateUrl: './main-layout.component.html',
-  imports: [LucideDroplets, LucideHouse, LucideMenu],
+  imports: [RouterOutlet, SidebarComponent],
 })
 export class MainLayoutComponent {}
-
