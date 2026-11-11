@@ -29,6 +29,7 @@ import {
 import { MapLocation } from '../../../types/map-location';
 import { ReportMapComponent } from '../../../shared/components/report-map/report-map.component';
 import { hasValidReportLocation } from '../../../shared/utils/water-report-location';
+import { provinceForBoundary } from '../../../shared/utils/province-boundary';
 import { ProvincesService } from '../../../services/provinces.service';
 import { ProvinceReference, ProvinceQueryResponse } from '../../../types/province';
 import { Observable, Subscription, timeout } from 'rxjs';
@@ -314,10 +315,7 @@ export class ReportFormComponent implements OnInit {
       response.features.map((feature) => String(feature?.attributes?.P_code ?? '').trim()),
     );
     const [code] = codes;
-    const province =
-      codes.size === 1 && code
-        ? this.provinces.find((province) => province.code === code)
-        : undefined;
+    const province = codes.size === 1 && code ? provinceForBoundary(code) : undefined;
     if (province) {
       this.pendingProvince.set(province);
       return;

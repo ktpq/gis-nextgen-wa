@@ -65,7 +65,11 @@
     </p>
   }
 
-  <app-report-map [reports]="reports()" [selectedReportId]="selectedReportId()" />
+  <app-report-map
+    [reports]="reports()"
+    [reportsLoaded]="hasLoaded()"
+    [selectedReportId]="selectedReportId()"
+  />
 
   <div
     class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-app-border bg-white p-4 text-sm"

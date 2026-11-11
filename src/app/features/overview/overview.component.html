@@ -72,7 +72,12 @@
       มี {{ invalidLocationCount() }} รายงานที่พิกัดไม่ถูกต้อง จึงไม่แสดงจุดบนแผนที่
     </p>
   }
-  <app-report-map [reports]="reports()" />
+  <app-report-map
+    [reports]="reports()"
+    [reportsLoaded]="hasLoaded()"
+    [selectedProvinceId]="provinceId()"
+    (provincePicked)="provinceId.set($event)"
+  />
   <div
     class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm"
     aria-label="คำอธิบายสีประเภทปัญหา"
