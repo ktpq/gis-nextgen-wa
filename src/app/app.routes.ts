@@ -5,23 +5,5 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayoutComponent,
-    children: [
-      {
-        path: '',
-        redirectTo: 'map-viewer',
-        pathMatch: 'full',
-      },
-      {
-        path: 'map-viewer',
-        loadChildren: () =>
-          import('./features/map-viewer/map-viewer.routes').then((m) => m.MAP_VIEWER_ROUTES),
-      },
-
-      {
-        path: 'workshop',
-        loadChildren: () =>
-          import('./features/workshop/workshop.routes').then((m) => m.WORKSHOP_ROUTES),
-      },
-    ],
   },
 ];

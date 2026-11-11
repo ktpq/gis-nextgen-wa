@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { LucideDroplets, LucideHouse, LucideMenu } from '@lucide/angular';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.scss',
+  imports: [LucideDroplets, LucideHouse, LucideMenu],
 })
 export class MainLayoutComponent {}
 

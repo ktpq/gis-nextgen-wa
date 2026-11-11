@@ -1,46 +1,33 @@
-<div class="layout-container">
-  <!-- Navbar / Header -->
-  <header class="navbar">
-    <div class="navbar__brand">GIS Training App</div>
+<main class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4" aria-label="Main">
+      <a href="/" class="inline-flex items-center gap-3 font-semibold" aria-label="Home">
+        <svg lucideDroplets class="size-6 text-sky-600" aria-hidden="true"></svg>
+        <span>Lucide + Angular</span>
+      </a>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100"
+        aria-label="Open menu"
+      >
+        <svg lucideMenu class="size-[18px]" aria-hidden="true"></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
   </header>
 
-  <div class="layout-body">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <nav class="sidebar__nav">
-        <a routerLink="/map-viewer" routerLinkActive="active" class="sidebar__link">
-          🗺️ Map Viewer
-        </a>
-        <a routerLink="/station" routerLinkActive="active" class="sidebar__link">
-          📍 Station
-        </a>
-        <a
-          routerLink="/workshop/flood-status-filter"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          🌊 Workshop 1: Flood Filter
-        </a>
-        <a
-          routerLink="/workshop/water-level-alert"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          🚨 Workshop 2: Water Alert
-        </a>
-        <a
-          routerLink="/workshop/flood-api-checker"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          📡 Workshop 3: Flood API
-        </a>
-      </nav>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <router-outlet />
-    </main>
-  </div>
-</div>
+  <section class="mx-auto max-w-5xl px-6 py-16">
+    <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <span class="rounded-xl bg-sky-50 p-3 text-sky-700">
+        <svg lucideHouse class="size-6" aria-hidden="true"></svg>
+      </span>
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Lucide icon component is working</h1>
+        <p class="mt-2 text-slate-600">
+          Icons are imported by the layout and used directly in this template with Tailwind classes.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
