@@ -1,21 +1,47 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucideSave } from '@lucide/angular';
+import { LucideArrowLeft, LucideMapPin, LucideSave } from '@lucide/angular';
 import { WaterReportsService } from '../../../services/water-reports.service';
 import { PROVINCES, REPORT_CATEGORIES } from '../../../shared/constants/water-report-reference';
 import { ApiValidationProblem } from '../../../types/api-validation-problem';
 import { CreateWaterReportRequest } from '../../../types/water-report';
+import { MapLocation } from '../../../types/map-location';
+import { ReportMapComponent } from '../../../shared/components/report-map/report-map.component';
+import { hasValidReportLocation } from '../../../shared/utils/water-report-location';
+import { ProvincesService } from '../../../services/provinces.service';
+import { ProvinceReference, ProvinceQueryResponse } from '../../../types/province';
+import { Subscription, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-report-form',
-  imports: [ReactiveFormsModule, RouterLink, LucideArrowLeft, LucideSave],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    DecimalPipe,
+    LucideArrowLeft,
+    LucideMapPin,
+    LucideSave,
+    ReportMapComponent,
+  ],
   templateUrl: './report-form.component.html',
 })
 export class ReportFormComponent {
+  @ViewChild('latitudeInput') private latitudeInput?: ElementRef<HTMLInputElement>;
   private readonly reportsService = inject(WaterReportsService);
+  private readonly provincesService = inject(ProvincesService);
+  private provinceRequest?: Subscription;
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -25,6 +51,13 @@ export class ReportFormComponent {
   readonly isSaved = signal(false);
   readonly submitted = signal(false);
   readonly error = signal<string | null>(null);
+  readonly isLocationPickerOpen = signal(false);
+  readonly pendingLocation = signal<MapLocation | null>(null);
+  readonly hasUnconfirmedLocation = signal(false);
+  readonly pendingProvince = signal<ProvinceReference | null>(null);
+  readonly isLocatingProvince = signal(false);
+  readonly provinceLookupError = signal<string | null>(null);
+  readonly locationNotice = signal<string | null>(null);
 
   readonly form = new FormGroup({
     provinceId: new FormControl<number | null>(null, [
@@ -63,7 +96,7 @@ export class ReportFormComponent {
   });
 
   save(): void {
-    if (this.isSaving() || this.isSaved()) return;
+    if (this.isSaving() || this.isSaved() || this.isLocationPickerOpen()) return;
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
@@ -104,6 +137,110 @@ export class ReportFormComponent {
       });
   }
 
+  openLocationPicker(): void {
+    const { latitude, longitude } = this.form.getRawValue();
+    const location = latitude !== null && longitude !== null ? { latitude, longitude } : null;
+    this.pendingLocation.set(location && hasValidReportLocation(location) ? location : null);
+    this.pendingProvince.set(null);
+    this.provinceLookupError.set(null);
+    this.hasUnconfirmedLocation.set(false);
+    this.isLocationPickerOpen.set(true);
+    const pendingLocation = this.pendingLocation();
+    if (pendingLocation) this.lookupProvince(pendingLocation);
+  }
+
+  onLocationPicked(location: MapLocation): void {
+    if (!this.isLocationPickerOpen() || !hasValidReportLocation(location)) return;
+    this.pendingLocation.set(location);
+    this.hasUnconfirmedLocation.set(true);
+    this.lookupProvince(location);
+  }
+
+  confirmLocation(): void {
+    const location = this.pendingLocation();
+    if (!location || !hasValidReportLocation(location) || this.isLocatingProvince()) return;
+
+    const previous = this.form.getRawValue();
+    const provinceId = this.pendingProvince()?.id ?? null;
+    this.form.patchValue({ ...location, provinceId });
+    this.form.controls.provinceId.markAsTouched();
+    this.locationNotice.set(
+      provinceId === null
+        ? 'ไม่สามารถเลือกจังหวัดอัตโนมัติได้ กรุณาเลือกจังหวัดให้ตรงกับพิกัด'
+        : null,
+    );
+    this.form.controls.latitude.markAsTouched();
+    this.form.controls.longitude.markAsTouched();
+    if (
+      previous.latitude !== location.latitude ||
+      previous.longitude !== location.longitude ||
+      previous.provinceId !== provinceId
+    ) {
+      this.form.markAsDirty();
+    }
+    this.closeLocationPicker();
+  }
+
+  closeLocationPicker(): void {
+    this.provinceRequest?.unsubscribe();
+    this.isLocatingProvince.set(false);
+    this.isLocationPickerOpen.set(false);
+    this.pendingLocation.set(null);
+    this.pendingProvince.set(null);
+    this.provinceLookupError.set(null);
+    this.hasUnconfirmedLocation.set(false);
+    this.latitudeInput?.nativeElement.focus();
+  }
+
+  private lookupProvince(location: MapLocation): void {
+    // ยกเลิกจุดก่อนหน้า เพื่อไม่ให้ผลตอบกลับเก่าทับตำแหน่งล่าสุด
+    this.provinceRequest?.unsubscribe();
+    this.pendingProvince.set(null);
+    this.provinceLookupError.set(null);
+    this.isLocatingProvince.set(true);
+    this.provinceRequest = this.provincesService
+      .getProvinceAt(location)
+      .pipe(timeout(10_000), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.isLocatingProvince.set(false);
+          this.setProvinceFromQuery(response);
+        },
+        error: () => {
+          this.isLocatingProvince.set(false);
+          this.provinceLookupError.set(
+            'ไม่สามารถค้นหาจังหวัดได้ กรุณาเลือกจังหวัดเองหลังยืนยันตำแหน่ง',
+          );
+        },
+      });
+  }
+
+  private setProvinceFromQuery(response: ProvinceQueryResponse): void {
+    if (!response || response.error || !Array.isArray(response.features)) {
+      this.provinceLookupError.set(
+        'ไม่สามารถค้นหาจังหวัดได้ กรุณาเลือกจังหวัดเองหลังยืนยันตำแหน่ง',
+      );
+      return;
+    }
+    const codes = new Set(
+      response.features.map((feature) => String(feature?.attributes?.P_code ?? '').trim()),
+    );
+    const [code] = codes;
+    const province =
+      codes.size === 1 && code
+        ? this.provinces.find((province) => province.code === code)
+        : undefined;
+    if (province) {
+      this.pendingProvince.set(province);
+      return;
+    }
+    this.provinceLookupError.set(
+      codes.size > 1
+        ? 'จุดนี้อยู่ใกล้รอยต่อหลายจังหวัด กรุณาเลือกจังหวัดเองหลังยืนยันตำแหน่ง'
+        : 'ไม่พบจังหวัดของจุดนี้ในข้อมูลขอบเขต กรุณาเลือกจังหวัดเองหลังยืนยันตำแหน่ง',
+    );
+  }
+
   fieldError(name: keyof CreateWaterReportRequest): string | null {
     const control = this.form.controls[name];
     if (!control.touched || !control.errors) return null;
@@ -127,13 +264,16 @@ export class ReportFormComponent {
 
   canDeactivate(): boolean {
     if (this.isSaving()) return false;
-    if (this.isSaved() || !this.form.dirty) return true;
+    if (this.isSaved() || (!this.form.dirty && !this.hasUnconfirmedLocation())) return true;
     return window.confirm('มีข้อมูลที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่?');
   }
 
   @HostListener('window:beforeunload', ['$event'])
   onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.isSaving() || (this.form.dirty && !this.isSaved())) {
+    if (
+      this.isSaving() ||
+      ((this.form.dirty || this.hasUnconfirmedLocation()) && !this.isSaved())
+    ) {
       event.preventDefault();
       event.returnValue = '';
     }

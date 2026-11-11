@@ -43,7 +43,90 @@
     <fieldset [disabled]="isSaving() || isSaved()" class="space-y-8 p-5 sm:p-8">
       <legend class="sr-only">ข้อมูลรายงานปัญหาน้ำ</legend>
       <div>
-        <h2 class="mb-5 font-semibold text-brand-primary">รายละเอียดรายงาน</h2>
+        <h2 class="mb-4 font-semibold text-brand-primary">รายละเอียดรายงาน</h2>
+        <p class="mb-4 text-sm leading-6 text-slate-500">
+          กรอกพิกัดเอง หรือเลือกตำแหน่งบนแผนที่แล้วยืนยันเพื่อนำพิกัดมาใช้
+        </p>
+        <button
+          type="button"
+          (click)="openLocationPicker()"
+          class="button-secondary mb-5"
+          [disabled]="isLocationPickerOpen()"
+          aria-controls="location-picker"
+          [attr.aria-expanded]="isLocationPickerOpen()"
+        >
+          <svg lucideMapPin class="size-4" aria-hidden="true"></svg>เลือกตำแหน่งบนแผนที่
+        </button>
+
+        @if (isLocationPickerOpen()) {
+          <div
+            id="location-picker"
+            role="group"
+            aria-labelledby="location-picker-title"
+            class="mb-6 rounded-xl border border-app-border bg-slate-50/60 p-3 sm:p-4"
+          >
+            <h3 id="location-picker-title" class="font-medium text-brand-primary">
+              เลือกตำแหน่งรายงาน
+            </h3>
+            <p class="mt-2 mb-4 text-sm leading-6 text-slate-500">
+              คลิกแผนที่เพื่อวางหมุดตัวอย่าง ระบบจะค้นหาจังหวัดให้อัตโนมัติ
+              แล้วยืนยันเพื่อนำพิกัดและจังหวัดไปใช้
+              หากแผนที่ใช้ไม่ได้ให้ยกเลิกการเลือกและกรอกพิกัดเองได้
+            </p>
+            @defer (on immediate) {
+              <app-report-map
+                [locationPicker]="true"
+                [previewLocation]="pendingLocation()"
+                (locationPicked)="onLocationPicked($event)"
+              />
+            } @placeholder {
+              <p role="status" class="py-8 text-center text-sm text-slate-500">
+                กำลังโหลดเครื่องมือแผนที่...
+              </p>
+            } @error {
+              <p role="alert" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+                ไม่สามารถโหลดเครื่องมือแผนที่ได้ ยังสามารถยกเลิกการเลือกแล้วกรอกพิกัดเองได้
+              </p>
+            }
+
+            @if (isLocatingProvince()) {
+              <p role="status" class="mt-3 text-sm text-brand-ocean">
+                กำลังค้นหาจังหวัดจากตำแหน่งที่เลือก...
+              </p>
+            } @else if (pendingProvince(); as province) {
+              <p role="status" class="mt-3 text-sm text-brand-primary">
+                จังหวัดที่พบ: {{ province.name }}
+              </p>
+            }
+            @if (provinceLookupError()) {
+              <p role="alert" class="mt-3 text-sm text-amber-800">{{ provinceLookupError() }}</p>
+            }
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+              <p role="status" class="text-sm leading-6 text-slate-600">
+                @if (pendingLocation(); as location) {
+                  หมุดตัวอย่าง: ละติจูด {{ location.latitude | number: '1.0-7' }} · ลองจิจูด
+                  {{ location.longitude | number: '1.0-7' }}
+                } @else {
+                  ยังไม่ได้เลือกตำแหน่ง
+                }
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" (click)="closeLocationPicker()" class="button-secondary">
+                  ยกเลิกการเลือก
+                </button>
+                <button
+                  type="button"
+                  (click)="confirmLocation()"
+                  class="button-primary"
+                  [disabled]="pendingLocation() === null || isLocatingProvince()"
+                >
+                  ยืนยันตำแหน่ง
+                </button>
+              </div>
+            </div>
+          </div>
+        }
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
             <label for="report-province" class="field-label"
@@ -64,6 +147,9 @@
             </select>
             @if (fieldError('provinceId'); as message) {
               <p id="province-error" class="field-error">{{ message }}</p>
+            }
+            @if (locationNotice() && form.controls.provinceId.value === null) {
+              <p role="status" class="mt-2 text-xs text-amber-800">{{ locationNotice() }}</p>
             }
           </div>
           <div>
@@ -129,13 +215,13 @@
 
       <div class="border-t border-app-border pt-7">
         <h2 class="mb-2 font-semibold text-brand-primary">ตำแหน่งและระดับน้ำ</h2>
-        <p class="mb-5 text-sm leading-6 text-slate-500">กรอกพิกัดละติจูดและลองจิจูดของจุดรายงาน</p>
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
             <label for="report-latitude" class="field-label"
               >ละติจูด (Latitude) <span aria-hidden="true">*</span></label
             >
             <input
+              #latitudeInput
               id="report-latitude"
               type="number"
               formControlName="latitude"
@@ -144,6 +230,7 @@
               max="90"
               step="any"
               class="field-control"
+              [readOnly]="isLocationPickerOpen()"
               [attr.aria-invalid]="fieldError('latitude') ? true : null"
               [attr.aria-describedby]="fieldError('latitude') ? 'latitude-error' : null"
             />
@@ -164,6 +251,7 @@
               max="180"
               step="any"
               class="field-control"
+              [readOnly]="isLocationPickerOpen()"
               [attr.aria-invalid]="fieldError('longitude') ? true : null"
               [attr.aria-describedby]="fieldError('longitude') ? 'longitude-error' : null"
             />
@@ -209,13 +297,22 @@
       @if (isSaving()) {
         <span role="status" class="mr-auto text-sm text-slate-500">กำลังบันทึก...</span>
       }
+      @if (isLocationPickerOpen()) {
+        <span class="mr-auto text-sm text-slate-500"
+          >กรุณายืนยันหรือยกเลิกการเลือกตำแหน่งก่อนบันทึก</span
+        >
+      }
       <a
         routerLink="/water-reports"
         class="button-secondary"
         [attr.aria-disabled]="isSaving() ? true : null"
         >ยกเลิก</a
       >
-      <button type="submit" class="button-primary" [disabled]="isSaving() || isSaved()">
+      <button
+        type="submit"
+        class="button-primary"
+        [disabled]="isSaving() || isSaved() || isLocationPickerOpen()"
+      >
         <svg lucideSave class="size-4" aria-hidden="true"></svg
         >{{ isSaving() ? 'กำลังบันทึก...' : 'บันทึกรายงาน' }}
       </button>

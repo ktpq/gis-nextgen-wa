@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { LucideLocateFixed } from '@lucide/angular';
@@ -20,6 +21,7 @@ import Point from '@arcgis/core/geometry/Point.js';
 import Graphic from '@arcgis/core/Graphic.js';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol.js';
 import { WaterReport } from '../../../types/water-report';
+import { MapLocation } from '../../../types/map-location';
 import {
   REPORT_CATEGORIES,
   REPORT_STATUSES,
@@ -36,8 +38,11 @@ import { hasValidReportLocation } from '../../utils/water-report-location';
   host: { class: 'block' },
 })
 export class ReportMapComponent implements AfterViewInit {
-  readonly reports = input.required<readonly WaterReport[]>();
+  readonly reports = input<readonly WaterReport[]>([]);
   readonly selectedReportId = input<number | null>(null);
+  readonly locationPicker = input(false);
+  readonly previewLocation = input<MapLocation | null>(null);
+  readonly locationPicked = output<MapLocation>();
   readonly mapError = signal<string | null>(null);
   readonly basemapError = signal(false);
   readonly mapInstances = signal([{ id: 0 }]);
@@ -45,6 +50,7 @@ export class ReportMapComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly mapElement = signal<HTMLArcgisMapElement | null>(null);
   private graphicsLayer?: GraphicsLayer;
+  private previewGraphicsLayer?: GraphicsLayer;
   private loadingTimer?: ReturnType<typeof setTimeout>;
 
   readonly isReady = computed(() => this.mapElement() !== null);
@@ -58,6 +64,22 @@ export class ReportMapComponent implements AfterViewInit {
 
       this.updateReportPoints(reports);
       if (selectedReportId !== null) void this.showReport(mapElement, selectedReportId);
+    });
+
+    effect(() => {
+      const mapElement = this.mapElement();
+      const location = this.previewLocation();
+      const isPicker = this.locationPicker();
+      if (!mapElement?.map) return;
+
+      if (isPicker && !this.previewGraphicsLayer) {
+        this.previewGraphicsLayer = new GraphicsLayer({
+          id: 'location-preview',
+          title: 'ตำแหน่งที่กำลังเลือก',
+        });
+        mapElement.map.add(this.previewGraphicsLayer);
+      }
+      this.updatePreviewPoint(isPicker ? location : null);
     });
 
     // arcgis-map จะทำลาย MapView และ resources เมื่อถูกนำออกจาก DOM
@@ -79,20 +101,49 @@ export class ReportMapComponent implements AfterViewInit {
       mapElement.map.add(graphicsLayer);
     }
 
+    const isNewMap = this.mapElement() !== mapElement;
     this.graphicsLayer = graphicsLayer;
     this.mapElement.set(mapElement);
     this.mapError.set(null);
     clearTimeout(this.loadingTimer);
+
+    const location = this.previewLocation();
+    if (isNewMap && this.locationPicker() && location && hasValidReportLocation(location)) {
+      void mapElement
+        .goTo({ center: [location.longitude, location.latitude], zoom: 13 })
+        .catch(() => {});
+    }
+  }
+
+  onArcgisViewClick(event: Event): void {
+    if (!this.locationPicker() || !this.isReady() || this.mapError()) return;
+    const mapPoint = (event as CustomEvent<__esri.ViewClickEvent>).detail?.mapPoint;
+    if (!mapPoint) return;
+
+    const point = mapPoint.clone().normalize();
+    const latitude = point.latitude;
+    const longitude = point.longitude;
+    if (typeof latitude !== 'number' || typeof longitude !== 'number') return;
+    const location: MapLocation = {
+      latitude: Number(latitude.toFixed(7)),
+      longitude: Number(longitude.toFixed(7)),
+    };
+    if (hasValidReportLocation(location)) this.locationPicked.emit(location);
   }
 
   onArcgisViewReadyError(): void {
     clearTimeout(this.loadingTimer);
-    this.mapError.set('ไม่สามารถแสดงแผนที่ได้ ยังสามารถดูรายงานในหน้ารายการได้');
+    this.mapError.set(
+      this.locationPicker()
+        ? 'ไม่สามารถแสดงแผนที่ได้ ยังสามารถปิดแผนที่แล้วกรอกพิกัดเองได้'
+        : 'ไม่สามารถแสดงแผนที่ได้ ยังสามารถดูรายงานในหน้ารายการได้',
+    );
   }
 
   retryMap(): void {
     this.mapElement.set(null);
     this.graphicsLayer = undefined;
+    this.previewGraphicsLayer = undefined;
     this.mapError.set(null);
     this.basemapError.set(false);
     // เปลี่ยน key เพื่อให้ Angular สร้าง arcgis-map ใหม่และทำลายตัวเก่า
@@ -129,6 +180,20 @@ export class ReportMapComponent implements AfterViewInit {
         content: () => this.popupContent(report),
       },
     });
+  }
+
+  private updatePreviewPoint(location: MapLocation | null): void {
+    this.previewGraphicsLayer?.removeAll();
+    if (!location || !hasValidReportLocation(location)) return;
+
+    const point = new Point({ latitude: location.latitude, longitude: location.longitude });
+    const markerSymbol = new SimpleMarkerSymbol({
+      style: 'circle',
+      color: '#27667B',
+      size: 16,
+      outline: { color: '#ffffff', width: 3 },
+    });
+    this.previewGraphicsLayer?.add(new Graphic({ geometry: point, symbol: markerSymbol }));
   }
 
   private updateReportPoints(reports: readonly WaterReport[]): void {
