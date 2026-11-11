@@ -1,59 +1,76 @@
-import { Component, computed, signal } from '@angular/core';
-import { RequestListItem } from '../../../../../core';
-import {
-  CURRENT_TECHNICIAN_ID,
-  MOCK_REQUESTS,
-  PRIORITY_LABEL,
-  PRIORITY_RANK,
-  Priority,
-  RepairRequest,
-  approvedAt,
-  displayStatus,
-  imagesOf,
-  requestCode,
-  startedAt,
-  userName,
-} from '../../../mock-data';
+import { Component, computed, inject, signal } from '@angular/core';
+
+import { Priority, RequestListResult, RequestService } from '../../../../../core';
+import { PRIORITY_LABEL } from '../../../mock-data';
 import { EmptyState } from '../../shared/empty-state/empty-state';
-import { MapPlaceholder } from '../../shared/map-placeholder/map-placeholder';
+import { MapPin, RequestMap } from '../../shared/request-map/request-map';
 import { RequestCard } from '../../shared/request-card/request-card';
+import { SkeletonList } from '../../shared/skeleton-list/skeleton-list';
 
 const LEGEND: Priority[] = ['Critical', 'High', 'Medium', 'Low'];
 
+/**
+ * คิวไม่มี UI แบ่งหน้าในดีไซน์ จึงขอมาทีเดียวให้มากพอ
+ * ถ้าวันหนึ่งงานค้างเกินนี้ จะมีบรรทัดบอกจำนวนที่เหลือแทนที่จะหายเงียบ ๆ
+ */
+const PAGE_SIZE = 50;
+
 @Component({
   selector: 'app-job-queue',
-  imports: [RequestCard, MapPlaceholder, EmptyState],
+  imports: [RequestCard, RequestMap, EmptyState, SkeletonList],
   templateUrl: './job-queue.html',
   styleUrl: './job-queue.scss',
 })
 export class JobQueue {
-  readonly legend = LEGEND.map((key) => ({ key, label: PRIORITY_LABEL[key] }));
+  private requestService = inject(RequestService);
 
-  /** สำเนาของคำร้องทั้งหมด เพื่อให้กด "รับงาน" แล้วคิวเปลี่ยนได้ในหน้านี้ */
-  private requests = signal(MOCK_REQUESTS);
+  readonly legend = LEGEND.map((key) => ({ key, label: PRIORITY_LABEL[key] }));
 
   selectedId = signal<number | null>(null);
 
-  /** คิว = อนุมัติแล้วแต่ยังไม่มีช่างรับ · เรียงความสำคัญมากไปน้อย แล้วอนุมัติใหม่สุดก่อน */
-  queue = computed(() =>
-    this.requests()
-      .filter((r) => displayStatus(r) === 'approved')
-      .sort((a, b) => {
-        const rank = rankOf(b.priority) - rankOf(a.priority);
-        if (rank !== 0) return rank;
-        return (approvedAt(b.id) ?? '').localeCompare(approvedAt(a.id) ?? '');
-      })
-      .map(toCardItem),
-  );
+  result = signal<RequestListResult | null>(null);
+  isLoading = signal(false);
+  errorMessage = signal('');
 
-  pins = computed(() =>
-    this.queue().map((r) => ({
-      id: r.id,
-      latitude: r.latitude,
-      longitude: r.longitude,
-      priority: r.priority,
+  /** งานที่กำลังกดรับอยู่ ใช้ปิดปุ่มกันกดซ้ำระหว่างรอ API ตอบ */
+  acceptingId = signal<number | null>(null);
+
+  /** SP เรียงตามความสำคัญแล้ว tie-break ด้วยเวลาอนุมัติมาให้แล้ว ไม่ต้องเรียงซ้ำ */
+  queue = computed(() => this.result()?.items ?? []);
+
+  totalCount = computed(() => this.result()?.totalCount ?? 0);
+
+  /** จำนวนงานที่มีจริงแต่ยังไม่ได้แสดงในหน้านี้ */
+  hiddenCount = computed(() => Math.max(0, this.totalCount() - this.queue().length));
+
+  pins = computed<MapPin[]>(() =>
+    this.queue().map((job) => ({
+      id: job.id,
+      latitude: job.latitude,
+      longitude: job.longitude,
+      priority: job.priority,
     })),
   );
+
+  constructor() {
+    this.load();
+  }
+
+  load() {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    this.requestService.queue({ page: 1, pageSize: PAGE_SIZE }).subscribe({
+      next: (result) => {
+        this.result.set(result);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err?.error?.message ?? 'โหลดคิวงานไม่สำเร็จ');
+      },
+    });
+  }
 
   selectPin(id: number) {
     this.selectedId.set(id);
@@ -61,37 +78,28 @@ export class JobQueue {
   }
 
   acceptJob(id: number) {
-    this.requests.update((list) =>
-      list.map((r) => (r.id === id ? { ...r, technicianId: CURRENT_TECHNICIAN_ID } : r)),
-    );
-    if (this.selectedId() === id) this.selectedId.set(null);
+    if (this.acceptingId() !== null) return;
+
+    this.acceptingId.set(id);
+    this.errorMessage.set('');
+
+    this.requestService.accept(id).subscribe({
+      next: () => {
+        this.acceptingId.set(null);
+        if (this.selectedId() === id) this.selectedId.set(null);
+
+        // โหลดคิวใหม่แทนที่จะตัดแถวออกเอง เผื่อมีงานใหม่เข้ามาระหว่างนี้ด้วย
+        this.load();
+      },
+      error: (err) => {
+        this.acceptingId.set(null);
+
+        // 409 = ช่างอีกคนชิงรับไปก่อนระหว่างที่เราเปิดหน้าค้างไว้
+        // โหลดคิวใหม่เพื่อให้หน้าจอตรงกับความจริง ไม่งั้นจะกดซ้ำใบที่หายไปแล้วไปเรื่อย ๆ
+        this.errorMessage.set(err?.error?.message ?? 'รับงานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+
+        if (err?.status === 409) this.load();
+      },
+    });
   }
-}
-
-function rankOf(priority: Priority | null): number {
-  return priority ? PRIORITY_RANK[priority] : 0;
-}
-
-/**
- * แปลงคำร้องจาก mock ให้เป็นรูปร่างเดียวกับที่ API คืนมา
- *
- * หน้านี้ยังไม่ได้ต่อ API (รอรอบของช่าง) แต่ RequestCard เปลี่ยนไปใช้ค่าจาก API แล้ว
- * ตัวแปลงนี้จึงทำหน้าที่แทน SP ชั่วคราว โดยเรียกฟังก์ชันคำนวณชุดเดิมใน mock-data
- * พอถึงรอบที่ต่อ API ให้ลบทั้งฟังก์ชันนี้แล้วใช้ RequestService.list() แทนได้เลย
- */
-function toCardItem(request: RepairRequest): RequestListItem {
-  const thumbnail = imagesOf(request.id, 'before')[0];
-
-  return {
-    ...request,
-    code: requestCode(request),
-    reporterName: userName(request.userId),
-    technicianName: request.technicianId ? userName(request.technicianId) : null,
-    displayStatus: displayStatus(request),
-    acceptedAt: null,
-    approvedAt: approvedAt(request.id),
-    startedAt: startedAt(request),
-    imageCount: imagesOf(request.id, 'before').length,
-    thumbnailUrl: thumbnail?.imageUrl || null,
-  };
 }

@@ -128,3 +128,17 @@
     display: none;
   }
 }
+
+.list__error {
+  margin: 0 0 var(--rr-s3);
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+  color: var(--rr-danger);
+}
+
+.list__more {
+  margin: var(--rr-s3) 0 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--rr-ink-45);
+}

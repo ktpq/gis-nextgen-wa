@@ -4,16 +4,28 @@
     <header class="list__head">
       <h1 class="list__title">งานรอรับ</h1>
       <p class="list__sub">
-        ยังไม่มีผู้รับ {{ queue().length }} งาน · เรียงตามความสำคัญ จากวิกฤตลงมา
+        ยังไม่มีผู้รับ {{ totalCount() }} งาน · เรียงตามความสำคัญ จากวิกฤตลงมา
       </p>
     </header>
 
-    @if (queue().length) {
+    @if (errorMessage()) {
+      <p class="list__error">{{ errorMessage() }}</p>
+    }
+
+    @if (isLoading()) {
+      <div class="list__body">
+        <app-skeleton-list [count]="3" />
+      </div>
+    } @else if (queue().length) {
       <div class="list__body">
         @for (job of queue(); track job.id) {
           <div class="slot" [id]="'job-' + job.id" [class.is-selected]="selectedId() === job.id">
             <app-request-card [request]="job" variant="technician" (accept)="acceptJob($event)" />
           </div>
+        }
+
+        @if (hiddenCount() > 0) {
+          <p class="list__more">ยังมีอีก {{ hiddenCount() }} งานที่ไม่ได้แสดงในหน้านี้</p>
         }
       </div>
     } @else {
@@ -37,9 +49,8 @@
       }
     </div>
 
-    <app-map-placeholder
+    <app-request-map
       [pins]="pins()"
-      [showMe]="true"
       [selectedId]="selectedId()"
       height="100%"
       (pinClick)="selectPin($event)"

@@ -185,6 +185,23 @@ export interface ApproveRequestInput {
   comment?: string;
 }
 
+/** สิ่งที่ช่างส่งไปตอนกดเริ่มงาน */
+export interface StartJobInput {
+  /** บันทึกหน้างาน ไม่บังคับ — ถูกเก็บลง status_history แล้วโชว์บนไทม์ไลน์ */
+  comment?: string;
+}
+
+/**
+ * สิ่งที่ช่างส่งไปตอนปิดงาน
+ *
+ * รูปหลังซ่อมบังคับอย่างน้อย 1 ใบ เป็นหลักฐานว่าซ่อมจริง
+ * ไม่ส่ง summary มา backend จะใส่ข้อความอัตโนมัติว่าปิดงานพร้อมแนบรูปกี่รูป
+ */
+export interface CompleteJobInput {
+  summary?: string;
+  images: File[];
+}
+
 /**
  * ประกอบรหัสคำร้อง เช่น 'RR-69-0142'
  *

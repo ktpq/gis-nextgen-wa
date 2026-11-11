@@ -22,36 +22,27 @@
     </div>
   </header>
 
-  @if (visible().length) {
+  @if (errorMessage()) {
+    <p class="jobs__error">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <app-skeleton-list [count]="4" />
+  } @else if (visible().length) {
     <div class="list">
       @for (row of visible(); track row.request.id) {
         <a class="job" [routerLink]="['/road-repair/technician/jobs', row.request.id]">
           <span class="job__chip">
-            <app-status-chip [status]="row.status" />
+            <app-status-chip [status]="row.request.displayStatus" />
           </span>
 
           <span class="job__main">
             <strong class="job__title">{{ row.request.title }}</strong>
-            <span class="job__code">{{ row.code }}</span>
+            <span class="job__code">{{ row.request.code }}</span>
           </span>
 
           <span class="job__side">
             <span class="job__time">{{ row.timeText }}</span>
-            <span class="job__dist">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M21 3 3 10.5l8 3 3 8z" />
-              </svg>
-              ห่างจากคุณประมาณ {{ row.distance }} กม.
-            </span>
           </span>
 
           <svg

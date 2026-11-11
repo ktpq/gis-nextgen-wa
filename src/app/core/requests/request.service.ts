@@ -4,11 +4,13 @@ import { Observable } from 'rxjs';
 
 import {
   ApproveRequestInput,
+  CompleteJobInput,
   CreateRequestInput,
   CreateRequestResult,
   RequestDetail,
   RequestListQuery,
   RequestListResult,
+  StartJobInput,
 } from './request.models';
 
 /**
@@ -42,6 +44,22 @@ export class RequestService {
     return this.http.get<RequestListResult>('/request', { params });
   }
 
+  /**
+   * คิวงานที่แอดมินอนุมัติแล้วแต่ยังไม่มีช่างคนไหนกดรับ
+   *
+   * แยก endpoint จาก list() เพราะ "คิว" ถูกนิยามด้วยสถานะอยู่แล้ว
+   * จึงไม่มีตัวกรองอะไรนอกจากการแบ่งหน้า
+   * SP เรียงตามความสำคัญแล้ว tie-break ด้วยเวลาอนุมัติมาให้เรียบร้อย ไม่ต้องเรียงซ้ำ
+   */
+  queue(query: { page?: number; pageSize?: number } = {}): Observable<RequestListResult> {
+    let params = new HttpParams();
+
+    if (query.page !== undefined) params = params.set('page', String(query.page));
+    if (query.pageSize !== undefined) params = params.set('pageSize', String(query.pageSize));
+
+    return this.http.get<RequestListResult>('/request/queue', { params });
+  }
+
   /** คำร้องใบเดียวพร้อมรูปและประวัติ — ไม่ใช่ของเราจะได้ 404 */
   getById(id: number): Observable<RequestDetail> {
     return this.http.get<RequestDetail>(`/request/${id}`);
@@ -55,6 +73,44 @@ export class RequestService {
    */
   approve(id: number, input: ApproveRequestInput): Observable<RequestDetail> {
     return this.http.post<RequestDetail>(`/request/${id}/approve`, input);
+  }
+
+  /**
+   * ช่างกดรับงานจากคิว
+   *
+   * ตอบ 409 ถ้าช่างคนอื่นชิงรับไปก่อน — การกันแย่งงานอยู่ใน SP
+   * (UPDATE ... WHERE technician_id IS NULL) ไม่ใช่การเช็คก่อนแล้วค่อยเขียน
+   */
+  accept(id: number): Observable<RequestDetail> {
+    // ไม่มี body แต่ต้องส่ง {} เพราะ HttpClient บังคับให้ post มีอาร์กิวเมนต์ body
+    return this.http.post<RequestDetail>(`/request/${id}/accept`, {});
+  }
+
+  /**
+   * ช่างกดเริ่มงาน — สถานะในตาราง requests ไม่เปลี่ยน (เป็น InProgress อยู่แล้ว)
+   * แต่จะมีแถวใหม่ใน status_history ซึ่งทำให้ displayStatus ขยับจาก accepted เป็น inProgress
+   *
+   * ต้องส่ง body เป็น JSON เสมอ (แม้จะว่าง) เพราะฝั่ง backend ใช้ [FromBody]
+   * ถ้าไม่ส่งอะไรเลยอาจได้ 415 Unsupported Media Type
+   */
+  start(id: number, input: StartJobInput = {}): Observable<RequestDetail> {
+    return this.http.post<RequestDetail>(`/request/${id}/start`, input);
+  }
+
+  /** ช่างปิดงาน พร้อมแนบรูปหลังซ่อม 1-5 ใบ */
+  complete(id: number, input: CompleteJobInput): Observable<RequestDetail> {
+    const form = new FormData();
+
+    if (input.summary) {
+      form.append('summary', input.summary);
+    }
+
+    for (const file of input.images) {
+      form.append('images', file);
+    }
+
+    // ห้ามตั้ง Content-Type เอง ด้วยเหตุผลเดียวกับตอนสร้างคำร้อง
+    return this.http.post<RequestDetail>(`/request/${id}/complete`, form);
   }
 
   /** สร้างคำร้องใหม่พร้อมแนบรูป */
