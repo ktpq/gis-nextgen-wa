@@ -15,11 +15,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideMapPin, LucideSave } from '@lucide/angular';
 import { WaterReportsService } from '../../../services/water-reports.service';
-import {
-  PROVINCES,
-  REPORT_CATEGORIES,
-  REPORT_STATUSES,
-} from '../../../shared/constants/water-report-reference';
+import { REPORT_STATUSES } from '../../../shared/constants/water-report-reference';
 import { ApiValidationProblem } from '../../../types/api-validation-problem';
 import {
   CreateWaterReportRequest,
@@ -32,6 +28,8 @@ import { hasValidReportLocation } from '../../../shared/utils/water-report-locat
 import { provinceForBoundary } from '../../../shared/utils/province-boundary';
 import { ProvincesService } from '../../../services/provinces.service';
 import { ProvinceReference, ProvinceQueryResponse } from '../../../types/province';
+import { CategoriesService } from '../../../services/categories.service';
+import { CategoryReference } from '../../../types/category';
 import { Observable, Subscription, timeout } from 'rxjs';
 
 @Component({
@@ -51,13 +49,14 @@ export class ReportFormComponent implements OnInit {
   @ViewChild('latitudeInput') private latitudeInput?: ElementRef<HTMLInputElement>;
   private readonly reportsService = inject(WaterReportsService);
   private readonly provincesService = inject(ProvincesService);
+  private readonly categoriesService = inject(CategoriesService);
   private provinceRequest?: Subscription;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly provinces = PROVINCES;
-  readonly categories = REPORT_CATEGORIES;
+  readonly provinces = signal<ProvinceReference[]>([]);
+  readonly categories = signal<CategoryReference[]>([]);
   readonly isSaving = signal(false);
   readonly isSaved = signal(false);
   readonly submitted = signal(false);
@@ -79,12 +78,12 @@ export class ReportFormComponent implements OnInit {
     provinceId: new FormControl<number | null>(null, [
       Validators.required,
       (control) =>
-        PROVINCES.some((province) => province.id === control.value) ? null : { reference: true },
+        this.provinces().some((province) => province.provinceId === control.value) ? null : { reference: true },
     ]),
     categoryId: new FormControl<number | null>(null, [
       Validators.required,
       (control) =>
-        REPORT_CATEGORIES.some((category) => category.id === control.value)
+        this.categories().some((category) => category.categoryId === control.value)
           ? null
           : { reference: true },
     ]),
@@ -122,6 +121,20 @@ export class ReportFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.provincesService.getProvinces().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => {
+        this.provinces.set(items);
+        this.form.controls.provinceId.updateValueAndValidity();
+      },
+      error: () => this.error.set('ไม่สามารถโหลดรายการจังหวัดได้'),
+    });
+    this.categoriesService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => {
+        this.categories.set(items);
+        this.form.controls.categoryId.updateValueAndValidity();
+      },
+      error: () => this.error.set('ไม่สามารถโหลดประเภทปัญหาได้'),
+    });
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) return;
     const id = Number(idParam);
@@ -250,7 +263,7 @@ export class ReportFormComponent implements OnInit {
     if (!location || !hasValidReportLocation(location) || this.isLocatingProvince()) return;
 
     const previous = this.form.getRawValue();
-    const provinceId = this.pendingProvince()?.id ?? null;
+    const provinceId = this.pendingProvince()?.provinceId ?? null;
     this.form.patchValue({ ...location, provinceId });
     this.form.controls.provinceId.markAsTouched();
     this.locationNotice.set(
@@ -315,7 +328,7 @@ export class ReportFormComponent implements OnInit {
       response.features.map((feature) => String(feature?.attributes?.P_code ?? '').trim()),
     );
     const [code] = codes;
-    const province = codes.size === 1 && code ? provinceForBoundary(code) : undefined;
+    const province = codes.size === 1 && code ? provinceForBoundary(code, undefined, this.provinces()) : undefined;
     if (province) {
       this.pendingProvince.set(province);
       return;
@@ -346,6 +359,10 @@ export class ReportFormComponent implements OnInit {
         : 'ระดับน้ำใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง';
     }
     return 'กรุณาตรวจสอบข้อมูลนี้';
+  }
+
+  categoryLabel(name: string): string {
+    return ({ 'Water Leak': 'ท่อน้ำรั่ว', Flood: 'น้ำท่วม', 'Water Pollution': 'น้ำเสีย' } as Record<string, string>)[name] ?? name;
   }
 
   canDeactivate(): boolean {

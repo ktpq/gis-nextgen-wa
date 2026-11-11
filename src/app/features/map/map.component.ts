@@ -4,13 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucidePlus, LucideRefreshCw } from '@lucide/angular';
 import { timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
+import { CategoriesService } from '../../services/categories.service';
 import { ReportMapComponent } from '../../shared/components/report-map/report-map.component';
-import {
-  REPORT_CATEGORIES,
-  UNKNOWN_REPORT_CATEGORY,
-} from '../../shared/constants/water-report-reference';
 import { WaterReport } from '../../types/water-report';
 import { hasValidReportLocation } from '../../shared/utils/water-report-location';
+import { CategoryReference } from '../../types/category';
+import { REPORT_CATEGORIES, UNKNOWN_REPORT_CATEGORY } from '../../shared/constants/water-report-reference';
 
 @Component({
   selector: 'app-map',
@@ -21,13 +20,21 @@ export class MapComponent implements OnInit {
   private readonly reportsService = inject(WaterReportsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly categoriesService = inject(CategoriesService);
 
   readonly reports = signal<WaterReport[]>([]);
   readonly isLoading = signal(false);
   readonly hasLoaded = signal(false);
   readonly error = signal<string | null>(null);
   readonly selectedReportId = signal<number | null>(null);
-  readonly categories = [...REPORT_CATEGORIES, UNKNOWN_REPORT_CATEGORY];
+  readonly categoryReferences = signal<CategoryReference[]>([]);
+  readonly categories = computed(() => [
+    ...this.categoryReferences().map((item) => ({
+      label: ({ 'Water Leak': 'ท่อน้ำรั่ว', Flood: 'น้ำท่วม', 'Water Pollution': 'น้ำเสีย' } as Record<string, string>)[item.categoryName] ?? item.categoryName,
+      color: REPORT_CATEGORIES.find((preset) => preset.name === item.categoryName)?.color ?? UNKNOWN_REPORT_CATEGORY.color,
+    })),
+    UNKNOWN_REPORT_CATEGORY,
+  ]);
   readonly selectedReportMissing = computed(
     () =>
       this.hasLoaded() &&
@@ -39,6 +46,9 @@ export class MapComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.categoriesService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => this.categoryReferences.set(items),
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const reportId = Number(params.get('reportId'));
       this.selectedReportId.set(Number.isSafeInteger(reportId) && reportId > 0 ? reportId : null);

@@ -1,7 +1,9 @@
 export interface ProvinceReference {
-  id: number;
-  code: string;
-  name: string;
+  provinceId: number;
+  provinceCode: string;
+  provinceName: string;
+  region?: string | null;
+  areaKm2?: number | null;
 }
 
 export interface ProvinceQueryResponse {

@@ -6,16 +6,15 @@ import { RouterLink } from '@angular/router';
 import { LucidePlus, LucideRefreshCw } from '@lucide/angular';
 import { timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
+import { ProvincesService } from '../../services/provinces.service';
+import { CategoriesService } from '../../services/categories.service';
 import { WaterReport } from '../../types/water-report';
 import { ReportMapComponent } from '../../shared/components/report-map/report-map.component';
-import {
-  PROVINCES,
-  REPORT_CATEGORIES,
-  REPORT_STATUSES,
-  UNKNOWN_REPORT_CATEGORY,
-} from '../../shared/constants/water-report-reference';
+import { REPORT_CATEGORIES, REPORT_STATUSES, UNKNOWN_REPORT_CATEGORY } from '../../shared/constants/water-report-reference';
 import { reportCreatedAtUtc } from '../../shared/utils/water-report-date';
 import { hasValidReportLocation } from '../../shared/utils/water-report-location';
+import { ProvinceReference } from '../../types/province';
+import { CategoryReference } from '../../types/category';
 
 @Component({
   selector: 'app-overview',
@@ -24,14 +23,24 @@ import { hasValidReportLocation } from '../../shared/utils/water-report-location
 })
 export class OverviewComponent implements OnInit {
   private readonly service = inject(WaterReportsService);
+  private readonly provincesService = inject(ProvincesService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   readonly reports = signal<WaterReport[]>([]);
   readonly isLoading = signal(false);
   readonly hasLoaded = signal(false);
   readonly error = signal<string | null>(null);
-  readonly provinceId = signal<number>(PROVINCES[0].id);
-  readonly provinces = PROVINCES;
-  readonly categories = [...REPORT_CATEGORIES, UNKNOWN_REPORT_CATEGORY];
+  readonly provinceId = signal<number>(1);
+  readonly provinces = signal<ProvinceReference[]>([]);
+  readonly categories = signal<CategoryReference[]>([]);
+  readonly categoryItems = computed(() => [
+    ...this.categories().map((item) => ({
+      id: item.categoryId,
+      label: this.categoryLabel(item.categoryName),
+      color: REPORT_CATEGORIES.find((preset) => preset.name === item.categoryName)?.color ?? UNKNOWN_REPORT_CATEGORY.color,
+    })),
+    UNKNOWN_REPORT_CATEGORY,
+  ]);
   readonly statuses = REPORT_STATUSES;
   readonly kpis = computed(() => [
     { label: 'รายงานทั้งหมด', count: this.reports().length },
@@ -50,9 +59,9 @@ export class OverviewComponent implements OnInit {
   );
   readonly provinceSummary = computed(() => ({
     total: this.provinceReports().length,
-    categories: REPORT_CATEGORIES.map((category) => ({
-      label: category.label,
-      count: this.provinceReports().filter((report) => report.categoryId === category.id).length,
+    categories: this.categories().map((category) => ({
+      label: this.categoryLabel(category.categoryName),
+      count: this.provinceReports().filter((report) => report.categoryId === category.categoryId).length,
     })),
     statuses: this.statuses.map((status) => ({
       label: status.label,
@@ -64,6 +73,15 @@ export class OverviewComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.provincesService.getProvinces().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => {
+        this.provinces.set(items);
+        this.provinceId.set(items.find((item) => item.provinceCode === '10')?.provinceId ?? items[0]?.provinceId ?? 0);
+      },
+    });
+    this.categoriesService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => this.categories.set(items),
+    });
     this.loadReports();
   }
 
@@ -94,5 +112,9 @@ export class OverviewComponent implements OnInit {
 
   statusLabel(value: string): string {
     return this.statuses.find((status) => status.value === value)?.label ?? value;
+  }
+
+  categoryLabel(name: string): string {
+    return ({ 'Water Leak': 'ท่อน้ำรั่ว', Flood: 'น้ำท่วม', 'Water Pollution': 'น้ำเสีย' } as Record<string, string>)[name] ?? name;
   }
 }

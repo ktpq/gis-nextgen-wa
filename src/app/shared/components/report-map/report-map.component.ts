@@ -11,6 +11,8 @@ import {
   signal,
 } from '@angular/core';
 import { LucideLocateFixed } from '@lucide/angular';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 
 // Map Components สร้างและดูแล MapView ให้เอง
 import '@arcgis/map-components/components/arcgis-map';
@@ -27,10 +29,12 @@ import { PROVINCE_SERVICE_URL } from '../../../core/config/api-url.token';
 import { PROVINCE_REPORT_COUNT_COLORS } from '../../constants/province-report-count';
 import { provinceForBoundary } from '../../utils/province-boundary';
 import { WaterReport } from '../../../types/water-report';
+import { CategoryReference } from '../../../types/category';
+import { ProvincesService } from '../../../services/provinces.service';
+import { CategoriesService } from '../../../services/categories.service';
 import { MapLocation } from '../../../types/map-location';
 import {
   REPORT_CATEGORIES,
-  PROVINCES,
   REPORT_STATUSES,
   UNKNOWN_REPORT_CATEGORY,
 } from '../../constants/water-report-reference';
@@ -60,6 +64,9 @@ export class ReportMapComponent implements AfterViewInit {
   readonly countColors = PROVINCE_REPORT_COUNT_COLORS;
   private readonly clickedProvinceId = signal<number | null>(null);
   private readonly provinceUrl = inject(PROVINCE_SERVICE_URL);
+  private readonly provincesService = inject(ProvincesService);
+  private readonly categoriesService = inject(CategoriesService);
+  private readonly categoryReferences = signal<CategoryReference[]>([]);
   private readonly provinceGraphics = signal<Graphic[]>([]);
   private provinceLayer?: GraphicsLayer;
   private boundaryRequest?: AbortController;
@@ -85,6 +92,9 @@ export class ReportMapComponent implements AfterViewInit {
   readonly isReady = computed(() => this.mapElement() !== null);
 
   constructor() {
+    this.categoriesService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => this.categoryReferences.set(items),
+    });
     effect(() => {
       const reports = this.reports();
       const selectedReportId = this.selectedReportId();
@@ -254,6 +264,7 @@ export class ReportMapComponent implements AfterViewInit {
     const source = new FeatureLayer({ url: this.provinceUrl });
     const timer = setTimeout(() => request.abort(), 30_000);
     try {
+      const provinces = await firstValueFrom(this.provincesService.getProvinces());
       // Query ทุก object ID ก่อน เพื่อไม่ให้ข้อมูลขาดเพราะ service จำกัดจำนวนแถว
       const ids = await source.queryObjectIds({ where: '1=1' }, { signal: request.signal });
       const graphics: Graphic[] = [];
@@ -269,19 +280,19 @@ export class ReportMapComponent implements AfterViewInit {
         if (result.exceededTransferLimit) throw new Error('Incomplete boundaries');
         for (const feature of result.features) {
           const code = String(feature.attributes.P_code ?? '').trim();
-          const province = provinceForBoundary(code, feature.attributes.P_Name_T);
+          const province = provinceForBoundary(code, feature.attributes.P_Name_T, provinces);
           if (!province || feature.geometry?.type !== 'polygon')
             throw new Error('Unknown province mapping');
           graphics.push(
             new Graphic({
               geometry: feature.geometry,
-              attributes: { provinceId: province.id, name: province.name },
+              attributes: { provinceId: province.provinceId, name: province.provinceName },
             }),
           );
         }
       }
       if (
-        new Set(graphics.map((graphic) => graphic.attributes.provinceId)).size !== PROVINCES.length
+        new Set(graphics.map((graphic) => graphic.attributes.provinceId)).size !== provinces.length
       )
         throw new Error('Incomplete province mapping');
       if (
@@ -353,9 +364,8 @@ export class ReportMapComponent implements AfterViewInit {
     const content = document.createElement('div');
     const lines = [
       `ทั้งหมด ${reports.length} รายงาน`,
-      ...REPORT_CATEGORIES.map(
-        (item) =>
-          `${item.label}: ${reports.filter((report) => report.categoryId === item.id).length}`,
+      ...this.categoryReferences().map(
+        (item) => `${this.categoryLabel(item.categoryName)}: ${reports.filter((report) => report.categoryId === item.categoryId).length}`,
       ),
       ...REPORT_STATUSES.map(
         (item) =>
@@ -377,10 +387,10 @@ export class ReportMapComponent implements AfterViewInit {
 
   private createPointGraphic(report: WaterReport): Graphic {
     const point = new Point({ latitude: report.latitude, longitude: report.longitude });
-    const category = REPORT_CATEGORIES.find((item) => item.id === report.categoryId);
+    const category = this.categoryReferences().find((item) => item.categoryId === report.categoryId);
     const markerSymbol = new SimpleMarkerSymbol({
       style: 'circle',
-      color: category?.color ?? UNKNOWN_REPORT_CATEGORY.color,
+      color: REPORT_CATEGORIES.find((item) => item.name === category?.categoryName)?.color ?? UNKNOWN_REPORT_CATEGORY.color,
       size: 12,
       outline: { color: '#ffffff', width: 2 },
     });
@@ -470,7 +480,7 @@ export class ReportMapComponent implements AfterViewInit {
     title.textContent = report.title;
     content.append(title);
 
-    const category = REPORT_CATEGORIES.find((item) => item.id === report.categoryId);
+    const category = this.categoryReferences().find((item) => item.categoryId === report.categoryId);
     const status = REPORT_STATUSES.find((item) => item.value === report.status);
     const createdAt = new Date(reportCreatedAtUtc(report.createdAt)).toLocaleString('th-TH', {
       timeZone: 'Asia/Bangkok',
@@ -482,7 +492,7 @@ export class ReportMapComponent implements AfterViewInit {
       minute: '2-digit',
     });
     const details = [
-      `ประเภท: ${category?.label ?? report.categoryName}`,
+      `ประเภท: ${category ? this.categoryLabel(category.categoryName) : report.categoryName}`,
       `จังหวัด: ${report.provinceName}`,
       `สถานะ: ${status?.label ?? report.status}`,
       `ระดับน้ำ: ${report.waterLevelCentimeters} cm`,
@@ -503,5 +513,9 @@ export class ReportMapComponent implements AfterViewInit {
       content.append(editLink);
     }
     return content;
+  }
+
+  private categoryLabel(name: string): string {
+    return ({ 'Water Leak': 'ท่อน้ำรั่ว', Flood: 'น้ำท่วม', 'Water Pollution': 'น้ำเสีย' } as Record<string, string>)[name] ?? name;
   }
 }

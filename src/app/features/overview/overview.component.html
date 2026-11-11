@@ -83,7 +83,7 @@
     aria-label="คำอธิบายสีประเภทปัญหา"
   >
     <span class="font-medium text-brand-primary">ประเภทปัญหา</span>
-    @for (category of categories; track category.label) {
+    @for (category of categoryItems(); track category.label) {
       <span class="inline-flex items-center gap-2 text-slate-600"
         ><span
           class="size-3 rounded-full"
@@ -134,8 +134,8 @@
         [ngModel]="provinceId()"
         (ngModelChange)="provinceId.set($event)"
       >
-        @for (province of provinces; track province.id) {
-          <option [ngValue]="province.id">{{ province.name }}</option>
+        @for (province of provinces(); track province.provinceId) {
+          <option [ngValue]="province.provinceId">{{ province.provinceName }}</option>
         }
       </select>
       @if (hasLoaded()) {
