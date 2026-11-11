@@ -112,7 +112,7 @@
             id="report-search"
             type="search"
             [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
+            (ngModelChange)="updateFilter('search', $event)"
             placeholder="ค้นหาชื่อเรื่องรายงาน"
             class="field-control pl-10"
           />
@@ -123,12 +123,12 @@
         <select
           id="province-filter"
           [ngModel]="province()"
-          (ngModelChange)="province.set($event)"
+          (ngModelChange)="updateFilter('province', $event)"
           class="field-control"
         >
           <option value="">ทุกจังหวัด</option>
-          @for (item of provinces; track item.id) {
-            <option [value]="item.id">{{ item.name }}</option>
+          @for (item of provinces(); track item.provinceId) {
+            <option [value]="item.provinceId">{{ item.provinceName }}</option>
           }
         </select>
       </div>
@@ -137,12 +137,12 @@
         <select
           id="category-filter"
           [ngModel]="category()"
-          (ngModelChange)="category.set($event)"
+          (ngModelChange)="updateFilter('category', $event)"
           class="field-control"
         >
           <option value="">ทุกประเภท</option>
-          @for (item of categories; track item.id) {
-            <option [value]="item.id">{{ item.label }}</option>
+          @for (item of categories(); track item.categoryId) {
+            <option [value]="item.categoryId">{{ categoryLabel(item.categoryId, item.categoryName) }}</option>
           }
         </select>
       </div>
@@ -151,7 +151,7 @@
         <select
           id="status-filter"
           [ngModel]="status()"
-          (ngModelChange)="status.set($event)"
+          (ngModelChange)="updateFilter('status', $event)"
           class="field-control"
         >
           <option value="">ทุกสถานะ</option>
@@ -180,7 +180,6 @@
         </button>
       </div>
     }
-
     @if (isLoading()) {
       <div role="status" class="px-6 py-16 text-center text-sm text-slate-500">
         กำลังโหลดข้อมูลรายงาน...

@@ -13,15 +13,15 @@ import {
   LucideSlidersHorizontal,
   LucideTrash2,
 } from '@lucide/angular';
-import { timeout } from 'rxjs';
+import { EMPTY, Subject, catchError, debounceTime, switchMap, timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
 import { WaterReport } from '../../types/water-report';
+import { CategoryReference } from '../../types/category';
+import { ProvincesService } from '../../services/provinces.service';
+import { CategoriesService } from '../../services/categories.service';
+import { ProvinceReference } from '../../types/province';
 import { reportCreatedAtUtc } from '../../shared/utils/water-report-date';
-import {
-  REPORT_CATEGORIES,
-  REPORT_STATUSES,
-  PROVINCES,
-} from '../../shared/constants/water-report-reference';
+import { REPORT_STATUSES } from '../../shared/constants/water-report-reference';
 
 @Component({
   selector: 'app-water-reports',
@@ -42,6 +42,8 @@ import {
 })
 export class WaterReportsComponent implements OnInit {
   private readonly reportsService = inject(WaterReportsService);
+  private readonly provincesService = inject(ProvincesService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -56,8 +58,8 @@ export class WaterReportsComponent implements OnInit {
   readonly deletedReportId = signal<number | null>(null);
   readonly deletingReportId = signal<number | null>(null);
   readonly deleteError = signal<string | null>(null);
-  readonly provinces = PROVINCES;
-  readonly categories = REPORT_CATEGORIES;
+  readonly provinces = signal<ProvinceReference[]>([]);
+  readonly categories = signal<CategoryReference[]>([]);
   readonly statuses = REPORT_STATUSES;
 
   // ค่าที่ผู้ใช้เลือกในตัวกรอง
@@ -70,34 +72,39 @@ export class WaterReportsComponent implements OnInit {
     Boolean(this.search().trim() || this.province() || this.category() || this.status()),
   );
 
-  readonly filteredReports = computed(() => {
-    const searchTerm = this.search().trim().toLocaleLowerCase('th');
-    const selectedProvince = this.province();
-    const selectedCategory = this.category();
-    const selectedStatus = this.status();
-    const sortOldestFirst = this.sort() === 'oldest';
-
-    const matchingReports = this.reports().filter((report) => {
-      const title = report.title.toLocaleLowerCase('th');
-
-      if (searchTerm && !title.includes(searchTerm)) return false;
-      if (selectedProvince && String(report.provinceId) !== selectedProvince) return false;
-      if (selectedCategory && String(report.categoryId) !== selectedCategory) return false;
-      if (selectedStatus && report.status !== selectedStatus) return false;
-
-      return true;
-    });
-
-    return matchingReports.sort((firstReport, secondReport) => {
+  private readonly filterChanges = new Subject<void>();
+  readonly filteredReports = computed(() =>
+    [...this.reports()].sort((firstReport, secondReport) => {
+      const sortOldestFirst = this.sort() === 'oldest';
       const firstCreatedAt = Date.parse(firstReport.createdAt);
       const secondCreatedAt = Date.parse(secondReport.createdAt);
-
       if (sortOldestFirst) return firstCreatedAt - secondCreatedAt;
       return secondCreatedAt - firstCreatedAt;
-    });
-  });
+    }),
+  );
 
   constructor() {
+    this.filterChanges.pipe(
+      debounceTime(250),
+      switchMap(() => this.fetchReports().pipe(
+        catchError(() => {
+          this.error.set(
+            this.deletedReportId() !== null
+              ? 'ลบรายงานสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
+              : this.createdReportId() !== null || this.updatedReportId() !== null
+                ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
+                : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
+          );
+          this.isLoading.set(false);
+          return EMPTY;
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((reports) => {
+      this.reports.set(reports.map((report) => this.normalizeCreatedAt(report)));
+      this.hasLoaded.set(true);
+      this.isLoading.set(false);
+    });
     // Navigation state ต้องอ่านขณะสร้าง component ก่อน navigation จบ
     const createdReportId = this.router.currentNavigation()?.extras.state?.['createdReportId'];
     if (Number.isSafeInteger(createdReportId) && createdReportId > 0) {
@@ -110,39 +117,38 @@ export class WaterReportsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.provincesService.getProvinces().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => this.provinces.set(items),
+      error: () => this.error.set('ไม่สามารถโหลดรายการจังหวัดได้'),
+    });
+    this.categoriesService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => this.categories.set(items),
+      error: () => this.error.set('ไม่สามารถโหลดประเภทปัญหาได้'),
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.province.set(params.get('provinceId') ?? '');
+      this.loadReports();
     });
-
-    this.loadReports();
   }
 
   loadReports(): void {
-    if (this.isLoading()) return;
+    this.filterChanges.next();
+  }
+
+  updateFilter(filter: 'search' | 'province' | 'category' | 'status', value: string): void {
+    this[filter].set(value);
+    this.filterChanges.next();
+  }
+
+  private fetchReports() {
     this.isLoading.set(true);
     this.error.set(null);
-
-    this.reportsService
-      .getWaterReports()
-      .pipe(timeout(15_000), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (reports) => {
-          const reportsWithTimezone = reports.map((report) => this.normalizeCreatedAt(report));
-          this.reports.set(reportsWithTimezone);
-          this.hasLoaded.set(true);
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.error.set(
-            this.deletedReportId() !== null
-              ? 'ลบรายงานสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
-              : this.createdReportId() !== null || this.updatedReportId() !== null
-                ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
-                : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
-          );
-          this.isLoading.set(false);
-        },
-      });
+    return this.reportsService.searchWaterReports({
+      keyword: this.search(),
+      provinceId: this.province() ? Number(this.province()) : undefined,
+      categoryId: this.category() ? Number(this.category()) : undefined,
+      status: this.status(),
+    }).pipe(timeout(15_000));
   }
 
   deleteReport(report: WaterReport): void {
@@ -182,10 +188,16 @@ export class WaterReportsComponent implements OnInit {
     this.province.set('');
     this.category.set('');
     this.status.set('');
+    this.loadReports();
   }
 
   categoryLabel(id: number, fallback: string): string {
-    return this.categories.find((category) => category.id === id)?.label ?? fallback;
+    return this.categoryLabelFor(this.categories(), id, fallback);
+  }
+
+  private categoryLabelFor(items: CategoryReference[], id: number, fallback: string): string {
+    const name = items.find((item) => item.categoryId === id)?.categoryName ?? fallback;
+    return ({ 'Water Leak': 'ท่อน้ำรั่ว', Flood: 'น้ำท่วม', 'Water Pollution': 'น้ำเสีย' } as Record<string, string>)[name] ?? name;
   }
 
   statusLabel(value: string): string {

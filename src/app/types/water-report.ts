@@ -4,7 +4,7 @@ export interface WaterReport {
   categoryId: number;
   provinceCode: string;
   provinceName: string;
-  region: string;
+  region: string | null;
   categoryName: string;
   title: string;
   description: string | null;
@@ -14,6 +14,13 @@ export interface WaterReport {
   status: string;
   createdAt: string;
   updatedAt: string | null;
+}
+
+export interface WaterReportSearchParams {
+  keyword?: string;
+  provinceId?: number;
+  categoryId?: number;
+  status?: string;
 }
 
 export interface CreateWaterReportRequest {

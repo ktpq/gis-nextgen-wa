@@ -7,6 +7,7 @@ import {
   CreateWaterReportResponse,
   WaterReport,
   UpdateWaterReportRequest,
+  WaterReportSearchParams,
 } from '../types/water-report';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +17,15 @@ export class WaterReportsService {
 
   getWaterReports(): Observable<WaterReport[]> {
     return this.http.get<WaterReport[]>(this.API_URL);
+  }
+
+  searchWaterReports(filters: WaterReportSearchParams): Observable<WaterReport[]> {
+    const params: Record<string, string | number> = {};
+    if (filters.keyword?.trim()) params['keyword'] = filters.keyword.trim();
+    if (filters.provinceId) params['provinceId'] = filters.provinceId;
+    if (filters.categoryId) params['categoryId'] = filters.categoryId;
+    if (filters.status) params['status'] = filters.status;
+    return this.http.get<WaterReport[]>(`${this.API_URL}/search`, { params });
   }
 
   createWaterReport(data: CreateWaterReportRequest): Observable<CreateWaterReportResponse> {
