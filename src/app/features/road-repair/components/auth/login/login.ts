@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 /** หน้าแรกของแต่ละบทบาท ใช้ทั้งตอน submit และปุ่ม DEMO */
 const HOME_BY_ROLE = {
   citizen: '/road-repair/citizen/requests',
-  admin: '/road-repair/admin/dashboard',
+  admin: '/road-repair/admin/requests',
   technician: '/road-repair/technician/queue',
 };
 

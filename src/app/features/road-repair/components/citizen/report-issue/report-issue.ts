@@ -1,9 +1,10 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MOCK_REQUESTS, TECHNICIAN_ORIGIN } from '../../../mock-data';
 import { MapPlaceholder } from '../../shared/map-placeholder/map-placeholder';
+import "@arcgis/map-components/components/arcgis-map";
 
 const MAX_PHOTOS = 5;
 const MAX_SIZE_MB = 5;
@@ -16,9 +17,10 @@ interface PhotoPreview {
 
 @Component({
   selector: 'app-report-issue',
-  imports: [ReactiveFormsModule, MapPlaceholder],
+  imports: [ReactiveFormsModule],
   templateUrl: './report-issue.html',
   styleUrl: './report-issue.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportIssue {
   private fb = inject(FormBuilder);
