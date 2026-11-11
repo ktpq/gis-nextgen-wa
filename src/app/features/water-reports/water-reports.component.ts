@@ -1,4 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import {
   LucideRefreshCw,
   LucideSearch,
   LucideSlidersHorizontal,
+  LucideTrash2,
 } from '@lucide/angular';
 import { timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
@@ -34,6 +36,7 @@ import {
     LucideRefreshCw,
     LucideSearch,
     LucideSlidersHorizontal,
+    LucideTrash2,
   ],
   templateUrl: './water-reports.component.html',
 })
@@ -50,6 +53,9 @@ export class WaterReportsComponent implements OnInit {
   readonly hasLoaded = signal(false);
   readonly createdReportId = signal<number | null>(null);
   readonly updatedReportId = signal<number | null>(null);
+  readonly deletedReportId = signal<number | null>(null);
+  readonly deletingReportId = signal<number | null>(null);
+  readonly deleteError = signal<string | null>(null);
   readonly provinces = PROVINCES;
   readonly categories = REPORT_CATEGORIES;
   readonly statuses = REPORT_STATUSES;
@@ -128,11 +134,45 @@ export class WaterReportsComponent implements OnInit {
         },
         error: () => {
           this.error.set(
-            this.createdReportId() !== null || this.updatedReportId() !== null
-              ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
-              : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
+            this.deletedReportId() !== null
+              ? 'ลบรายงานสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
+              : this.createdReportId() !== null || this.updatedReportId() !== null
+                ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
+                : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
           );
           this.isLoading.set(false);
+        },
+      });
+  }
+
+  deleteReport(report: WaterReport): void {
+    if (this.deletingReportId() !== null || this.isLoading()) return;
+    if (!window.confirm(`ต้องการลบรายงาน “${report.title}” (#${report.reportId}) ใช่หรือไม่?`))
+      return;
+
+    this.deletingReportId.set(report.reportId);
+    this.deleteError.set(null);
+    this.reportsService
+      .deleteWaterReport(report.reportId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deletingReportId.set(null);
+          this.deletedReportId.set(report.reportId);
+          this.reports.update((reports) =>
+            reports.filter((item) => item.reportId !== report.reportId),
+          );
+          this.loadReports();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.deletingReportId.set(null);
+          this.deleteError.set(
+            error.status === 0
+              ? 'ไม่สามารถยืนยันผลการลบได้ กรุณาโหลดข้อมูลใหม่ก่อนลองอีกครั้ง'
+              : error.status === 404
+                ? 'ไม่พบรายงานนี้แล้ว กรุณาโหลดข้อมูลใหม่'
+                : 'ไม่สามารถลบรายงานได้ กรุณาลองอีกครั้ง',
+          );
         },
       });
   }

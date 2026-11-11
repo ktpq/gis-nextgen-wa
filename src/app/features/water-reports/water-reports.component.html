@@ -57,6 +57,25 @@
       แก้ไขรายงานเรียบร้อยแล้ว (#{{ updatedReportId() }})
     </div>
   }
+  @if (deletedReportId() !== null) {
+    <div
+      role="status"
+      class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+    >
+      ลบรายงานเรียบร้อยแล้ว (#{{ deletedReportId() }})
+    </div>
+  }
+  @if (deleteError()) {
+    <div
+      role="alert"
+      class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+    >
+      {{ deleteError() }}
+    </div>
+  }
+  @if (deletingReportId() !== null) {
+    <p role="status" class="mb-4 text-sm text-slate-500">กำลังลบรายงาน...</p>
+  }
 
   <div class="overflow-hidden rounded-2xl border border-app-border bg-white shadow-sm">
     <div
@@ -258,6 +277,18 @@
                       title="แก้ไขรายงาน"
                       ><svg lucidePencil class="size-5" aria-hidden="true"></svg
                     ></a>
+                    <button
+                      type="button"
+                      (click)="deleteReport(report)"
+                      [disabled]="deletingReportId() !== null || isLoading()"
+                      class="inline-flex size-10 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-red-600"
+                      [attr.aria-label]="'ลบรายงาน: ' + report.title"
+                      [attr.title]="
+                        deletingReportId() === report.reportId ? 'กำลังลบ...' : 'ลบรายงาน'
+                      "
+                    >
+                      <svg lucideTrash2 class="size-5" aria-hidden="true"></svg>
+                    </button>
                   </td>
                 </tr>
               }

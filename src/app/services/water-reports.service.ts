@@ -25,4 +25,8 @@ export class WaterReportsService {
   updateWaterReport(id: number, data: UpdateWaterReportRequest): Observable<void> {
     return this.http.put<void>(`${this.API_URL}/${id}`, data);
   }
+
+  deleteWaterReport(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.API_URL}/${id}`);
+  }
 }
