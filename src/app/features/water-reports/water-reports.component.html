@@ -178,6 +178,7 @@
                 <th scope="col" class="px-4 py-3 text-right font-medium">ระดับน้ำ (cm)</th>
                 <th scope="col" class="px-4 py-3 font-medium">สถานะ</th>
                 <th scope="col" class="px-6 py-3 font-medium">วันที่สร้าง (เวลาไทย)</th>
+                <th scope="col" class="px-4 py-3 font-medium">การดำเนินการ</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-app-border">
@@ -205,6 +206,15 @@
                   </td>
                   <td class="px-6 py-5 whitespace-nowrap tabular-nums text-slate-500">
                     {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700' }}
+                  </td>
+                  <td class="px-4 py-5 whitespace-nowrap">
+                    <a
+                      routerLink="/map"
+                      [queryParams]="{ reportId: report.reportId }"
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-brand-ocean hover:bg-slate-50"
+                      [attr.aria-label]="'ดูบนแผนที่: ' + report.title"
+                      ><svg lucideMapPin class="size-4" aria-hidden="true"></svg> ดูบนแผนที่</a
+                    >
                   </td>
                 </tr>
               }

@@ -82,10 +82,12 @@ export const PROVINCES = [
 
 // Category IDs verified against the live API, not inferred from insert order.
 export const REPORT_CATEGORIES = [
-  { id: 1, name: 'Water Leak', label: 'ท่อน้ำรั่ว' },
-  { id: 2, name: 'Flood', label: 'น้ำท่วม' },
-  { id: 3, name: 'Water Pollution', label: 'น้ำเสีย' },
+  { id: 1, name: 'Water Leak', label: 'ท่อน้ำรั่ว', color: '#F59E0B' },
+  { id: 2, name: 'Flood', label: 'น้ำท่วม', color: '#2563EB' },
+  { id: 3, name: 'Water Pollution', label: 'น้ำเสีย', color: '#9333EA' },
 ] as const;
+
+export const UNKNOWN_REPORT_CATEGORY = { label: 'อื่น ๆ', color: '#6B7280' } as const;
 
 export const REPORT_STATUSES = [
   { value: 'Pending', label: 'รอดำเนินการ' },

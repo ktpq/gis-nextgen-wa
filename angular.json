@@ -30,6 +30,7 @@
                 "input": "public"
               }
             ],
+            "loader": { ".woff2": "file" },
           "styles": ["src/style.css", "src/styles.scss"]
           },
           "configurations": {

@@ -46,5 +46,19 @@
     >
       <svg lucideList class="size-5" aria-hidden="true"></svg> รายงานปัญหาน้ำ
     </a>
+    <a
+      routerLink="/map"
+      routerLinkActive="nav-active"
+      [routerLinkActiveOptions]="{
+        paths: 'exact',
+        queryParams: 'ignored',
+        matrixParams: 'ignored',
+        fragment: 'ignored',
+      }"
+      ariaCurrentWhenActive="page"
+      (click)="isMenuOpen.set(false)"
+      class="mt-1 flex items-center gap-3 rounded-r-xl border-l-3 border-transparent px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+      ><svg lucideMap class="size-5" aria-hidden="true"></svg> แผนที่</a
+    >
   </nav>
 </aside>

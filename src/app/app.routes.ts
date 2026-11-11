@@ -14,6 +14,11 @@ export const routes: Routes = [
             (module) => module.WaterReportsComponent,
           ),
       },
+      {
+        path: 'map',
+        loadComponent: () =>
+          import('./features/map/map.component').then((module) => module.MapComponent),
+      },
     ],
   },
 ];

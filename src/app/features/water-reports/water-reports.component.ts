@@ -2,11 +2,17 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { LucideRefreshCw, LucideSearch, LucideSlidersHorizontal } from '@lucide/angular';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  LucideMapPin,
+  LucideRefreshCw,
+  LucideSearch,
+  LucideSlidersHorizontal,
+} from '@lucide/angular';
 import { timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
 import { WaterReport } from '../../types/water-report';
+import { reportCreatedAtUtc } from '../../shared/utils/water-report-date';
 import {
   REPORT_CATEGORIES,
   REPORT_STATUSES,
@@ -19,6 +25,8 @@ import {
     DatePipe,
     DecimalPipe,
     FormsModule,
+    RouterLink,
+    LucideMapPin,
     LucideRefreshCw,
     LucideSearch,
     LucideSlidersHorizontal,
@@ -122,10 +130,6 @@ export class WaterReportsComponent implements OnInit {
   }
 
   private normalizeCreatedAt(report: WaterReport): WaterReport {
-    const hasTimezone = /(?:z|[+-]\d{2}:\d{2})$/i.test(report.createdAt);
-    if (hasTimezone) return report;
-
-    // Backend เก็บเวลาสร้างเป็น UTC แต่ response ปัจจุบันยังไม่ใส่ timezone
-    return { ...report, createdAt: `${report.createdAt}Z` };
+    return { ...report, createdAt: reportCreatedAtUtc(report.createdAt) };
   }
 }
