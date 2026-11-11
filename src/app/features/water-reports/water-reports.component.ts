@@ -2,9 +2,10 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideMapPin,
+  LucidePlus,
   LucideRefreshCw,
   LucideSearch,
   LucideSlidersHorizontal,
@@ -27,6 +28,7 @@ import {
     FormsModule,
     RouterLink,
     LucideMapPin,
+    LucidePlus,
     LucideRefreshCw,
     LucideSearch,
     LucideSlidersHorizontal,
@@ -37,12 +39,14 @@ export class WaterReportsComponent implements OnInit {
   private readonly reportsService = inject(WaterReportsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   // ข้อมูลและสถานะการโหลด
   readonly reports = signal<WaterReport[]>([]);
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
   readonly hasLoaded = signal(false);
+  readonly createdReportId = signal<number | null>(null);
   readonly provinces = PROVINCES;
   readonly categories = REPORT_CATEGORIES;
   readonly statuses = REPORT_STATUSES;
@@ -84,6 +88,14 @@ export class WaterReportsComponent implements OnInit {
     });
   });
 
+  constructor() {
+    // Navigation state ต้องอ่านขณะสร้าง component ก่อน navigation จบ
+    const createdReportId = this.router.currentNavigation()?.extras.state?.['createdReportId'];
+    if (Number.isSafeInteger(createdReportId) && createdReportId > 0) {
+      this.createdReportId.set(createdReportId);
+    }
+  }
+
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.province.set(params.get('provinceId') ?? '');
@@ -108,7 +120,11 @@ export class WaterReportsComponent implements OnInit {
           this.isLoading.set(false);
         },
         error: () => {
-          this.error.set('ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง');
+          this.error.set(
+            this.createdReportId() !== null
+              ? 'บันทึกสำเร็จ แต่โหลดข้อมูลล่าสุดไม่ได้'
+              : 'ไม่สามารถโหลดข้อมูลรายงานได้ กรุณาลองอีกครั้ง',
+          );
           this.isLoading.set(false);
         },
       });

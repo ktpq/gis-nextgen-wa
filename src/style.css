@@ -17,6 +17,7 @@
   button,
   a,
   input,
+  textarea,
   select {
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ocean;
   }
@@ -31,6 +32,12 @@
 }
 
 @layer components {
+  .button-primary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ocean;
+  }
+  .field-error {
+    @apply mt-2 text-xs text-red-700;
+  }
   .button-secondary {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-app-border bg-white px-4 py-2 text-sm font-medium text-brand-ocean transition-colors hover:bg-slate-50;
   }

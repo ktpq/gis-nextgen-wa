@@ -9,15 +9,25 @@
         คลิกจุดบนแผนที่เพื่อดูรายละเอียดรายงาน สีของจุดแสดงประเภทปัญหา
       </p>
     </div>
-    <button type="button" (click)="loadReports()" [disabled]="isLoading()" class="button-secondary">
-      <svg
-        lucideRefreshCw
-        class="size-4"
-        [class.animate-spin]="isLoading()"
-        aria-hidden="true"
-      ></svg>
-      โหลดข้อมูลใหม่
-    </button>
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        (click)="loadReports()"
+        [disabled]="isLoading()"
+        class="button-secondary"
+      >
+        <svg
+          lucideRefreshCw
+          class="size-4"
+          [class.animate-spin]="isLoading()"
+          aria-hidden="true"
+        ></svg>
+        โหลดข้อมูลใหม่
+      </button>
+      <a routerLink="/water-reports/new" class="button-primary"
+        ><svg lucidePlus class="size-4" aria-hidden="true"></svg>เพิ่มรายงาน</a
+      >
+    </div>
   </div>
 
   @if (isLoading()) {

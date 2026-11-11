@@ -12,16 +12,43 @@
         ค้นหาและติดตามรายงานปัญหาน้ำในแต่ละพื้นที่
       </p>
     </div>
-    <button type="button" (click)="loadReports()" [disabled]="isLoading()" class="button-secondary">
-      <svg
-        lucideRefreshCw
-        class="size-4"
-        [class.animate-spin]="isLoading()"
-        aria-hidden="true"
-      ></svg>
-      โหลดข้อมูลใหม่
-    </button>
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        (click)="loadReports()"
+        [disabled]="isLoading()"
+        class="button-secondary"
+      >
+        <svg
+          lucideRefreshCw
+          class="size-4"
+          [class.animate-spin]="isLoading()"
+          aria-hidden="true"
+        ></svg>
+        โหลดข้อมูลใหม่
+      </button>
+      <a routerLink="/water-reports/new" class="button-primary"
+        ><svg lucidePlus class="size-4" aria-hidden="true"></svg>เพิ่มรายงาน</a
+      >
+    </div>
   </div>
+
+  @if (createdReportId() !== null) {
+    <div
+      role="status"
+      class="mb-6 flex items-center justify-between gap-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+    >
+      <p>เพิ่มรายงานเรียบร้อยแล้ว (#{{ createdReportId() }})</p>
+      <button
+        type="button"
+        (click)="createdReportId.set(null)"
+        aria-label="ปิดข้อความบันทึกสำเร็จ"
+        class="rounded-lg px-2 py-1 underline underline-offset-4"
+      >
+        ปิด
+      </button>
+    </div>
+  }
 
   <div class="overflow-hidden rounded-2xl border border-app-border bg-white shadow-sm">
     <div
@@ -226,6 +253,9 @@
           <h3 class="font-medium text-brand-primary">
             {{ reports().length ? 'ไม่พบรายงานที่ตรงกับตัวกรอง' : 'ยังไม่มีรายงานในระบบ' }}
           </h3>
+          @if (!reports().length) {
+            <a routerLink="/water-reports/new" class="button-primary mt-4">เพิ่มรายงาน</a>
+          }
           @if (hasFilters()) {
             <button type="button" (click)="clearFilters()" class="button-secondary mt-4">
               ล้างตัวกรอง

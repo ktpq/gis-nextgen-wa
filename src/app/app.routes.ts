@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layout';
+import type { ReportFormComponent } from './features/water-reports/report-form/report-form.component';
 
 export const routes: Routes = [
   {
@@ -7,6 +8,14 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'water-reports' },
+      {
+        path: 'water-reports/new',
+        loadComponent: () =>
+          import('./features/water-reports/report-form/report-form.component').then(
+            (module) => module.ReportFormComponent,
+          ),
+        canDeactivate: [(component: ReportFormComponent) => component.canDeactivate()],
+      },
       {
         path: 'water-reports',
         loadComponent: () =>

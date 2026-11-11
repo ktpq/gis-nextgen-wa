@@ -1,7 +1,7 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideRefreshCw } from '@lucide/angular';
+import { LucidePlus, LucideRefreshCw } from '@lucide/angular';
 import { timeout } from 'rxjs';
 import { WaterReportsService } from '../../services/water-reports.service';
 import { ReportMapComponent } from '../../shared/components/report-map/report-map.component';
@@ -14,7 +14,7 @@ import { hasValidReportLocation } from '../../shared/utils/water-report-location
 
 @Component({
   selector: 'app-map',
-  imports: [RouterLink, LucideRefreshCw, ReportMapComponent],
+  imports: [RouterLink, LucidePlus, LucideRefreshCw, ReportMapComponent],
   templateUrl: './map.component.html',
 })
 export class MapComponent implements OnInit {

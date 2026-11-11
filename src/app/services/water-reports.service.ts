@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../core/config/api-url.token';
-import { WaterReport } from '../types/water-report';
+import {
+  CreateWaterReportRequest,
+  CreateWaterReportResponse,
+  WaterReport,
+} from '../types/water-report';
 
 @Injectable({ providedIn: 'root' })
 export class WaterReportsService {
@@ -11,5 +15,9 @@ export class WaterReportsService {
 
   getWaterReports(): Observable<WaterReport[]> {
     return this.http.get<WaterReport[]>(this.API_URL);
+  }
+
+  createWaterReport(data: CreateWaterReportRequest): Observable<CreateWaterReportResponse> {
+    return this.http.post<CreateWaterReportResponse>(this.API_URL, data);
   }
 }

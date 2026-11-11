@@ -15,3 +15,17 @@ export interface WaterReport {
   createdAt: string;
   updatedAt: string | null;
 }
+
+export interface CreateWaterReportRequest {
+  provinceId: number;
+  categoryId: number;
+  title: string;
+  description: string | null;
+  latitude: number;
+  longitude: number;
+  waterLevelCentimeters: number;
+}
+
+export interface CreateWaterReportResponse {
+  reportId: number;
+}
