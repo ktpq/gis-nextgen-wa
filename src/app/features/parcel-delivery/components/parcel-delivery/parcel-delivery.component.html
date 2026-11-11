@@ -1,0 +1,86 @@
+<div class="planner-container">
+  <section class="map-area" aria-label="แผนที่เลือกจุดจัดส่ง">
+    <arcgis-map class="map-view" basemap="topo" center="100.5348, 13.7563" zoom="11"
+      (arcgisViewReadyChange)="onMapReady($event)">
+      <arcgis-zoom slot="bottom-right"></arcgis-zoom>
+      <arcgis-search slot="top-right"></arcgis-search>
+    </arcgis-map>
+
+    <div class="map-guide">
+      <span class="map-guide__icon map-guide__icon--hub" aria-hidden="true"><i class="fi fi-rr-truck-moving"></i></span>
+      <span><strong>ศูนย์พัสดุ</strong> แสดงด้วยหมุดสีน้ำเงิน</span>
+      <span class="map-guide__divider"></span>
+      <span class="map-guide__icon map-guide__icon--pin" aria-hidden="true"><i class="fi fi-rr-map-marker-home"></i></span>
+      <span>คลิกแผนที่เพื่อเลือกปลายทาง</span>
+    </div>
+  </section>
+
+  <aside class="control-panel">
+    <header class="panel-header">
+      <div class="panel-header__icon" aria-hidden="true"><i class="fi fi-rr-package"></i></div>
+      <div>
+        <p class="eyebrow">NEW DELIVERY</p>
+        <h1>สร้างรายการจัดส่ง</h1>
+        <p class="subtitle">เลือกปลายทาง แล้วระบบจะจัดสรรศูนย์พัสดุที่ใกล้ที่สุด</p>
+      </div>
+    </header>
+
+    <button type="button" class="btn-gps" (click)="useCurrentLocation()" [disabled]="isLoading()">
+      <i class="fi fi-bs-location-crosshairs" aria-hidden="true"></i>
+      ใช้ตำแหน่งปัจจุบัน
+    </button>
+
+    <div class="coordinate-card" [class.coordinate-card--active]="destinationLocation()">
+      <i class="fi fi-rr-map-marker-home" aria-hidden="true"></i>
+      <div *ngIf="destinationLocation() as loc; else noLocation">
+        <span class="coordinate-card__label">เลือกตำแหน่งปลายทางแล้ว</span>
+        <strong>{{ loc.lat }}, {{ loc.lon }}</strong>
+      </div>
+      <ng-template #noLocation>
+        <div><span class="coordinate-card__label">ยังไม่ได้เลือกปลายทาง</span><strong>คลิกบนแผนที่ หรือใช้ GPS</strong>
+        </div>
+      </ng-template>
+    </div>
+
+    <form (ngSubmit)="onSubmitParcel()" class="form-body">
+      <div class="form-section-title"><span>ข้อมูลผู้รับ</span></div>
+      <div class="form-group"><label for="rcpName">ชื่อผู้รับ <span>*</span></label><input id="rcpName" type="text"
+          [(ngModel)]="recipientName" name="recipientName" required placeholder="เช่น อรอุมา ดอกพิกุล" /></div>
+      <div class="form-group"><label for="rcpPhone">เบอร์โทรศัพท์ <span>*</span></label><input id="rcpPhone" type="tel"
+          [(ngModel)]="recipientPhone" name="recipientPhone" required placeholder="0123456789" /></div>
+      <div class="form-section-title"><span>รายละเอียดพัสดุ</span></div>
+      <div class="form-group">
+        <label for="pType">ประเภท / ขนาดพัสดุ</label>
+        <select id="pType" [(ngModel)]="parcelType" name="parcelType">
+          <option value="DOCUMENT">ซองเอกสาร</option>
+          <option value="BOX_SMALL">กล่องขนาดเล็ก S (ไม่เกิน 1 กก.)</option>
+          <option value="BOX_MEDIUM">กล่องขนาดกลาง M (ไม่เกิน 5 กก.)</option>
+          <option value="BOX_LARGE">กล่องขนาดใหญ่ L (ไม่เกิน 10 กก.)</option>
+          <option value="FRAGILE">สินค้าแตกหักง่าย / ของเหลว</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="delAddr">ที่อยู่ / จุดสังเกต</label><textarea id="delAddr"
+          [(ngModel)]="deliveryAddress" name="deliveryAddress" rows="2"
+          placeholder="เช่น 202 ถ.นางลิ้นจี่ ช่องนนทรี ยานนาวา กรุงเทพฯ 10120"></textarea></div>
+      <button type="submit" [disabled]="!destinationLocation() || isLoading()" class="btn-submit"><i class="fi fi-rr-truck-pickup" aria-hidden="true"></i>{{ isLoading() ? 'กำลังประมวลผล...' : 'คำนวณและสร้างใบส่งของ' }}</button>
+    </form>
+
+    <section *ngIf="lastBooking() as b" class="result-card" aria-live="polite">
+      <div class="result-card__heading"><span class="success-icon" aria-hidden="true"><i class="fi fi-rr-box-circle-check"></i></span>
+        <div>
+          <p>จัดสรรศูนย์พัสดุสำเร็จ</p>
+          <h2>พร้อมรับพัสดุเข้าระบบ</h2>
+        </div>
+      </div>
+      <div class="tracking-row"><span>TRACKING NUMBER</span><strong>{{ b.trackingNumber }}</strong></div>
+      <div class="hub-info"><span>ศูนย์คัดแยกที่รับผิดชอบ</span><strong>{{ b.assignedHubName }}</strong></div>
+      <div class="distance-fee-grid">
+        <div class="metric-card"><span>ระยะทาง</span><strong>{{ b.distanceKm }} <small>กม.</small></strong></div>
+        <div class="metric-card metric-card--price"><span>ค่าจัดส่งโดยประมาณ</span><strong>฿{{ b.estimatedShippingFee
+            }}</strong></div>
+      </div>
+      <div class="status-pill"><span></span>{{ b.status }}</div>
+    </section>
+    <div *ngIf="errorMessage()" class="error-card">{{ errorMessage() }}</div>
+  </aside>
+</div>

@@ -8,7 +8,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'map-viewer',
+        redirectTo: 'parcel-delivery',
         pathMatch: 'full',
       },
       {
@@ -21,6 +21,13 @@ export const routes: Routes = [
         path: 'workshop',
         loadChildren: () =>
           import('./features/workshop/workshop.routes').then((m) => m.WORKSHOP_ROUTES),
+      },
+
+      {
+        path: 'parcel-delivery',
+        loadChildren: () =>
+          import('./features/parcel-delivery/parcel-delivery.routes').then((m) => m.PARCEL_DELIVERY_ROUTES
+          ),
       },
     ],
   },

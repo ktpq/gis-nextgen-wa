@@ -1,43 +1,12 @@
 <div class="layout-container">
   <!-- Navbar / Header -->
   <header class="navbar">
-    <div class="navbar__brand">GIS Training App</div>
+    <div class="navbar__brand">
+      <span>Express Delivery</span>
+    </div>
   </header>
 
   <div class="layout-body">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <nav class="sidebar__nav">
-        <a routerLink="/map-viewer" routerLinkActive="active" class="sidebar__link">
-          🗺️ Map Viewer
-        </a>
-        <a routerLink="/station" routerLinkActive="active" class="sidebar__link">
-          📍 Station
-        </a>
-        <a
-          routerLink="/workshop/flood-status-filter"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          🌊 Workshop 1: Flood Filter
-        </a>
-        <a
-          routerLink="/workshop/water-level-alert"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          🚨 Workshop 2: Water Alert
-        </a>
-        <a
-          routerLink="/workshop/flood-api-checker"
-          routerLinkActive="active"
-          class="sidebar__link"
-        >
-          📡 Workshop 3: Flood API
-        </a>
-      </nav>
-    </aside>
-
     <!-- Main Content -->
     <main class="main-content">
       <router-outlet />

@@ -8,5 +8,8 @@ export const API_ENDPOINTS = {
   map: {
     sampleWorldCities: `${environment.gisServiceUrl}/SampleWorldCities/MapServer`,
   },
+  parcels: {
+    hubs: `${environment.apiUrl}/parcels/hubs`,
+    create: `${environment.apiUrl}/parcels`,
+  },
 } as const;
-
