@@ -1,0 +1,10 @@
+<div class="rr-map" [style.height]="height()">
+  <arcgis-map
+    basemap="topo-vector"
+    [attr.center]="initialCenter()"
+    [attr.zoom]="zoom()"
+    (arcgisViewReadyChange)="onViewReady($event)"
+  >
+    <arcgis-zoom slot="top-right" view="Map" layout="vertical" visual-scale="m"></arcgis-zoom>
+  </arcgis-map>
+</div>

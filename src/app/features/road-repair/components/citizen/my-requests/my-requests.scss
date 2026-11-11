@@ -29,3 +29,33 @@
     max-width: none;
   }
 }
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-s3);
+  margin-top: var(--rr-s4);
+}
+
+.pager__range {
+  font-size: 13px;
+  color: var(--rr-ink-45);
+}
+
+.pager__range--solo {
+  margin: var(--rr-s4) 0 0;
+}
+
+.pager__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-s3);
+}
+
+.pager__page {
+  font-size: 13px;
+  color: var(--rr-ink-45);
+  white-space: nowrap;
+}

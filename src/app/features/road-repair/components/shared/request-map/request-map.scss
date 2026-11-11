@@ -1,0 +1,18 @@
+.rr-map {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e8e5e2;
+
+  // ต้องกำหนดความสูงให้ custom element เอง ไม่งั้นแผนที่จะสูง 0 แล้วมองไม่เห็นอะไรเลย
+  arcgis-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  arcgis-zoom {
+    margin: 10px;
+  }
+}

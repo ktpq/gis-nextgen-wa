@@ -163,3 +163,10 @@
     flex: 1;
   }
 }
+
+.bar__error {
+  margin: 0;
+  font-size: var(--rr-fs-sub);
+  font-weight: 600;
+  color: var(--rr-danger);
+}

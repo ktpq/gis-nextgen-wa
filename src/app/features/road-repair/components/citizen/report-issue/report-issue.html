@@ -47,14 +47,14 @@
       <section class="rr-card block">
         <h2 class="block__head">รูปภาพประกอบ</h2>
         <p class="block__sub">
-          แนบได้สูงสุด {{ maxPhotos }} รูป ไฟล์ละไม่เกิน {{ maxSizeMb }} MB · แนบแล้ว
-          {{ photos().length }} จาก {{ maxPhotos }} รูป
+          JPEG, PNG หรือ WebP · สูงสุด {{ maxPhotos }} รูป ไฟล์ละไม่เกิน {{ maxSizeMb }} MB ·
+          แนบแล้ว {{ photos().length }} จาก {{ maxPhotos }} รูป
         </p>
 
         <div class="shots">
           @if (canAddMore()) {
             <label class="shots__add">
-              <input type="file" accept="image/*" multiple hidden (change)="onPickPhotos($event)" />
+              <input type="file" [accept]="acceptedTypes" multiple hidden (change)="onPickPhotos($event)" />
               <svg
                 width="22"
                 height="22"
@@ -111,14 +111,13 @@
         <h2 class="block__head">ตำแหน่งที่เกิดปัญหา <span class="rr-field__req">*</span></h2>
         <p class="block__sub">ลากหมุดหรือคลิกบนแผนที่เพื่อปรับตำแหน่ง</p>
 
-        <!-- <arcgis-map basemap="topo-vector" center="100.58, 13.65" zoom="10">
-          <arcgis-zoom
-            slot="top-right"
-            view="Map"
-            layout="vertical"
-            visual-scale="m">
-          </arcgis-zoom>
-        </arcgis-map> -->
+        <app-request-map
+          [latitude]="latitude()"
+          [longitude]="longitude()"
+          [pickable]="true"
+          height="320px"
+          (pick)="onPickLocation($event)"
+        />
 
         <div class="geo">
           <span class="geo__coord">
@@ -152,7 +151,9 @@
 
   <!-- ── แถบปุ่มล่าง ─────────────────────────── -->
   <footer class="rr-card bar">
-    @if (submittedCode()) {
+    @if (submitError()) {
+      <p class="bar__error">{{ submitError() }}</p>
+    } @else if (submittedCode()) {
       <p class="bar__done">
         <svg
           width="18"
@@ -174,8 +175,18 @@
 
     <div class="bar__actions">
       <button type="button" class="rr-btn rr-btn--ghost" (click)="resetForm()">ล้างข้อมูล</button>
-      <button type="submit" class="rr-btn rr-btn--primary" [disabled]="submittedCode().length > 0">
-        {{ submittedCode() ? 'กำลังไปหน้ารายการ…' : 'ส่งคำร้อง' }}
+      <button
+        type="submit"
+        class="rr-btn rr-btn--primary"
+        [disabled]="isSubmitting() || submittedCode().length > 0"
+      >
+        @if (submittedCode()) {
+          กำลังไปหน้ารายการ…
+        } @else if (isSubmitting()) {
+          กำลังส่ง…
+        } @else {
+          ส่งคำร้อง
+        }
       </button>
     </div>
   </footer>

@@ -1,40 +1,51 @@
-import { Component, DestroyRef, computed, inject, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MOCK_REQUESTS, TECHNICIAN_ORIGIN } from '../../../mock-data';
-import { MapPlaceholder } from '../../shared/map-placeholder/map-placeholder';
-import "@arcgis/map-components/components/arcgis-map";
+
+import { RequestService, formatRequestCode } from '../../../../../core';
+import { TECHNICIAN_ORIGIN } from '../../../mock-data';
+import { PickedLocation, RequestMap } from '../../shared/request-map/request-map';
 
 const MAX_PHOTOS = 5;
 const MAX_SIZE_MB = 5;
 const MAX_DETAIL = 500;
 
+/** ชนิดไฟล์ที่ backend ยอมรับ (ตรวจจาก magic bytes ไม่ได้เชื่อนามสกุล) */
+const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp';
+
 interface PhotoPreview {
   name: string;
+  /** blob URL สำหรับแสดงตัวอย่างบนหน้าจอเท่านั้น */
   url: string;
+  /** ไฟล์จริงที่จะถูกอัปโหลด — ขาดตัวนี้ไปรูปจะไม่ถูกส่งไปไหนเลย */
+  file: File;
 }
 
 @Component({
   selector: 'app-report-issue',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RequestMap],
   templateUrl: './report-issue.html',
   styleUrl: './report-issue.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportIssue {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private requestService = inject(RequestService);
 
   readonly maxPhotos = MAX_PHOTOS;
   readonly maxSizeMb = MAX_SIZE_MB;
   readonly maxDetail = MAX_DETAIL;
+  readonly acceptedTypes = ACCEPTED_TYPES;
 
   photos = signal<PhotoPreview[]>([]);
   photoError = signal('');
   latitude = signal(TECHNICIAN_ORIGIN.latitude);
   longitude = signal(TECHNICIAN_ORIGIN.longitude);
   locating = signal(false);
+
+  isSubmitting = signal(false);
+  submitError = signal('');
   submittedCode = signal('');
 
   reportForm = this.fb.nonNullable.group({
@@ -53,10 +64,6 @@ export class ReportIssue {
 
   detailLeft = computed(() => MAX_DETAIL - this.descriptionValue().length);
 
-  pins = computed(() => [
-    { id: 0, latitude: this.latitude(), longitude: this.longitude(), priority: null },
-  ]);
-
   coords = computed(() => `${this.latitude().toFixed(5)}, ${this.longitude().toFixed(5)}`);
 
   canAddMore = computed(() => this.photos().length < MAX_PHOTOS);
@@ -65,6 +72,12 @@ export class ReportIssue {
     inject(DestroyRef).onDestroy(() => {
       for (const photo of this.photos()) URL.revokeObjectURL(photo.url);
     });
+  }
+
+  /** ผู้ใช้คลิกบนแผนที่เพื่อย้ายหมุด */
+  onPickLocation(location: PickedLocation) {
+    this.latitude.set(location.latitude);
+    this.longitude.set(location.longitude);
   }
 
   onPickPhotos(event: Event) {
@@ -87,7 +100,7 @@ export class ReportIssue {
 
     this.photos.update((list) => [
       ...list,
-      ...usable.map((file) => ({ name: file.name, url: URL.createObjectURL(file) })),
+      ...usable.map((file) => ({ name: file.name, url: URL.createObjectURL(file), file })),
     ]);
   }
 
@@ -121,22 +134,45 @@ export class ReportIssue {
     this.photoError.set('');
     this.latitude.set(TECHNICIAN_ORIGIN.latitude);
     this.longitude.set(TECHNICIAN_ORIGIN.longitude);
+    this.submitError.set('');
     this.submittedCode.set('');
   }
 
   onSubmit() {
-    if (this.reportForm.invalid) {
+    if (this.reportForm.invalid || this.isSubmitting()) {
       this.reportForm.markAllAsTouched();
       return;
     }
 
-    // mockup: ไม่มี backend จึงสร้างรหัสถัดไปจาก id สูงสุดที่มีอยู่
-    const nextId = Math.max(...MOCK_REQUESTS.map((r) => r.id)) + 1;
-    const buddhistYear = new Date().getFullYear() + 543;
-    this.submittedCode.set(
-      `RR-${String(buddhistYear).slice(-2)}-${String(nextId).padStart(4, '0')}`,
-    );
+    this.isSubmitting.set(true);
+    this.submitError.set('');
 
-    setTimeout(() => this.router.navigateByUrl('/road-repair/citizen/requests'), 1500);
+    const { title, description } = this.reportForm.getRawValue();
+
+    this.requestService
+      .create({
+        title,
+        description,
+        latitude: this.latitude(),
+        longitude: this.longitude(),
+        images: this.photos().map((photo) => photo.file),
+      })
+      .subscribe({
+        next: (created) => {
+          this.isSubmitting.set(false);
+
+          // API ตอนสร้างไม่ได้คืน code มาให้ จึงประกอบเองด้วยสูตรเดียวกับ SP
+          this.submittedCode.set(formatRequestCode(created.id, created.createdAt));
+
+          setTimeout(() => this.router.navigateByUrl('/road-repair/citizen/requests'), 1500);
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+
+          // ข้อความจาก backend เป็นภาษาไทยที่เขียนมาให้ผู้ใช้อ่านอยู่แล้ว
+          // เช่น "ไฟล์รูปที่ 2 ไม่ใช่รูปภาพที่รองรับ" หรือ "หัวข้อต้องมีอย่างน้อย 5 ตัวอักษร"
+          this.submitError.set(err?.error?.message ?? 'ส่งคำร้องไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        },
+      });
   }
 }

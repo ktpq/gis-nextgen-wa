@@ -22,30 +22,84 @@
     </a>
   </header>
 
-  @if (hasAny()) {
+  @if (errorMessage()) {
+    <div class="rr-card">
+      <app-empty-state
+        icon="search"
+        title="โหลดข้อมูลไม่สำเร็จ"
+        [message]="errorMessage()"
+        actionLabel="ลองใหม่อีกครั้ง"
+        (action)="load()"
+      />
+    </div>
+  } @else if (isEmptyOverall()) {
+    <div class="rr-card">
+      <app-empty-state
+        icon="list"
+        title="ยังไม่มีคำร้อง"
+        message="เมื่อท่านแจ้งปัญหาถนน คำร้องจะมาแสดงที่นี่ และติดตามสถานะได้ทุกขั้นตอน"
+        actionLabel="แจ้งปัญหาครั้งแรก"
+        actionLink="/road-repair/citizen/report"
+        [primary]="true"
+      />
+    </div>
+  } @else {
     <div class="rr-field filter">
       <label for="status-filter">กรองตามสถานะ</label>
       <select
         id="status-filter"
         class="rr-select"
         [value]="filter()"
+        [disabled]="isLoading()"
         (change)="onFilterChange($event)"
       >
-        @for (opt of options(); track opt.value) {
+        @for (opt of options; track opt.value) {
           <option [value]="opt.value">{{ opt.label }}</option>
         }
       </select>
     </div>
 
-    @if (visible().length) {
+    @if (isLoading()) {
+      <app-skeleton-list [count]="4" />
+    } @else if (items().length) {
       <div class="list">
-        @for (request of visible(); track request.id) {
+        @for (request of items(); track request.id) {
           <app-request-card
             [request]="request"
             [link]="'/road-repair/citizen/requests/' + request.id"
           />
         }
       </div>
+
+      @if (totalPages() > 1) {
+        <nav class="pager" aria-label="แบ่งหน้า">
+          <span class="pager__range">{{ rangeLabel() }}</span>
+
+          <span class="pager__actions">
+            <button
+              type="button"
+              class="rr-btn rr-btn--secondary rr-btn--sm"
+              [disabled]="!canPrev()"
+              (click)="goToPage(page() - 1)"
+            >
+              ‹ ก่อนหน้า
+            </button>
+
+            <span class="pager__page">หน้า {{ page() }} จาก {{ totalPages() }}</span>
+
+            <button
+              type="button"
+              class="rr-btn rr-btn--secondary rr-btn--sm"
+              [disabled]="!canNext()"
+              (click)="goToPage(page() + 1)"
+            >
+              ถัดไป ›
+            </button>
+          </span>
+        </nav>
+      } @else {
+        <p class="pager__range pager__range--solo">{{ rangeLabel() }}</p>
+      }
     } @else {
       <div class="rr-card">
         <app-empty-state
@@ -57,16 +111,5 @@
         />
       </div>
     }
-  } @else {
-    <div class="rr-card">
-      <app-empty-state
-        icon="list"
-        title="ยังไม่มีคำร้อง"
-        message="เมื่อท่านแจ้งปัญหาถนน คำร้องจะมาแสดงที่นี่ และติดตามสถานะได้ทุกขั้นตอน"
-        actionLabel="แจ้งปัญหาครั้งแรก"
-        actionLink="/road-repair/citizen/report"
-        [primary]="true"
-      />
-    </div>
   }
 </div>

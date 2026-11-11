@@ -1,29 +1,33 @@
 @if (variant() === 'citizen') {
   <a class="card" [routerLink]="link()">
     <span class="card__thumb">
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <circle cx="8.8" cy="9.2" r="1.6" />
-        <path d="m4 17 4.5-4.5 3 3L15 12l5 5" />
-      </svg>
+      @if (request().thumbnailUrl; as thumbnail) {
+        <img [src]="thumbnail" [alt]="'รูปของ ' + request().title" loading="lazy" />
+      } @else {
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.8" cy="9.2" r="1.6" />
+          <path d="m4 17 4.5-4.5 3 3L15 12l5 5" />
+        </svg>
+      }
     </span>
 
     <span class="card__main">
       <strong class="card__title">{{ request().title }}</strong>
-      <span class="card__meta">{{ code() }} · แจ้งเมื่อ {{ reportedOn() }}</span>
+      <span class="card__meta">{{ request().code }} · แจ้งเมื่อ {{ reportedOn() }}</span>
     </span>
 
     <span class="card__chip">
-      <app-status-chip [status]="status()" />
+      <app-status-chip [status]="request().displayStatus" />
     </span>
 
     <span class="card__go">
@@ -65,7 +69,7 @@
       >
         <path d="M21 3 3 10.5l8 3 3 8z" />
       </svg>
-      ห่างจากคุณประมาณ {{ distance() }} กม. · {{ code() }}
+      ห่างจากคุณประมาณ {{ distance() }} กม. · {{ request().code }}
     </p>
 
     <button

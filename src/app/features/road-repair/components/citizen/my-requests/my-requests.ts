@@ -1,14 +1,11 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  CURRENT_CITIZEN_ID,
-  DisplayStatus,
-  MOCK_REQUESTS,
-  STATUS_LABEL,
-  displayStatus,
-} from '../../../mock-data';
+
+import { DisplayStatus, RequestListResult, RequestService } from '../../../../../core';
+import { STATUS_LABEL } from '../../../mock-data';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { RequestCard } from '../../shared/request-card/request-card';
+import { SkeletonList } from '../../shared/skeleton-list/skeleton-list';
 
 type Filter = DisplayStatus | 'all';
 
@@ -22,47 +19,105 @@ const FILTER_ORDER: DisplayStatus[] = [
   'cancelled',
 ];
 
+const PAGE_SIZE = 10;
+
 @Component({
   selector: 'app-my-requests',
-  imports: [RouterLink, RequestCard, EmptyState],
+  imports: [RouterLink, RequestCard, EmptyState, SkeletonList],
   templateUrl: './my-requests.html',
   styleUrl: './my-requests.scss',
 })
 export class MyRequests {
-  /** คำร้องของผู้ใช้ที่ล็อกอินอยู่ เรียงใหม่สุดขึ้นก่อน */
-  private readonly mine = signal(
-    MOCK_REQUESTS.filter((r) => r.userId === CURRENT_CITIZEN_ID).sort((a, b) =>
-      b.createdAt.localeCompare(a.createdAt),
-    ),
-  );
+  private readonly requestService = inject(RequestService);
+
+  /**
+   * ตัวเลือกในกล่องกรอง
+   *
+   * เมื่อก่อนมีจำนวนนับต่อท้าย เช่น "เสร็จสิ้น (2)" แต่พอแบ่งหน้าแล้วเรามีข้อมูลแค่หน้าเดียว
+   * จะนับทั้งหมดได้ต้องยิง API เพิ่มอีก 6 ครั้ง ซึ่งไม่คุ้มกับตัวเลขในวงเล็บ
+   */
+  readonly options: { value: Filter; label: string }[] = [
+    { value: 'all', label: 'ทั้งหมด' },
+    ...FILTER_ORDER.map((status) => ({ value: status as Filter, label: STATUS_LABEL[status] })),
+  ];
 
   filter = signal<Filter>('all');
+  page = signal(1);
 
-  /** ตัวเลือกพร้อมจำนวนนับ เช่น "เสร็จสิ้น (2)" */
-  options = computed(() => {
-    const list = this.mine();
-    const opts = [{ value: 'all' as Filter, label: `ทั้งหมด (${list.length})` }];
+  result = signal<RequestListResult | null>(null);
+  isLoading = signal(false);
+  errorMessage = signal('');
 
-    for (const status of FILTER_ORDER) {
-      const count = list.filter((r) => displayStatus(r) === status).length;
-      opts.push({ value: status as Filter, label: `${STATUS_LABEL[status]} (${count})` });
-    }
-    return opts;
+  items = computed(() => this.result()?.items ?? []);
+  totalCount = computed(() => this.result()?.totalCount ?? 0);
+  totalPages = computed(() => this.result()?.totalPages ?? 0);
+
+  /** ข้อความ "แสดง 1-10 จาก 23 รายการ" */
+  rangeLabel = computed(() => {
+    const total = this.totalCount();
+    if (total === 0) return '';
+
+    const first = (this.page() - 1) * PAGE_SIZE + 1;
+    const last = Math.min(first + this.items().length - 1, total);
+    return `แสดง ${first}-${last} จาก ${total} รายการ`;
   });
 
-  visible = computed(() => {
-    const active = this.filter();
-    if (active === 'all') return this.mine();
-    return this.mine().filter((r) => displayStatus(r) === active);
-  });
+  canPrev = computed(() => this.page() > 1);
+  canNext = computed(() => this.page() < this.totalPages());
 
-  hasAny = computed(() => this.mine().length > 0);
+  /** ไม่เคยแจ้งอะไรเลย (ต่างจาก "กรองแล้วไม่เจอ") */
+  isEmptyOverall = computed(
+    () => this.filter() === 'all' && this.totalCount() === 0 && !this.isLoading(),
+  );
+
+  constructor() {
+    this.load();
+  }
 
   onFilterChange(event: Event) {
     this.filter.set((event.target as HTMLSelectElement).value as Filter);
+
+    // ต้องกลับไปหน้า 1 ทุกครั้งที่เปลี่ยนตัวกรอง
+    // ไม่งั้นกรองตอนอยู่หน้า 3 แล้วผลลัพธ์ใหม่มีหน้าเดียว ผู้ใช้จะเจอหน้าว่างโดยไม่รู้สาเหตุ
+    this.page.set(1);
+    this.load();
   }
 
   resetFilter() {
     this.filter.set('all');
+    this.page.set(1);
+    this.load();
+  }
+
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.page.set(page);
+    this.load();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  load() {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    const status = this.filter();
+
+    this.requestService
+      .list({
+        // ไม่ส่งคีย์ status ไปเลยเมื่อเลือก "ทั้งหมด" — service จะข้ามค่า undefined ให้
+        status: status === 'all' ? undefined : status,
+        page: this.page(),
+        pageSize: PAGE_SIZE,
+      })
+      .subscribe({
+        next: (result) => {
+          this.result.set(result);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          this.errorMessage.set(err?.error?.message ?? 'โหลดรายการคำร้องไม่สำเร็จ');
+        },
+      });
   }
 }

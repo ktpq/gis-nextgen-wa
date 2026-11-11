@@ -1,95 +1,64 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import {
-  CURRENT_CITIZEN_ID,
-  DisplayStatus,
-  MOCK_REQUESTS,
-  MOCK_STATUS_HISTORY,
-  StatusHistory,
-  TimelineStep,
-  displayStatus,
-  imagesOf,
-  requestCode,
-  thaiDateTime,
-  timelineSteps,
-} from '../../../mock-data';
-import { MapPlaceholder } from '../../shared/map-placeholder/map-placeholder';
+
+import { RequestDetail as RequestDetailModel, RequestService } from '../../../../../core';
+import { TimelineStep, thaiDateTime } from '../../../mock-data';
+import { buildTimelineSteps } from '../../../request-timeline';
 import { PriorityBadge } from '../../shared/priority-badge/priority-badge';
+import { RequestMap } from '../../shared/request-map/request-map';
 import { StatusChip } from '../../shared/status-chip/status-chip';
 import { TimelineItem } from '../../shared/timeline-item/timeline-item';
 
 @Component({
   selector: 'app-request-detail',
-  imports: [RouterLink, StatusChip, PriorityBadge, MapPlaceholder, TimelineItem],
+  imports: [RouterLink, StatusChip, PriorityBadge, RequestMap, TimelineItem],
   templateUrl: './request-detail.html',
   styleUrl: './request-detail.scss',
 })
 export class RequestDetail {
   private route = inject(ActivatedRoute);
+  private requestService = inject(RequestService);
 
-  /** แถว status_history ที่เกิดจากการกดปุ่มในหน้านี้ (ยกเลิกคำร้อง) */
-  private extraHistory = signal<StatusHistory[]>([]);
-
-  request = signal(
-    MOCK_REQUESTS.find((r) => r.id === Number(this.route.snapshot.paramMap.get('id'))) ?? null,
-  );
-
-  history = computed(() => [...MOCK_STATUS_HISTORY, ...this.extraHistory()]);
-
-  code = computed(() => {
-    const r = this.request();
-    return r ? requestCode(r) : '';
-  });
-
-  status = computed<DisplayStatus | null>(() => {
-    const r = this.request();
-    return r ? displayStatus(r, this.history()) : null;
-  });
+  request = signal<RequestDetailModel | null>(null);
+  isLoading = signal(true);
 
   reportedAt = computed(() => {
     const r = this.request();
     return r ? thaiDateTime(r.createdAt) : '';
   });
 
-  photos = computed(() => {
-    const r = this.request();
-    return r ? imagesOf(r.id, 'before') : [];
-  });
+  /** รูปก่อนซ่อมที่ผู้แจ้งแนบมา */
+  photosBefore = computed(() => this.request()?.images.filter((i) => i.stage === 'before') ?? []);
 
-  pins = computed(() => {
-    const r = this.request();
-    return r
-      ? [{ id: r.id, latitude: r.latitude, longitude: r.longitude, priority: r.priority }]
-      : [];
-  });
+  /** รูปหลังซ่อมที่ช่างแนบตอนปิดงาน */
+  photosAfter = computed(() => this.request()?.images.filter((i) => i.stage === 'after') ?? []);
 
   coords = computed(() => {
     const r = this.request();
     return r ? `${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}` : '';
   });
 
-  canCancel = computed(() => this.request()?.status === 'Submitted');
-
   steps = computed<TimelineStep[]>(() => {
     const r = this.request();
-    return r ? timelineSteps(r, this.history()) : [];
+    return r ? buildTimelineSteps(r) : [];
   });
 
-  cancelRequest() {
-    const r = this.request();
-    if (!r || r.status !== 'Submitted') return;
+  constructor() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.request.set({ ...r, status: 'Cancelled' });
-    this.extraHistory.update((rows) => [
-      ...rows,
-      {
-        historyId: Date.now(),
-        requestId: r.id,
-        status: 'Cancelled',
-        changedBy: CURRENT_CITIZEN_ID,
-        changedAt: new Date().toISOString().slice(0, 19),
-        comment: 'ผู้แจ้งยกเลิกคำร้องเอง',
+    this.requestService.getById(id).subscribe({
+      next: (detail) => {
+        this.request.set(detail);
+        this.isLoading.set(false);
       },
-    ]);
+
+      // API ตอบ 404 เหมือนกันทั้งกรณีไม่มีคำร้องใบนี้จริง และกรณีมีแต่ไม่ใช่ของเรา
+      // (ตั้งใจออกแบบไว้แบบนั้น เพื่อไม่ให้ไล่เดา id แล้วรู้ว่าใบไหนมีอยู่จริง)
+      // ฝั่งนี้จึงแสดงกล่อง "ไม่พบคำร้องนี้" เหมือนกันทั้งสองกรณี
+      error: () => {
+        this.request.set(null);
+        this.isLoading.set(false);
+      },
+    });
   }
 }
