@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { roleGuard } from '../../core';
+
 export const ROAD_REPAIR_ROUTES: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
@@ -16,6 +18,7 @@ export const ROAD_REPAIR_ROUTES: Routes = [
   // ── ประชาชน ────────────────────────────────────────
   {
     path: 'citizen',
+    canActivate: [roleGuard('User')],
     loadComponent: () =>
       import('./components/layouts/citizen-layout/citizen-layout').then((m) => m.CitizenLayout),
     children: [
@@ -41,10 +44,13 @@ export const ROAD_REPAIR_ROUTES: Routes = [
   // ── เจ้าหน้าที่ (แอดมิน) ─────────────────────────────
   {
     path: 'admin',
+    canActivate: [roleGuard('Admin')],
     loadComponent: () =>
       import('./components/layouts/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      // หน้าภาพรวมถูกเอาออกจากเมนูแล้ว หน้าแรกของแอดมินจึงเป็นรายการคำร้อง
+      // (ตัวไฟล์ dashboard ยังอยู่ และยังเข้าถึงได้ถ้าพิมพ์ URL ตรง ๆ)
+      { path: '', redirectTo: 'requests', pathMatch: 'full' },
       {
         path: 'dashboard',
         loadComponent: () =>
@@ -71,6 +77,7 @@ export const ROAD_REPAIR_ROUTES: Routes = [
   // ── ช่าง ───────────────────────────────────────────
   {
     path: 'technician',
+    canActivate: [roleGuard('Technician')],
     loadComponent: () =>
       import('./components/layouts/technician-layout/technician-layout').then(
         (m) => m.TechnicianLayout,

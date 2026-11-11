@@ -2,14 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-/** หน้าแรกของแต่ละบทบาท ใช้ทั้งตอน submit และปุ่ม DEMO */
-const HOME_BY_ROLE = {
-  citizen: '/road-repair/citizen/requests',
-  admin: '/road-repair/admin/requests',
-  technician: '/road-repair/technician/queue',
-};
-
-type DemoRole = keyof typeof HOME_BY_ROLE;
+import { AuthService, HOME_BY_ROLE } from '../../../../../core';
 
 @Component({
   selector: 'app-login',
@@ -20,8 +13,11 @@ type DemoRole = keyof typeof HOME_BY_ROLE;
 export class Login {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private auth = inject(AuthService);
 
   showPassword = signal(false);
+  isLoading = signal(false);
+  errorMessage = signal('');
 
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -37,15 +33,28 @@ export class Login {
   }
 
   onSubmit() {
-    if (this.loginForm.invalid) {
+    if (this.loginForm.invalid || this.isLoading()) {
       this.loginForm.markAllAsTouched();
       return;
     }
-    // mockup ยังไม่มี auth จริง — เข้าสู่หน้าประชาชนเป็นค่าเริ่มต้น
-    this.goTo('citizen');
-  }
 
-  goTo(role: DemoRole) {
-    this.router.navigateByUrl(HOME_BY_ROLE[role]);
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+
+    this.auth.login(this.loginForm.getRawValue()).subscribe({
+      next: (user) => {
+        this.isLoading.set(false);
+
+        // พาไปหน้าแรกของบทบาทที่ server บอกมา ไม่ใช่ให้ผู้ใช้เลือกเอง
+        this.router.navigateByUrl(HOME_BY_ROLE[user.role]);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+
+        // API ตอบ 401 พร้อมข้อความกลาง ๆ ว่า "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+        // โดยตั้งใจไม่แยกว่าอีเมลผิดหรือรหัสผิด จะได้ไม่บอกคนที่ไล่เดาว่าอีเมลไหนมีอยู่จริง
+        this.errorMessage.set(err?.error?.message ?? 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      },
+    });
   }
 }

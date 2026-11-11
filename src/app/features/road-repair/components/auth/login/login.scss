@@ -104,3 +104,9 @@
   padding-inline: var(--rr-s2);
   font-size: var(--rr-fs-body);
 }
+
+// ข้อความ error ที่ได้จาก server (รหัสผิด / บัญชีถูกระงับ)
+.auth-error {
+  margin: 0 0 12px;
+  text-align: center;
+}

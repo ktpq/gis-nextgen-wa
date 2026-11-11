@@ -187,29 +187,21 @@
         }
       </div>
 
-      <button type="submit" class="rr-btn rr-btn--primary rr-btn--block submit">เข้าสู่ระบบ</button>
+      @if (errorMessage()) {
+        <p class="rr-field__error auth-error">{{ errorMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="rr-btn rr-btn--primary rr-btn--block submit"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ' }}
+      </button>
 
       <p class="rr-auth__alt">
         ยังไม่มีบัญชี? <a routerLink="/road-repair/register">สมัครสมาชิก</a>
       </p>
-
-      <div class="demo">
-        <div class="demo__head">
-          <span class="demo__tag">DEMO</span>
-          <span>ข้ามไปดูหน้าจอตามบทบาท</span>
-        </div>
-        <div class="demo__row">
-          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('citizen')">
-            ประชาชน
-          </button>
-          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('admin')">
-            แอดมิน
-          </button>
-          <button type="button" class="rr-btn rr-btn--secondary" (click)="goTo('technician')">
-            ช่าง
-          </button>
-        </div>
-      </div>
     </form>
   </section>
 </div>

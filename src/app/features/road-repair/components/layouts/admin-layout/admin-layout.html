@@ -1,6 +1,6 @@
 <div class="rr-root shell">
   <aside class="side">
-    <a class="side__brand" routerLink="/road-repair/admin/dashboard">
+    <a class="side__brand" routerLink="/road-repair/admin/requests">
       <span class="side__mark">
         <svg
           width="20"
@@ -85,13 +85,13 @@
 
     <div class="side__foot">
       <div class="side__user">
-        <span class="rr-avatar side__avatar">{{ initial }}</span>
+        <span class="rr-avatar side__avatar">{{ initial() }}</span>
         <span class="side__usertext">
-          <strong>{{ user?.name }}</strong>
+          <strong>{{ user()?.name }}</strong>
           <small>แอดมิน</small>
         </span>
       </div>
-      <a class="side__logout" routerLink="/road-repair/login">
+      <button type="button" class="side__logout" (click)="logout()">
         <svg
           width="16"
           height="16"
@@ -107,7 +107,7 @@
           <path d="M21 12H9" />
         </svg>
         <span>ออกจากระบบ</span>
-      </a>
+      </button>
     </div>
   </aside>
 

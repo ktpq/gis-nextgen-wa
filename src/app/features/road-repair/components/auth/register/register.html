@@ -178,7 +178,17 @@
         </p>
       }
 
-      <button type="submit" class="rr-btn rr-btn--primary rr-btn--block submit">สมัครสมาชิก</button>
+      @if (errorMessage()) {
+        <p class="rr-field__error auth-error">{{ errorMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="rr-btn rr-btn--primary rr-btn--block submit"
+        [disabled]="isLoading() || submitted()"
+      >
+        {{ isLoading() ? 'กำลังสมัคร…' : 'สมัครสมาชิก' }}
+      </button>
 
       <p class="rr-auth__alt">
         มีบัญชีอยู่แล้ว? <a routerLink="/road-repair/login">เข้าสู่ระบบ</a>

@@ -42,3 +42,9 @@
     gap: 0;
   }
 }
+
+// ข้อความ error ที่ได้จาก server (เช่น อีเมลนี้ถูกใช้งานแล้ว)
+.auth-error {
+  margin: 0 0 12px;
+  text-align: center;
+}

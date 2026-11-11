@@ -17,3 +17,21 @@
   display: flex;
   flex-direction: column;
 }
+
+// ปุ่มออกจากระบบบนแถบเมนู — เดิมสองหน้านี้ไม่มีปุ่มนี้เลย
+.rr-nav__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--rr-border, #d8dee9);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--rr-surface-2, #f1f4f9);
+  }
+}
