@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideMapPin, LucideSave } from '@lucide/angular';
 import { WaterReportsService } from '../../../services/water-reports.service';
@@ -48,6 +48,7 @@ import { Observable, Subscription, timeout } from 'rxjs';
 export class ReportFormComponent implements OnInit {
   @ViewChild('latitudeInput') private latitudeInput?: ElementRef<HTMLInputElement>;
   private readonly reportsService = inject(WaterReportsService);
+  private readonly formBuilder = inject(FormBuilder);
   private readonly provincesService = inject(ProvincesService);
   private readonly categoriesService = inject(CategoriesService);
   private provinceRequest?: Subscription;
@@ -74,50 +75,44 @@ export class ReportFormComponent implements OnInit {
   readonly loadFailed = signal(false);
   readonly statuses = REPORT_STATUSES;
 
-  readonly form = new FormGroup({
-    provinceId: new FormControl<number | null>(null, [
+  readonly form = this.formBuilder.nonNullable.group({
+    provinceId: [null as number | null, [
       Validators.required,
-      (control) =>
-        this.provinces().some((province) => province.provinceId === control.value) ? null : { reference: true },
-    ]),
-    categoryId: new FormControl<number | null>(null, [
+      (control: AbstractControl) => this.provinces().some((province) => province.provinceId === control.value)
+        ? null
+        : { reference: true },
+    ]],
+    categoryId: [null as number | null, [
       Validators.required,
-      (control) =>
-        this.categories().some((category) => category.categoryId === control.value)
-          ? null
-          : { reference: true },
-    ]),
-    title: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)],
-    }),
-    description: new FormControl('', { nonNullable: true }),
-    latitude: new FormControl<number | null>(null, [
+      (control: AbstractControl) => this.categories().some((category) => category.categoryId === control.value)
+        ? null
+        : { reference: true },
+    ]],
+    title: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
+    description: [''],
+    latitude: [null as number | null, [
       Validators.required,
       Validators.min(-90),
       Validators.max(90),
-    ]),
-    longitude: new FormControl<number | null>(null, [
+    ]],
+    longitude: [null as number | null, [
       Validators.required,
       Validators.min(-180),
       Validators.max(180),
-    ]),
-    waterLevelCentimeters: new FormControl<number | null>(0, [
+    ]],
+    waterLevelCentimeters: [0 as number | null, [
       Validators.required,
       Validators.min(0),
       Validators.max(99999999.99),
       Validators.pattern(/^\d+(?:\.\d{1,2})?$/),
-    ]),
-    status: new FormControl<UpdateWaterReportRequest['status']>('Pending', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        (control) =>
-          REPORT_STATUSES.some((status) => status.value === control.value)
-            ? null
-            : { reference: true },
-      ],
-    }),
+    ]],
+    status: ['Pending' as UpdateWaterReportRequest['status'], [
+      Validators.required,
+      (control: AbstractControl) =>
+        REPORT_STATUSES.some((status) => status.value === control.value)
+          ? null
+          : { reference: true },
+    ]],
   });
 
   ngOnInit(): void {
