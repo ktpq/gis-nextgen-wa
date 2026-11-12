@@ -1,5 +1,4 @@
 import { Component, computed, signal } from '@angular/core';
-import { NgClass } from '../../../../../../node_modules/@angular/common/types/_common_module-chunk';
 
 export type FloodRiskStatus = 'NORMAL' | 'WARNING' | 'CRITICAL';
 export type FloodFilterType = 'ALL' | FloodRiskStatus;
@@ -12,7 +11,7 @@ export interface FloodStation {
 
 @Component({
   selector: 'app-flood-status-filter',
-  imports: [NgClass],
+  imports: [],
   templateUrl: './flood-status-filter.component.html',
   styleUrl: './flood-status-filter.component.scss',
 })

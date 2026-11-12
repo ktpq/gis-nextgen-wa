@@ -11,6 +11,12 @@
 npm-debug.log
 yarn-error.log
 
+# .NET backend: build output, local settings, and runtime logs
+/backend/**/bin/
+/backend/**/obj/
+/backend/**/appsettings.Development.json
+/backend/**/*.log
+
 # IDEs and editors
 .idea/
 .project

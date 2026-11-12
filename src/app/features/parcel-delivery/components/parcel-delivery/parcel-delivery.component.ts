@@ -25,6 +25,11 @@ import {
   ParcelType,
 } from '../../models/parcel.model';
 
+type DestinationLocation = {
+  lat: number;
+  lon: number;
+};
+
 @Component({
   selector: 'app-parcel-delivery',
   standalone: true,
@@ -36,7 +41,7 @@ import {
 export class ParcelDeliveryComponent implements OnDestroy {
   private readonly parcelService = inject(ParcelService);
 
-  destinationLocation = signal<{ lat: number; lon: number } | null>(null);
+  destinationLocation = signal<DestinationLocation | null>(null);
   lastBooking = signal<ParcelDeliveryResponse | null>(null);
   allHubs = signal<ParcelHub[]>([]);
   isLoading = signal<boolean>(false);
